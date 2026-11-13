@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tf"
+version = "0.1.0"
+description = "Understanding what changes when language models learn to follow confidence thresholds"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "torch>=2.3",
+  "transformers>=4.45",
+  "peft>=0.12",
+  "accelerate>=0.33",
+  "datasets>=2.20",
+  "scikit-learn>=1.4",
+  "scipy>=1.11",
+  "statsmodels>=0.14",
+  "numpy>=1.26",
+  "pandas>=2.1",
+  "matplotlib>=3.8",
+  "pyyaml>=6.0",
+  "wandb>=0.17",
+]
+
+[project.optional-dependencies]
+gpu = ["vllm>=0.6"]
+dev = ["pytest>=8.0", "ruff>=0.5", "pre-commit>=3.7"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+tf = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+extend-exclude = ["outputs", "wandb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B905", "E731"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["tf"]
+known-local-folder = ["_common"]

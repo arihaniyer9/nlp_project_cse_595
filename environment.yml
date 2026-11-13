@@ -1,0 +1,25 @@
+# Conda environment for the cluster (V100, CUDA 12.x).
+# Create: conda env create -f environment.yml && conda activate tf && pip install -e ".[gpu,dev]"
+# vLLM on V100 must be verified on day 1 (task K1); see docs/RUNBOOK.md.
+name: tf
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - torch>=2.3
+      - transformers>=4.45
+      - peft>=0.12
+      - accelerate>=0.33
+      - datasets>=2.20
+      - scikit-learn>=1.4
+      - scipy>=1.11
+      - statsmodels>=0.14
+      - numpy>=1.26
+      - pandas>=2.1
+      - matplotlib>=3.8
+      - pyyaml>=6.0
+      - wandb>=0.17
+      - pytest>=8.0
+      - ruff>=0.5
