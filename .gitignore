@@ -1,0 +1,28 @@
+# Run artifacts (never committed)
+outputs/
+checkpoints/
+cache/
+data/raw/
+wandb/
+logs/
+*.pt
+*.safetensors
+*.npy
+*.pkl
+.env
+
+# Python / tooling
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+.ipynb_checkpoints/
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.bbl
+report/*.blg
+report/*.out

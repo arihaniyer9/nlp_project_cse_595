@@ -1,0 +1,89 @@
+# Understanding What Changes When Language Models Learn to Follow Confidence Thresholds
+
+CSE 595 course project, Fall 2026.
+
+## Overview
+
+Language models often guess instead of admitting uncertainty. A simple remedy is to state the stakes in the prompt: answer only if more than *t* confident, and otherwise abstain. Under the scoring rule +1 correct, 0 abstain, −t/(1−t) wrong, answering has normalized expected value p_q − t, where p_q is the probability of answering question q correctly. Following *t* therefore requires *knowing* (estimating p_q) and *acting* (comparing that estimate to *t*). Training rewards use the rescaled, bounded version of the rule: 1−t if correct, 0 if abstaining, −t if wrong.
+
+We train one small model to follow *t* in several ways (all LoRA fine-tunes): **RL** (Dr. GRPO on the rescaled scoring rule), **RL+Target** (RL plus a cross-entropy loss on the first-token answer/abstain decision), **RL+Bonus** (the same label delivered as a reward bonus), and **TAPS** (accuracy-only training with a calibrated correctness probe deciding abstention), with the untrained **Base** model as reference and a **Conf** condition as a stretch goal. Each model is examined at three levels: linear probes on hidden states (knowing), a behavioral decision readout and activation steering (acting), and a regret decomposition (overall threshold following), always on thresholds unseen in training. The question is whether training improves knowing, acting, or only the overall tendency to abstain. Hypotheses H1–H4 and every analysis decision are fixed in [PREREGISTRATION.md](PREREGISTRATION.md).
+
+## Quickstart
+
+```bash
+# Local (CPU) environment
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Unit tests and lint
+pytest
+ruff check .
+
+# CPU smoke test: Qwen2.5-0.5B-Instruct, 4 bundled questions, 2 training steps, then evaluation
+WANDB_MODE=disabled python scripts/dry_run.py
+
+# Individual entry points also accept --dry-run
+python scripts/train.py --dry-run
+python scripts/evaluate.py --dry-run --skip-utility
+python scripts/make_figures.py --mock --fmt png
+```
+
+Cluster setup and job submission: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+
+## Repository layout
+
+```
+├── PREREGISTRATION.md        frozen specification and hypotheses (2026-11-12)
+├── configs/                  base.yaml, one YAML per condition, sweeps/, pilot/
+├── data/splits/              question IDs per split (IDs only)
+├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, meetings/
+├── prompts/                  threshold / forced / probe templates, check_tokens.py
+├── scripts/                  CLI entry points (make_splits, train, evaluate, probes, steer, aggregate, figures)
+├── slurm/                    train / eval / pilot / probes job templates
+├── src/tf/
+│   ├── config.py             dataclass configs from YAML, config hash
+│   ├── labels.py             beta-binomial prior, posterior mean, label y
+│   ├── rewards.py            scoring rule, rescaled reward, bonus
+│   ├── data/                 splits, prompt rendering
+│   ├── grading/              normalization, alias match, LLM judge
+│   ├── train/                Dr. GRPO advantages and losses, generation, training loop, delta calibration
+│   ├── eval/                 answer probabilities, forced answers, utility, regret, readout + SIMEX, aggregation
+│   ├── probes/               hidden-state caching, probe fitting, transfer check
+│   ├── steering/             residual-stream hooks and steering experiment
+│   ├── stats/                two-level paired bootstrap, H1–H4 decision rules
+│   ├── plots/                report figures
+│   └── pilot/                Gate G1 criteria and report
+└── tests/                    CPU unit tests (no model downloads)
+```
+
+## Team
+
+| Name | GitHub | Areas |
+|---|---|---|
+| Arihan | [@arihaniyer9](https://github.com/arihaniyer9) | Data splits, prompts, grading audit, figures, presentation and report assembly |
+| Kushagra | [@Kush-Mishra-403](https://github.com/Kush-Mishra-403) | Cluster infrastructure, generation, training loop, RL and RL+Bonus, sweeps, run management |
+| Jatin | [@Jatin-Shihora](https://github.com/Jatin-Shihora) | RL+Target, TAPS, probes, steering, activation patching (stretch) |
+| Rohit | [@ElNino9495](https://github.com/ElNino9495) | LLM judge, pilot analysis, evaluation pipeline, statistics and hypothesis tests, Conf (stretch) |
+
+## Timeline
+
+Presentations: 2026-12-07 and 2026-12-09 (slot to be announced; ready by 2026-12-07). Final report: 2026-12-16. All core training runs are queued by 2026-11-25 (before Thanksgiving).
+
+| Week | Dates | Goal | Exit criterion |
+|---|---|---|---|
+| 1 | Nov 12–18 | Setup, data, grader, pilot | Gate G1: model chosen, vLLM status known |
+| 2 | Nov 19–25 | Training loop, sweeps, launch | Gate G2: all core runs queued |
+| 3 | Nov 26–Dec 2 | Runs finish; evaluation and probes | `results.json` and probe tables exist |
+| 4 | Dec 3–9 | Hypothesis tests, steering, presentation (Dec 7 / Dec 9) | H1–H3 outcomes with CIs by Dec 5; slides final by Dec 6 |
+| 5 | Dec 10–16 | Stretch goals, final report | Report submitted Dec 16 |
+
+Details: [docs/TIMELINE.md](docs/TIMELINE.md). Per-member tasks: [docs/TASKS.md](docs/TASKS.md).
+
+## Documentation
+
+- [PREREGISTRATION.md](PREREGISTRATION.md): frozen specification, hypotheses, decision rules, deviations log
+- [docs/DESIGN.md](docs/DESIGN.md): full method specification for implementers
+- [docs/TASKS.md](docs/TASKS.md): per-member task checklists with acceptance criteria
+- [docs/TIMELINE.md](docs/TIMELINE.md): milestones, gates, fallbacks
+- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): branches, reviews, configs, logging rules
+- [docs/RUNBOOK.md](docs/RUNBOOK.md): cluster environment, Slurm jobs, resuming, outputs
