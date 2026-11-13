@@ -1,0 +1,6 @@
+# TAPS: accuracy-only RL on the forced-answer prompt (reward 1/0); abstention comes from a
+# Platt-calibrated correctness probe at evaluation time. One seed.
+inherits: rl.yaml
+run_name: taps_accuracy
+train:
+  condition: taps_accuracy

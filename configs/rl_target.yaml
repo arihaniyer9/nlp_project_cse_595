@@ -1,0 +1,5 @@
+inherits: rl.yaml
+run_name: rl_target
+train:
+  condition: rl_target
+  target_lambda: 0.3   # set to the sweep winner (docs/sweeps.md) before core runs

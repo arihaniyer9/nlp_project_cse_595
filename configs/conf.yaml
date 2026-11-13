@@ -1,0 +1,5 @@
+# Stretch (H4): Brier reward on stated confidence.
+inherits: rl.yaml
+run_name: conf
+train:
+  condition: conf

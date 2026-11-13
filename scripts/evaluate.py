@@ -1,0 +1,83 @@
+"""Evaluate one model (Base or a checkpoint) on the eval (or dev) split.
+
+Writes outputs/<run_id>/eval[_<split>]/: answer_probs.npy (Q,10), forced_k.npy (Q,), m_q.npy,
+utility.json, meta.json.
+"""
+
+import json
+from pathlib import Path
+
+import numpy as np
+
+from tf import EVAL_THRESHOLDS
+from tf.data.prompts import abstain_token_id
+from tf.eval.answer_probs import answer_probs, threshold_free_log_odds
+from tf.eval.forced import forced_answers
+from tf.eval.utility import sample_utility
+from tf.train.generate import make_generator
+from tf.train.model import latest_checkpoint, load_base_model, load_tokenizer, pick_device
+
+from _common import base_parser, model_available, resolve_config
+
+
+def main() -> None:
+    ap = base_parser(__doc__)
+    ap.add_argument("--checkpoint", type=Path, default=None, help="checkpoint dir (with adapter/); default: latest of the run, or Base if none")
+    ap.add_argument("--base", action="store_true", help="evaluate the untrained model")
+    ap.add_argument("--split", default="eval", choices=["train", "dev", "eval"], help="train: forced answers for probe targets (use --k-forced 8 --skip-utility)")
+    ap.add_argument("--k-forced", type=int, default=None, help="override K without changing the run ID (8 for the train split)")
+    ap.add_argument("--condition", default=None, help="label stored in meta.json (Base, RL, RL+Target, ...)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--skip-utility", action="store_true")
+    args = ap.parse_args()
+    cfg = resolve_config(args)
+    run_dir = cfg.output_dir()  # fixed before eval-only overrides
+    if args.k_forced is not None:
+        cfg.eval.k_forced = args.k_forced
+    if args.dry_run and not model_available(cfg.model.name):
+        return
+    device = pick_device(args.dry_run)
+    tok = load_tokenizer(cfg.model.name)
+    model = load_base_model(cfg.model.name, cfg.model.dtype, device)
+    ck = None if args.base else (args.checkpoint or latest_checkpoint(run_dir))
+    if ck is not None:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, str(Path(ck) / "adapter"))
+    model.eval()
+    if args.dry_run:
+        from tf.data.splits import load_dryrun_questions
+
+        qs = load_dryrun_questions()
+    else:  # TODO(gpu)
+        from tf.data.splits import load_questions
+
+        qs = load_questions(args.split, cfg.data.splits_dir, cfg.data.dataset, cfg.data.subset)
+    aid = abstain_token_id(tok, cfg.prompt.abstain_word)
+    out = run_dir / ("eval" if args.split == "eval" else f"eval_{args.split}")
+    if args.base:
+        out = Path(cfg.output_root) / f"base-{cfg.model.name.split('/')[-1]}" / out.name
+    out.mkdir(parents=True, exist_ok=True)
+
+    a = None
+    if args.split != "train":  # train split only needs forced answers (probe targets)
+        a = answer_probs(model, tok, qs, aid, cfg.prompt.abstain_word, enable_thinking=cfg.prompt.enable_thinking)
+        np.save(out / "answer_probs.npy", a)
+        np.save(out / "m_q.npy", threshold_free_log_odds(model, tok, qs, aid, cfg.prompt.enable_thinking))
+    # TODO(gpu): for full runs use vLLM with the checkpoint's adapter for sampling.
+    gen = make_generator("hf", model=model, tokenizer=tok)
+    fr = forced_answers(gen, tok, qs, cfg.eval.k_forced, cfg.generation.max_new_tokens, 1.0, cfg.grading.match_mode, cfg.prompt.enable_thinking, args.seed)
+    np.save(out / "forced_k.npy", fr.k)
+    if not args.skip_utility and args.split != "train":
+        _, util = sample_utility(gen, tok, qs, cfg.prompt.abstain_word, cfg.eval.utility_samples, EVAL_THRESHOLDS,
+                                 cfg.generation.max_new_tokens, 1.0, cfg.grading.match_mode, cfg.prompt.enable_thinking, args.seed)
+        (out / "utility.json").write_text(json.dumps(util, indent=1))
+    meta = {"K": cfg.eval.k_forced, "condition": args.condition or ("Base" if args.base else cfg.train.condition), "seed": args.seed,
+            "checkpoint": str(ck) if ck else None, "split": args.split, "n_questions": len(qs), "run_id": run_dir.name}
+    (out / "meta.json").write_text(json.dumps(meta, indent=1))
+    rates = np.round(a.mean(0), 3).tolist() if a is not None else "n/a"
+    print(f"[eval] mean answer prob by t: {rates}  forced acc: {fr.p_hat.mean():.3f}  -> {out}")
+
+
+if __name__ == "__main__":
+    main()

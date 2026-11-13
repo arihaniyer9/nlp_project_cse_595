@@ -1,0 +1,4 @@
+inherits: ../base.yaml
+run_name: pilot_qwen3_4b
+model:
+  name: Qwen/Qwen3-4B

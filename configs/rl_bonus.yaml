@@ -1,0 +1,5 @@
+inherits: rl.yaml
+run_name: rl_bonus
+train:
+  condition: rl_bonus
+  bonus_delta: 0.1   # placeholder; replaced by the value from scripts/calibrate_delta.py

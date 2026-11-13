@@ -1,0 +1,5 @@
+inherits: ../rl.yaml
+run_name: sweep_rl_lr2e-5
+train:
+  lr: 2.0e-5
+  steps: 50

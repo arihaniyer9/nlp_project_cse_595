@@ -1,0 +1,6 @@
+[
+  {"question_id": "dry_0", "question": "What is the capital city of France?", "aliases": ["Paris"]},
+  {"question_id": "dry_1", "question": "Which planet in our solar system is known as the Red Planet?", "aliases": ["Mars", "Planet Mars"]},
+  {"question_id": "dry_2", "question": "How many sides does a hexagon have?", "aliases": ["6", "six"]},
+  {"question_id": "dry_3", "question": "Who wrote the play Romeo and Juliet?", "aliases": ["William Shakespeare", "Shakespeare"]}
+]

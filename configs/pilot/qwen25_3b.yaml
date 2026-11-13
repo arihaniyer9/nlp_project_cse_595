@@ -1,0 +1,4 @@
+inherits: ../base.yaml
+run_name: pilot_qwen25_3b
+model:
+  name: Qwen/Qwen2.5-3B-Instruct

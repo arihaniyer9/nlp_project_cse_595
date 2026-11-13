@@ -1,0 +1,4 @@
+inherits: ../rl_bonus.yaml
+run_name: calibrate_delta
+train:
+  steps: 30

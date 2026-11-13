@@ -1,0 +1,5 @@
+inherits: ../rl_target.yaml
+run_name: sweep_rl_target_lambda1.0
+train:
+  target_lambda: 1.0   # lr inherited from rl.yaml (RL sweep winner)
+  steps: 50

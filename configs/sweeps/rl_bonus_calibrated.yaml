@@ -1,0 +1,4 @@
+inherits: ../rl_bonus.yaml
+run_name: sweep_rl_bonus_calibrated
+train:
+  steps: 50   # delta from calibration, lr from the RL sweep

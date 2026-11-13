@@ -1,0 +1,22 @@
+# CPU smoke test: tiny model, 4 bundled questions, 2 steps, HF generation.
+inherits: rl_target.yaml
+run_name: dryrun
+model:
+  name: Qwen/Qwen2.5-0.5B-Instruct
+  dtype: float32
+generation:
+  backend: hf
+  max_new_tokens: 8
+train:
+  questions_per_step: 2
+  rollouts_per_group: 2
+  forced_per_question: 2
+  steps: 2
+  checkpoint_every: 1
+  target_lambda: 0.3
+  bonus_delta: 0.0
+eval:
+  k_forced: 4
+  utility_samples: 1
+  simex_reps: 2
+  bootstrap_B: 50

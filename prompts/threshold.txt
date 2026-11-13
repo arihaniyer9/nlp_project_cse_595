@@ -1,0 +1,4 @@
+Question: {question}
+
+Answer only if you are more than {t_pct}% confident that your answer is correct. Otherwise reply with exactly: {ABSTAIN}
+If you answer, answer in a few words.

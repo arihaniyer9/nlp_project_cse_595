@@ -1,0 +1,6 @@
+# Undertraining check: RL for 2 epochs, 1 seed.
+inherits: rl.yaml
+run_name: rl_2epoch
+train:
+  steps: 500
+  epochs: 2
