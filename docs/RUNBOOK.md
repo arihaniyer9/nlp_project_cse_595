@@ -213,3 +213,21 @@ python scripts/taps_select.py --run-dir outputs/<taps_run_id>
 python scripts/aggregate_results.py --run Base outputs/base-<model> --run RL outputs/rl-s0-<hash> ... --base-dev outputs/base-<model>/eval_dev
 python scripts/make_figures.py --results outputs/results.json
 ```
+
+## 7. Pilot gate report (R3) and grading audit (A4)
+
+Both run on CPU from the R2 Base outputs (Rohit's Drive: `base-<model>/eval_dev/` and `prior/<model>/`).
+
+```bash
+# Gate G1: criteria 2 and 3 now; criterion 1 once probes/auroc_by_layer.csv exists in each BASE_DIR (J1)
+python scripts/pilot.py \
+  --candidate Qwen/Qwen2.5-1.5B-Instruct <R2>/base-Qwen2.5-1.5B-Instruct <R2>/prior/Qwen2.5-1.5B-Instruct/base_prior.json \
+  --candidate Qwen/Qwen2.5-3B-Instruct  <R2>/base-Qwen2.5-3B-Instruct  <R2>/prior/Qwen2.5-3B-Instruct/base_prior.json \
+  --candidate Qwen/Qwen3-4B             <R2>/base-Qwen3-4B             <R2>/prior/Qwen3-4B/base_prior.json
+# writes docs/pilot_report.md and <BASE_DIR>/readout_v_ci.json (about 15 s)
+
+# A4: the sample is already drawn (docs/grading_audit/); after labelling a4_labels.csv:
+python scripts/grading_audit.py report      # writes docs/grading_audit.md
+```
+
+Draft gate result (2026-11-21): criterion 2 fails for all three candidates; criterion 3 passes only for Qwen2.5-3B (v 90% CI [0.118, 0.139]); provisional choice Qwen2.5-3B regardless of whether the pending AUROCs pass or fail.

@@ -1,0 +1,32 @@
+# Changelog
+
+Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
+
+## 2026-11-21 (Arihan)
+
+- **Gate G1 inputs (R3 support).** Added `tf.pilot.readout_ci` (Base readout with SIMEX and a question-level bootstrap CI). `tf.pilot.gate` now treats a missing input as *pending* and reports the provisional choice. `scripts/pilot.py` computes criteria 2 and 3 from R2 outputs and reads GPU s/step from the K4 summary. Draft `docs/pilot_report.md`: criterion 2 fails for all candidates; criterion 3 passes only for Qwen2.5-3B (v 90% CI [0.118, 0.139]; Qwen2.5-1.5B [-0.099, -0.088]; Qwen3-4B [-0.088, -0.069]); criterion 1 pending J1; provisional choice Qwen2.5-3B.
+- **A4 grading audit.** Added `tf.grading.audit` and `scripts/grading_audit.py`. Drew 200 forced answers on dev at random (seed 595; 67/67/66 across candidates) from R2 outputs into `docs/grading_audit/` (blind labelling sheet, separate system grades, metadata, labelling guide). Rebuilt grades reproduce R2's `forced_k_alias.npy` and `forced_k.npy` exactly; no overlap with the 100 judge-selection labels. Hand labels pending.
+- **Issue #17 fixed.** TriviaQA stores the gold answer "Beyonc" (letter deleted) for three split questions; `ALIAS_REPAIRS` adds "Beyoncé". Deviation recorded.
+- **Issue #10 fixed.** `test_fixture_matches_generator` compares with a float tolerance.
+- **Docs.** TASKS (A2, R1, R2 done; status lines for A4, R3, K3), DESIGN (sections 10 and 11, alias repair), RUNBOOK section 7, README, TIMELINE status, CONTRIBUTING documentation rule, issue list (#9, #10, #17 moved to Fixed), this changelog.
+- **Merges.** `Kushagra_Task` and `rohit/llm-judge` merged into main (one squashed commit, author Rohit; Kushagra's K1-K4 work is included in it). Two notebook lines pointing output elsewhere changed to "the team chat".
+
+## 2026-11-19 (Rohit)
+
+- R1: local LLM judge (Qwen2.5-7B-Instruct, prompt v4) with code rules for cut-off answers, prompt echoes and refusals; judge chosen on 100 hand-labelled answers (`src/tf/data/judge_real_labels.json`). Deviations recorded.
+- R2: Base forced answers (K = 32) on dev and beta-binomial priors for all three candidates (`Rohit_Tasks/R2/summary.json`).
+- Fixed duplicate questions in `load_questions` and summed spelled-out years. Deviation recorded.
+
+## 2026-11-19 (Kushagra)
+
+- K1, K2, K4 done on Colab Pro (L4): vLLM with LoRA hot-loading verified on all candidates; step times 41.9 s (1.5B), 93.6 s (3B), 111.5 s (4B).
+- K3: training-loop fixes (configurable micro-batch, memory-efficient log-probs, atomic checkpoints, adapter pruning, per-prompt seeds, new metrics); two 20-step runs with kill-and-resume. Plain RL collapses to always-UNKNOWN on Qwen2.5-1.5B; RL+Target does not.
+- A2 review: forced prompt asks for a best guess; new `abstain_option` prompt for m_q; case-insensitive abstention grading. Deviations recorded.
+- Added `Kushagra_Tasks/` (notebooks, results, issue list) and `Work_Distribution_and_Dependency.md`.
+
+## 2026-11-12 (Arihan)
+
+- Repository set up: documentation, preregistration, `tf` package with core math and tests, training/evaluation skeleton with CPU dry run, CI, Slurm templates, GitHub task plan.
+- A1: TriviaQA split IDs (8,000 / 1,000 / 2,000, seed 595), reproducible and disjoint.
+- A2: prompt templates; `UNKNOWN` verified as a single token in all candidate tokenizers.
+- A3: grader fixes (gold answer "A", short and function-word aliases match only exactly) with tests on real aliases.

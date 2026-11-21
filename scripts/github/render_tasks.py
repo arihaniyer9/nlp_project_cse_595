@@ -39,6 +39,8 @@ def render(numbers: dict[str, int] | None = None, out: Path = OUT) -> Path:
             box = "x" if t.get("done") else " "
             lines.append(f"- [{box}] **{t['id']}: {t['title']}**  ")
             lines.append(f"  Owner: {owner_name(t['owner'])} · Dates: {t['dates']} · Due: {t['due']} · {ms[t['ms']]} · {_issue(t['id'], numbers)}{dep}")
+            if t.get("status"):
+                lines.append(f"  Status: {t['status']}")
             lines.append("  Acceptance criteria:")
             lines += [f"  - {a}" for a in t["acc"]]
         lines.append("")

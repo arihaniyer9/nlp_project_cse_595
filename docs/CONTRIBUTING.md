@@ -8,6 +8,12 @@
 - `pytest` and `ruff check .` must pass (enforced by CI on every push and PR).
 - Optional: `pre-commit install` runs ruff on every commit.
 
+## Documentation and change log
+
+- Every change updates the docs it affects in the same commit: TASKS status (via `scripts/github/tasks_data.py`), DESIGN for method changes, RUNBOOK for new commands or outputs, README for new files, TIMELINE when dates move, and the issue list in `Kushagra_Tasks/Issues_in_Repo.md` when an issue is found or fixed.
+- Every change gets a dated entry in `docs/CHANGELOG.md` (who, what, why, where).
+- Any change to data, prompts, grading, training, or analysis decisions also gets a dated row in the Deviations table of PREREGISTRATION.md.
+
 ## Configs
 
 - Configs live in `configs/`. Values come from PREREGISTRATION.md.

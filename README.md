@@ -38,7 +38,7 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 ├── Kushagra_Tasks/           Kushagra's task notebooks (K1, K3, K4), results summaries, notes and change log
 ├── configs/                  base.yaml, one YAML per condition, sweeps/, pilot/
 ├── data/splits/              question IDs per split (IDs only)
-├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, meetings/
+├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, CHANGELOG, pilot_report, grading_audit/, meetings/
 ├── prompts/                  threshold / forced / probe / abstain_option templates, check_tokens.py (see prompts/README.md)
 ├── scripts/                  CLI entry points (make_splits, train, evaluate, probes, steer, aggregate, figures)
 ├── slurm/                    train / eval / pilot / probes job templates
@@ -47,14 +47,14 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 │   ├── labels.py             beta-binomial prior, posterior mean, label y
 │   ├── rewards.py            scoring rule, rescaled reward, bonus
 │   ├── data/                 splits, prompt rendering
-│   ├── grading/              normalization, alias match, LLM judge
+│   ├── grading/              normalization, alias match, LLM judge, grading audit
 │   ├── train/                Dr. GRPO advantages and losses, generation, training loop, delta calibration
 │   ├── eval/                 answer probabilities, forced answers, utility, regret, readout + SIMEX, aggregation
 │   ├── probes/               hidden-state caching, probe fitting, transfer check
 │   ├── steering/             residual-stream hooks and steering experiment
 │   ├── stats/                two-level paired bootstrap, H1–H4 decision rules
 │   ├── plots/                report figures
-│   └── pilot/                Gate G1 criteria and report
+│   └── pilot/                Gate G1 criteria, Base readout CI, report
 └── tests/                    CPU unit tests (no model downloads)
 ```
 
@@ -88,4 +88,7 @@ Details: [docs/TIMELINE.md](docs/TIMELINE.md). Per-member tasks: [docs/TASKS.md]
 - [docs/TASKS.md](docs/TASKS.md): per-member task checklists with acceptance criteria
 - [docs/TIMELINE.md](docs/TIMELINE.md): milestones, gates, fallbacks
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): branches, reviews, configs, logging rules
-- [docs/RUNBOOK.md](docs/RUNBOOK.md): cluster environment, Slurm jobs, resuming, outputs
+- [docs/RUNBOOK.md](docs/RUNBOOK.md): environment, jobs, resuming, outputs, gate report and grading audit
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): dated log of every change
+- [docs/pilot_report.md](docs/pilot_report.md): Gate G1 report (draft)
+- [docs/grading_audit/](docs/grading_audit/): A4 sample and labelling guide

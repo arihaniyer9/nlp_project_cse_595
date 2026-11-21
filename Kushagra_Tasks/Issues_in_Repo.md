@@ -2,17 +2,14 @@
 
 Issues found while working on K1–K4 and the A2 prompt review, starting from commit `1067d8b`. Fixes are on the branch `Kushagra_Task`; prompt and grading changes are also recorded as Deviations in [PREREGISTRATION.md](../PREREGISTRATION.md), and results are in [docs/RUNBOOK.md](../docs/RUNBOOK.md).
 
-Last updated: 2026-11-19. 7 open, 10 fixed, 4 documented or handled.
+Last updated: 2026-11-21. 4 open, 13 fixed, 4 documented or handled.
 
 ## Open (need a decision or a fix)
 
 | # | Issue | Where | Status |
 |---|---|---|---|
-| 9 | `load_questions` returns every matching TriviaQA row, so questions repeat (dev: 1,796 rows for 1,000 IDs). This affects train, dev and eval. | `src/tf/data/splits.py` (data, A1) | **Open, not changed.** Worked around in my notebooks by de-duplicating on `question_id`. One-line fix: keep the first row per ID. |
-| 10 | `tests/test_figures.py::test_fixture_matches_generator` fails with Colab's newer numpy/pandas | figures | **Open, not changed** (unrelated to training) |
 | 15 | The probes use probe-prompt states but predict forced-prompt correctness; the forced prompt (also without t) could be used instead | design | **Open, for discussion**; not changed |
 | 16 | vLLM on V100 (the original cluster plan) is untested; current vLLM builds use CUDA 13 | environment | **Open**; verified on L4 only |
-| 17 | A gold alias showed up as "Beyonc" (accent dropped) in a notebook printout; grading of accented answers is not yet checked | grading | **To investigate** |
 | 19 | **Abstention collapse in the RL condition** (K3 run: Qwen2.5-1.5B, `configs/rl.yaml`, lr 2e-5, β = 0). Answer rate went from 16–23% at step 1 to 0% at every threshold by step 6. After that every rollout is "UNKNOWN" (reward 0), so all advantages and the gradient are exactly 0, and training cannot recover. This is the failure described by Che et al. (2026) in the proposal. Reward "rises" from −0.06 to 0 only because of the collapse. | training dynamics / design | **Open: needs team discussion** before the core runs. Checked 2026-11-19: `rl_target` on the same model does **not** collapse (answer rate ~27% in the last 5 steps). Still to check: Qwen2.5-3B, lr 1e-5. |
 | 21 | Qwen2.5-1.5B Base shows no decrease in answer rate with t at step 1 of either K3 run (13–23% across t), and 20 steps of RL+Target don't create one | pilot (Gate G1 criterion 3) | **Open, pilot finding**: R3's readout fit (v > 0) is the real test |
 
@@ -20,6 +17,9 @@ Last updated: 2026-11-19. 7 open, 10 fixed, 4 documented or handled.
 
 | # | Issue | Where | Status |
 |---|---|---|---|
+| 9 | `load_questions` returned every matching TriviaQA row, so questions repeated (dev: 1,796 rows for 1,000 IDs) | `src/tf/data/splits.py` | **Fixed** 2026-11-19 by Rohit (`select_split_rows`: one row per ID); split ID files were unaffected |
+| 10 | `tests/test_figures.py::test_fixture_matches_generator` failed with Colab's newer numpy/pandas | figures | **Fixed** 2026-11-21 by Arihan: the fixture is compared with a float tolerance |
+| 17 | Gold alias "Beyonc": TriviaQA deleted the é (not just the accent); it is the only gold answer of 3 split questions (train, dev, eval), so "Beyoncé" failed alias matching. Other accented gold values (17) match with or without accents. | grading | **Fixed** 2026-11-21 by Arihan: repaired alias via `ALIAS_REPAIRS` (Deviation recorded) |
 | 1 | Micro-batch hardcoded to 32; doesn't fit next to vLLM on a 24 GB GPU for the larger candidates | `loop.py` | **Fixed** (`train.micro_batch`; per-model value from K4) |
 | 2 | Full-sequence, full-vocabulary fp32 logits in `completion_logprobs` (most of the training memory) | `losses.py` | **Fixed** (completion positions only) |
 | 3 | Live adapters saved every step and never deleted (~20–30 GB per run) | `loop.py` | **Fixed** (keep newest two) |
