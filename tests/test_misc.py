@@ -19,8 +19,39 @@ def test_utility_summary():
 
 def test_judge_helpers():
     p = build_judge_prompt("Q?", ["Paris", "City of Light"], " paris ")
-    assert "Paris; City of Light" in p and "Response: paris" in p
+    assert "Paris; City of Light" in p and "<response>\nparis\n</response>" in p
     assert parse_verdict(" yes.") is True and parse_verdict("NO") is False and parse_verdict("maybe") is None
+
+
+def test_sampling_kwargs_greedy_vs_sampling():
+    import pytest
+
+    from tf.train.generate import sampling_kwargs
+
+    assert sampling_kwargs(0.0) == {"do_sample": False}
+    assert sampling_kwargs(1.0) == {"do_sample": True, "temperature": 1.0, "top_p": 1.0, "top_k": 0}
+    with pytest.raises(ValueError):
+        sampling_kwargs(-0.5)
+
+
+def test_judge_decodes_greedily():
+    from tf.grading.judge import LLMJudge
+    from tf.train.generate import Completion
+
+    class FakeGen:
+        def generate(self, prompts, n, max_new_tokens, temperature, seed=None):
+            self.temperature = temperature
+            return [[Completion("YES", [])] for _ in prompts]
+
+    class FakeTok:
+        name_or_path = "fake"
+
+        def apply_chat_template(self, messages, **kw):
+            return messages[0]["content"]
+
+    gen = FakeGen()
+    assert LLMJudge(gen, FakeTok()).judge([("Q?", ["Paris"], "the French capital")]) == [True]
+    assert gen.temperature == 0.0
 
 
 def test_git_commit_outside_repo(tmp_path):

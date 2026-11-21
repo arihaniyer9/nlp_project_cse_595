@@ -1,6 +1,6 @@
 # Runbook
 
-How to set up the environment on the cluster, submit each job type, resume, and find outputs.
+How to set up the environment (Slurm cluster or Google Colab Pro), submit each job type, resume, and find outputs. We currently run on Colab Pro; see "Colab Pro (current setup)" below.
 
 > Task K1 updates this file with what was verified on the cluster (vLLM status, partition and GRES names, memory limits).
 
@@ -28,13 +28,115 @@ Then check LoRA hot-loading by saving an adapter from a dry run and passing a `L
 
 **If vLLM fails:** set `generation.backend: hf` and `train.rollouts_per_group: 4` in a new config (HF fallback, 4 rollouts per threshold) and record the deviation in PREREGISTRATION.md.
 
+### Colab Pro (current setup)
+
+Verified on an NVIDIA L4 (K1–K4). Notebooks that do all of this step by step are in `Kushagra_Tasks/` (K1 environment and vLLM, K3 training run with resume, K4 step timing).
+
+```bash
+pip install -e ".[dev,gpu]"
+pip uninstall -y torchao          # Colab's preinstalled torchao breaks `import peft`
+# then restart the Colab session (new packages, empty GPU)
+WANDB_MODE=disabled python -m pytest   # expected: one known failure, tests/test_figures.py::test_fixture_matches_generator
+```
+
+Running training on Colab:
+
+```bash
+WANDB_MODE=disabled python scripts/train.py --config configs/rl.yaml --set     model.name=Qwen/Qwen2.5-1.5B-Instruct train.micro_batch=8 train.prior_path=<path to base_prior.json>     output_root=/content/drive/MyDrive/<folder>/runs generation.adapter_sync_dir=/content/live_adapters
+```
+
+- `output_root` on Google Drive: Colab's local disk is wiped when a session ends, and checkpoints must survive to resume. Rerunning the same command resumes from the latest checkpoint.
+- `generation.adapter_sync_dir` on local disk: the per-step adapters for vLLM are only needed for one step (the newest two are kept).
+- `train.micro_batch` per model on an L4 (K4): 8 for Qwen2.5-1.5B, 4 for Qwen2.5-3B and Qwen3-4B. Larger GPUs fit larger values; the gradient is the same for any value.
+- Run notebook code as a separate process (as the notebooks do): vLLM refuses to start if a model left in the notebook's own memory holds the GPU.
+- W&B: not available (public signup disabled), so set `WANDB_MODE=disabled`; all metrics are in `outputs/<run_id>/metrics.jsonl`.
+- The team shares one Colab Pro account (about 100 compute units per month; an L4 costs about 1.7 units per hour). Run one GPU job at a time, disconnect the runtime after use, and note usage in `docs/compute_log.md`.
+
 | Item | Status (filled in by K1) |
 |---|---|
-| vLLM version | |
-| vLLM on V100 works | |
-| LoRA hot-loading works | |
-| Partition / GRES string | |
-| Seconds per step (chosen model) | |
+| vLLM version | 0.33.0 (torch 2.14.0+cu130, transformers 5.20.2, peft 0.21.2, Python 3.13) |
+| vLLM on V100 works | Not tested (no V100 access). Works on Colab Pro NVIDIA L4 for all three candidates, see below |
+| LoRA hot-loading works | Yes, all three candidates (see below) |
+| Partition / GRES string | Not applicable: Colab Pro runtime, no Slurm |
+| Seconds per step (chosen model) | Full step on Colab Pro L4 (K4): 41.9 s (Qwen2.5-1.5B), 93.6 s (Qwen2.5-3B), 111.5 s (Qwen3-4B); see below |
+
+### K1 results: Colab Pro, NVIDIA L4 (2026-11-18)
+
+Environment: NVIDIA L4 (23 GB, compute capability 8.9, bf16 supported), driver 580.82.07, CUDA 13.0, 53 GB RAM, code at commit `1067d8b`. Install as above with `pip install -e ".[dev,gpu]"`, then `pip uninstall -y torchao`: Colab's preinstalled torchao is incompatible with peft and breaks `import peft`.
+
+The test reproduces the trainer's setup (`tf.train.loop.Trainer`):
+- The training model is loaded with `load_policy` (fp16 base + LoRA r=16).
+- `VLLMGenerator` is started next to it on the same GPU, with `gpu_memory_utilization: 0.45`, `dtype="half"` and `enforce_eager=True`.
+- The adapter is saved and hot-loaded under a new LoRA id, as `_sync_vllm` does each step.
+
+Hot-loading is checked with greedy decoding on 8 dev questions:
+- An untrained adapter (LoRA B = 0) must leave the answers unchanged.
+- A perturbed adapter must change them, and vLLM's answers must match the training model's own `generate` with the same weights.
+
+| Model | vLLM starts next to training model | Untrained adapter: answers unchanged | Updated adapter: answers changed / match training model | vLLM KV cache |
+|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct | yes | 8/8 | 2/8 changed, 8/8 match | 6.1 GiB |
+| Qwen2.5-3B-Instruct | yes | 8/8 | 1/8 changed, 8/8 match | 3.2 GiB |
+| Qwen3-4B | yes | 8/8 | 4/8 changed, 8/8 match | 1.5 GiB |
+
+Generation time for one training step (32 questions × (forced + 4 thresholds) × 8 samples = 1,280 answers, `max_new_tokens: 32`):
+
+| Model | vLLM (s/step) | HF fallback (s/step) | Speed-up | GPU memory free with both loaded |
+|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct | 7.8 | 212.7 | 27× | 9.1 GB |
+| Qwen2.5-3B-Instruct | 7.2 | 215.4 | 30× | 6.1 GB |
+| Qwen3-4B | 11.0 | 231.0 | 21× | 4.5 GB |
+
+**Decision: keep `generation.backend: vllm`** (as in `configs/base.yaml`); no deviation from the preregistration. Over a 250-step run, generation takes about 30–45 min with vLLM, against about 15 h with the HF fallback.
+
+Notes:
+- The "GPU memory free" column is what is left for training activations and optimizer state. It is tight for Qwen3-4B (4.5 GB), and the hardcoded loss micro-batch of 32 (`loop.py`, full-vocabulary fp32 log-softmax) will likely not fit there. A configurable micro-batch is needed in K3, and the full step memory/time is measured in K4.
+- vLLM logs `Casting torch.bfloat16 to torch.float16` (expected with `dtype="half"`). The L4 supports bf16, so bf16 is an option if we stay on Colab; fp16 was kept to match the frozen config.
+- The first vLLM start on a fresh runtime took ~3 min (one-time setup); later starts took 45–60 s.
+- Unit tests on Colab: all pass except `tests/test_figures.py::test_fixture_matches_generator` (mock fixture differs with Colab's newer package versions; not related to training or generation).
+- `tf.data.splits.load_questions` returns duplicate rows (dev: 1,796 rows for 1,000 question IDs), because TriviaQA repeats questions. The K1 test de-duplicates by `question_id`.
+- W&B: not set up. W&B is now CoreWeave Forge, and public signup was disabled when tried (2026-11-18), so no new account could be created. Runs still log every metric to `outputs/<run_id>/metrics.jsonl` (`RunLogger` skips W&B when it is unavailable). If a team member has an existing W&B account, a shared team under it can be added later; `WANDB_MODE=offline` keeps W&B-format logs locally for a later sync.
+- K2 (generation wrapper) verified by the same test: `VLLMGenerator` and `HFGenerator` both generate the forced and threshold batches on the GPU (1,280 completions per step, no empty completions, all three candidates), and `scripts/dry_run.py` passes on CPU.
+
+### K4 results: seconds per training step, Colab Pro NVIDIA L4 (2026-11-19)
+
+Measured with the repo's `Trainer` (vLLM + LoRA training on one GPU, `gpu_memory_utilization: 0.45`, fp16), condition `rl_target` (the most work per step of the core conditions, so an upper bound), mean of 3 steps after one warm-up step. The micro-batch is the largest of 32/16/8/4/2/1 that fits (without gradient checkpointing). Placeholder prior Beta(1, 1): the R2 prior changes labels only, not the computation. Code: `1067d8b` + branch `Kushagra_Task`; tests 158 passed, 1 known failure.
+
+| Model | Micro-batch | s/step | Generation | Learning | vLLM sync | Peak training-process memory | h per 250 steps | h for full plan (3,380 steps) |
+|---|---|---|---|---|---|---|---|---|
+| Qwen2.5-1.5B-Instruct | 8 (16 OOM) | **41.9** | 7.7 | 33.7 | 0.4 | 6.9 GB | 2.9 | 39 |
+| Qwen2.5-3B-Instruct | 4 (8 OOM) | **93.6** | 8.6 | 84.5 | 0.5 | 9.5 GB | 6.5 | 88 |
+| Qwen3-4B | 4 (8 OOM) | **111.5** | 9.8 | 101.1 | 0.5 | 11.6 GB | 7.7 | 105 |
+
+Full plan = sweeps 7 × 50 + δ calibration 30 + core 3 conditions × 3 seeds × 250 + TAPS 250 + RL 2-epoch 500 steps; it excludes evaluation, probes, R2's forced answers and vLLM start-up (~1–3 min per run). `step_time.json` per candidate (for `scripts/pilot.py`) is in the K4 results.
+
+Notes:
+- The learning pass is 80–90% of each step; generation with vLLM is under 10 s. The micro-batch is memory-bound: the GPU was ~22 of 22.5 GB full in every case.
+- vLLM's 45% share is more than the smaller models need (1.5B: 6.1 GiB of KV cache; 3B: 3.2 GiB). A smaller share, or gradient checkpointing with a larger micro-batch, may shorten the learning pass; not measured yet.
+- A 250-step 3B run (6.5 h) or the 500-step 2-epoch run is longer than a comfortable Colab session, so runs rely on checkpoint/resume (K3).
+
+### K3 results: 20-step runs with an interrupted resume, Colab Pro NVIDIA L4 (2026-11-19)
+
+Qwen2.5-1.5B-Instruct, `scripts/train.py`, 20 steps, checkpoint every 5, micro-batch 8, placeholder prior Beta(1, 1) (R2 not done yet). Checkpoints went to Google Drive (`output_root`) and per-step adapters to local disk (`generation.adapter_sync_dir`). Each run was killed with SIGKILL (process group: trainer + vLLM engine) right after the step-10 checkpoint, then the identical command was rerun.
+
+| | `configs/rl.yaml` | `configs/rl_target.yaml` (λ = 0.3) |
+|---|---|---|
+| Resume after kill | yes: `resumed … step_00010 at step 10`; steps 1–20 logged once each; loss scale carried over | yes (same) |
+| Empty / repetitive completions | 0% / 0% | 0% / ≤ 0.1% |
+| Answer rate, step 1 (t = 0.2 / 0.4 / 0.6 / 0.8) | 16 / 16 / 18 / 23% | 13 / 13 / 21 / 16% |
+| Answer rate, mean of last 5 steps | **0% (collapsed from step 6)** | 27% |
+| Groups with zero advantage, last 5 steps | 100% (gradient exactly 0) | 36% |
+| Mean P(UNKNOWN) as first token, step 1 → 20 | 0.83 → 1.00 | 0.83 → 0.78 |
+| Decision BCE, step 1 → last 5 steps | n/a | 0.35 → ~0.19 (label agreement 0.60 → ~0.69) |
+| Mean reward, steps 1–5 → 16–20 | −0.027 → 0.000 (rise caused by the collapse) | −0.059 → −0.065 (flat) |
+| Answer rate decreasing in t | no | no |
+| Seconds per step | 37.0 | 43.3 |
+
+Findings:
+- The loop, checkpointing, resume after a hard kill, Drive outputs, adapter pruning and step logging all work.
+- **RL collapses into always answering UNKNOWN within 5 steps** on this model. Once every rollout abstains, every reward is 0, so every advantage and the gradient are exactly 0, and the policy cannot recover (Che et al., 2026). RL+Target does not collapse: the BCE on the decision token keeps a gradient on every (q, t) pair.
+- In neither run does the answer rate fall with t, and Base already shows no such trend at step 1. Twenty steps is short, but for the pilot (Gate G1 criterion 3, readout v > 0) this is a warning sign for Qwen2.5-1.5B. In the K1/K2 checks, Qwen2.5-3B's abstention rose with t.
+- How to handle the RL collapse is a design decision for the team (learning rate, a KL term, model choice); any change needs a Deviations entry.
 
 ## 2. One-time data and prior
 
@@ -48,7 +150,7 @@ python scripts/fit_prior.py --config configs/base.yaml    # outputs/prior/base_p
 
 ## 3. Slurm jobs
 
-All templates live in `slurm/`: partition `gpu`, one GPU, 8 hours, 32 GB, logs in `logs/%x-%j.{out,err}`. If the cluster requires an account, uncomment the `#SBATCH --account=` line. To request a V100 specifically, change `--gres=gpu:1` to `--gres=gpu:v100:1` (check names with `sinfo -o "%P %G"`).
+All templates live in `slurm/` (on Colab, use the commands under "Colab Pro (current setup)" in section 1 instead): partition `gpu`, one GPU, 8 hours, 32 GB, logs in `logs/%x-%j.{out,err}`. If the cluster requires an account, uncomment the `#SBATCH --account=` line. To request a V100 specifically, change `--gres=gpu:1` to `--gres=gpu:v100:1` (check names with `sinfo -o "%P %G"`).
 
 | Job | Command |
 |---|---|

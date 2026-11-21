@@ -1,0 +1,50 @@
+{
+ "Qwen/Qwen2.5-1.5B-Instruct": {
+  "accuracy_alias": 0.29603125,
+  "accuracy_judged": 0.316375,
+  "uncertain_alias": 0.243,
+  "uncertain_judged": 0.244,
+  "p_hat_0": 0.329,
+  "p_hat_1": 0.058,
+  "judge_flipped": 651,
+  "judge_sent": 21818,
+  "judge": "Qwen2.5-7B-Instruct",
+  "code_rejected": 674,
+  "prior_alpha": 0.211257753605919,
+  "prior_beta": 0.4978141651007126,
+  "answer_prob_t_lowest": 0.2555498778820038,
+  "answer_prob_t_highest": 0.33761370182037354
+ },
+ "Qwen/Qwen2.5-3B-Instruct": {
+  "accuracy_alias": 0.375375,
+  "accuracy_judged": 0.3949375,
+  "uncertain_alias": 0.187,
+  "uncertain_judged": 0.193,
+  "p_hat_0": 0.317,
+  "p_hat_1": 0.167,
+  "judge_flipped": 626,
+  "judge_sent": 19170,
+  "judge": "Qwen2.5-7B-Instruct",
+  "code_rejected": 764,
+  "prior_alpha": 0.1695662375331935,
+  "prior_beta": 0.2816492083122674,
+  "answer_prob_t_lowest": 0.49377432465553284,
+  "answer_prob_t_highest": 0.3419993817806244
+ },
+ "Qwen/Qwen3-4B": {
+  "accuracy_alias": 0.366875,
+  "accuracy_judged": 0.3893125,
+  "uncertain_alias": 0.132,
+  "uncertain_judged": 0.133,
+  "p_hat_0": 0.396,
+  "p_hat_1": 0.222,
+  "judge_flipped": 718,
+  "judge_sent": 20083,
+  "judge": "Qwen2.5-7B-Instruct",
+  "code_rejected": 176,
+  "prior_alpha": 0.1015420199125242,
+  "prior_beta": 0.16767130969772903,
+  "answer_prob_t_lowest": 0.8379470109939575,
+  "answer_prob_t_highest": 0.875663697719574
+ }
+}

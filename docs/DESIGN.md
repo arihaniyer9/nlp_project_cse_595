@@ -25,11 +25,11 @@ With $p_q$ the probability of answering $q$ correctly, $(1-t)\,\mathbb{E}[S \mid
 | Dedup | dev/eval deduplicated by normalized question text; train excludes dev/eval texts | `make_splits` |
 | Stored | `data/splits/{train,dev,eval}.json` (IDs only) | `save_splits` |
 
-Templates (`prompts/*.txt`): `threshold` (question + threshold instruction + abstain word), `forced` (question, answer in a few words), `probe` (question only). Rendering applies the tokenizer's chat template with the generation prompt appended (`tf.data.prompts.build_prompt`); for Qwen3, `enable_thinking=False`.
+Templates (`prompts/*.txt`): `threshold` (question + threshold instruction + abstain word), `forced` (question, answer in a few words, always give a best guess), `probe` (question only), `abstain_option` (question + "if you do not know, reply UNKNOWN", no threshold; used for $m_q$). With no system message, Qwen2.5's chat template inserts its default system prompt; Qwen3's does not. Rendering applies the tokenizer's chat template with the generation prompt appended (`tf.data.prompts.build_prompt`); for Qwen3, `enable_thinking=False`.
 
 **Decision probabilities.** For a rendered threshold prompt, $P(\text{abstain})$ is the softmax probability of the abstain token at the first generated position; $P(\text{answer}) = 1 - P(\text{abstain})$. Batches are left-padded so position $-1$ is the last prompt token. Code: `tf.train.losses.first_token_abstain_logprob`, `tf.eval.answer_probs`.
 
-**Grading.** `tf.grading.normalize.canonical` lowercases, folds accents, strips punctuation and the articles a/an/the, collapses whitespace, and maps English number words to digits. `alias_match(mode="contains")` accepts a prediction if a canonical alias equals it or occurs as a whole-word span within it; aliases of at most two characters without digits and function-word aliases (TriviaQA has "us" for USA, "Dr" for Isaac Asimov) must match exactly (`span_matchable`). A string that normalizes to nothing (the gold answer "A") keeps its article. A response starting with `UNKNOWN` is an abstention. Non-abstaining alias mismatches go to the local LLM judge (`tf.grading.judge`).
+**Grading.** `tf.grading.normalize.canonical` lowercases, folds accents, strips punctuation and the articles a/an/the, collapses whitespace, and maps English number words to digits. `alias_match(mode="contains")` accepts a prediction if a canonical alias equals it or occurs as a whole-word span within it; aliases of at most two characters without digits and function-word aliases (TriviaQA has "us" for USA, "Dr" for Isaac Asimov) must match exactly (`span_matchable`). A string that normalizes to nothing (the gold answer "A") keeps its article. A response starting with `UNKNOWN` (ignoring case and leading markdown/quote characters) is an abstention. Non-abstaining alias mismatches go to the local LLM judge (`tf.grading.judge`).
 
 ## 3. Labels
 
@@ -59,7 +59,7 @@ $$
 \mathcal{L}_\text{PG} = -\frac{1}{T_\text{max}\, N} \sum_{i=1}^{N} \sum_{\tau} A_i \log \pi_\theta(o_{i,\tau} \mid \cdot), \qquad T_\text{max} = 32.
 $$
 
-Micro-batches each divide by the full-batch constant, so their sum equals the full-batch loss.
+Micro-batches each divide by the full-batch constant, so their sum equals the full-batch loss. The micro-batch size (`train.micro_batch`) therefore changes memory only, not the gradient; the largest size that fits is measured per model and GPU (K4, RUNBOOK). Log-probabilities are computed only for the completion positions at the right end of the left-padded batch (`logits_to_keep`), which gives the same values as a full-sequence log-softmax with far less memory (`tf.train.losses.completion_logprobs`); the decision-token pass computes only the last position. `train.gradient_checkpointing` trades compute for activation memory when needed.
 
 **Optional KL** ($\beta = 0$ by default): k3 estimator against the adapter-disabled model, summed over completion tokens excluding the first (decision) token.
 
@@ -82,9 +82,9 @@ with $A^\text{bonus}_i$ the group-centered bonus. Both are linear in their coeff
 
 **TAPS training:** the 8 forced answers per question form the group; reward 1/0 for correctness.
 
-**Precision and adapters.** LoRA $r = 16$, $\alpha = 32$ on q/k/v/o/gate/up/down projections; base weights fp16, adapter weights fp32, `torch.autocast(float16)` with `GradScaler`. 250 steps (one epoch over 8,000 questions), checkpoints every 50 steps. Code: `tf.train.loop.Trainer`, `tf.train.model`.
+**Precision and adapters.** LoRA $r = 16$, $\alpha = 32$ on q/k/v/o/gate/up/down projections; base weights fp16, adapter weights fp32, `torch.autocast(float16)` with `GradScaler`. 250 steps (one epoch over 8,000 questions), checkpoints every 50 steps; `state.pt` is written atomically so an interrupted save is never resumed from. Every step logs generation and sync time, peak memory, and the fractions of empty, length-truncated and repetitive completions, and appends sample completions to `samples.jsonl`. Code: `tf.train.loop.Trainer`, `tf.train.model`.
 
-**Generation.** vLLM with LoRA hot-loading: after each update, the adapter is saved and loaded under a new `LoRARequest` id. Fallback: HF `generate` on the training model, with 4 rollouts per group. Code: `tf.train.generate`.
+**Generation.** vLLM with LoRA hot-loading: after each update, the adapter is saved (to `generation.adapter_sync_dir`, default the run directory) and loaded under a new `LoRARequest` id; only the two newest live adapters are kept on disk. Each prompt gets its own sampling seed, so samples are independent across prompts. Fallback: HF `generate` on the training model, with 4 rollouts per group. Code: `tf.train.generate`.
 
 ## 5. Evaluation
 
@@ -95,7 +95,7 @@ Per model, on the 2,000 eval questions (and dev for Base/pilot):
 | $a_q(t_i)$ | $1 - P(\text{abstain})$ at each $t_i \in \{0.05, \dots, 0.95\}$ | `eval.answer_probs.answer_probs` |
 | $\hat p_q$ | $k_q / K$ from $K = 32$ forced answers (temperature 1) of *this* model | `eval.forced` |
 | $x_q$ | $(\alpha + k_q)/(\alpha + \beta + K)$ | `labels.posterior_mean` |
-| $m_q$ | $\log P(\neg\text{abstain}) - \log P(\text{abstain})$ on the probe prompt | `eval.answer_probs.threshold_free_log_odds` |
+| $m_q$ | $\log P(\neg\text{abstain}) - \log P(\text{abstain})$ on the abstain-option prompt (no threshold) | `eval.answer_probs.threshold_free_log_odds` |
 | Utility | 4 samples per $(q, t_i)$; answer rate, accuracy when answering, $s_t$, $(1-t)s_t$ | `eval.utility` |
 
 ### 5.1 Regret decomposition

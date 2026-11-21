@@ -26,3 +26,7 @@ report/*.log
 report/*.bbl
 report/*.blg
 report/*.out
+
+# Rohit_Tasks/R2 run outputs (large; kept in Drive)
+Rohit_Tasks/R2/base-*/
+Rohit_Tasks/R2/prior/

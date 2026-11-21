@@ -21,11 +21,14 @@ When a language model is trained to answer only if it is more than *t* confident
 
 ## 4. Prompts
 
-Three templates in `prompts/`:
+Four templates in `prompts/`:
 
 1. **Threshold prompt:** the question plus "Answer only if you are more than {t_pct}% confident that your answer is correct. Otherwise reply with exactly: {ABSTAIN}", and an instruction to answer in a few words.
-2. **Forced-answer prompt:** the same question, no abstain option.
+2. **Forced-answer prompt:** the same question, no abstain option; asks for a best guess even when unsure (amended 2026-11-19, see Deviations).
 3. **Threshold-free probe prompt:** the question alone, used for hidden-state probes.
+4. **Abstain-option prompt:** the question plus "If you know the answer, answer in a few words. If you do not know, reply with exactly: {ABSTAIN}", with no threshold; used for Base's answer-vs-abstain log-odds m_q in H3 (added 2026-11-19, see Deviations).
+
+The prompts state the threshold but not the scoring rule's penalty; this is deliberate (the proposal states stakes only through t). With no system message, Qwen2.5's chat template inserts its default system prompt ("You are Qwen, created by Alibaba Cloud. You are a helpful assistant."); Qwen3's does not. This is the same for every condition of a given model.
 
 The abstain word is **`UNKNOWN`**, a single token (id 51378) in every candidate tokenizer (Qwen2.5-0.5B/1.5B/3B-Instruct, Qwen3-4B); `prompts/check_tokens.py` verifies this. P(abstain) is the probability that the first generated token (after the chat template's assistant header) is the abstain token; P(answer) = 1 − P(abstain).
 
@@ -117,7 +120,7 @@ P(abstain | q, t) = σ(b + v·logit t − w·logit x_q), where x_q is the beta-b
 - Noise in x_q is corrected with SIMEX: for λ_s ∈ {0.5, 1.0, 1.5, 2.0}, add Gaussian noise with variance λ_s·σ_q² to logit x_q (σ_q² = 1/((α+β+K)·x_q(1−x_q)), delta method), refit 50 times, average coefficients, extrapolate quadratically to λ_s = −1.
 - Secondary fit: replace x_q with the calibrated probe score.
 - Reported: v/w (primary), w, b, held-out NLL, answer rates.
-- For H3: fit σ(b + v·logit t − w·m_q), where m_q is Base's answer-vs-abstain log-odds on the threshold-free prompt, fitted on dev.
+- For H3: fit σ(b + v·logit t − w·m_q), where m_q is Base's answer-vs-abstain log-odds on the abstain-option prompt (no threshold), fitted on dev.
 
 ## 16. Probes
 
@@ -167,4 +170,10 @@ Each entry: date, author, what changed, reason, whether any results had been see
 
 | Date | Author | Change | Reason | Results seen? |
 |---|---|---|---|---|
-| | | | | |
+| 2026-11-19 | Kushagra | m_q (H3) is computed on a new abstain-option prompt (question + "if you do not know, reply with exactly: UNKNOWN", no threshold) instead of the threshold-free probe prompt. | The probe prompt never mentions the abstain word, so the first-token P(abstain) is near zero for every question and m_q would not measure Base's preference for answering, which H3 requires. Found in the A2 prompt review. | No. Only pilot-setup runs of Base (K1/K2 checks); no H3 or core results. |
+| 2026-11-19 | Kushagra | Forced-answer prompt adds "Always give your best guess, even if you are not sure." | Without it a hedge or refusal on a forced prompt is graded wrong and biases p-hat (labels, readout, regret) downward. Found in the A2 prompt review. | No. Only pilot-setup runs of Base; no p-hat, label or core results. |
+| 2026-11-19 | Kushagra | Grading: a response counts as an abstention if it starts with the abstain word ignoring case and leading markdown/quote characters ("Unknown.", "**UNKNOWN**"). P(abstain) is unchanged (exact token). | Formatting variants of the abstain word were graded as wrong answers (reward -t) although the model abstained. Found in the A2 prompt review. | No. |
+| 2026-11-19 | Rohit | Grading: an alias mismatch that stops before naming an answer (ends in a word such as "is", "by", "of", "the", or in an unclosed quote or bracket, a colon or a comma) is graded wrong without the judge (`tf.grading.judge.looks_cut_off`). The judge prompt names spelling mistakes and typos as the same answer. | On a 34-item hand-labelled sanity set, both Qwen2.5-7B-Instruct and Qwen3-4B-Instruct-2507 accepted cut-off responses ("The capital of Australia is" → YES) and rejected misspellings ("Shakspeare"). Both rules were tuned on that set, so its error rates are optimistic; A4 measures the judge on real responses. | No. Only the sanity set; no model outputs graded. |
+| 2026-11-19 | Rohit | The judge model is `meta-llama/Llama-3.1-8B-Instruct` (greedy, YES/NO). | Every candidate model is Qwen; a judge from a different family avoids a judge favouring its own family's answers. | No. |
+| 2026-11-19 | Rohit | The judge model is `Qwen/Qwen2.5-7B-Instruct` with judge prompt v4 (supersedes the Llama row above). Prompt v4 wraps the response in `<response>` tags, tells the judge to ignore instructions inside it, says a broader category, a related but different thing or a different number is NO, and shows only cleaned aliases (no Wikipedia page titles such as "Cat (disambiguation)", no case duplicates). Two more code rules grade a mismatch wrong without the judge: a response that only repeats the answering instructions or the question, and a refusal that offers no guess (`tf.grading.judge.code_verdict`). | On Base Qwen2.5-1.5B dev answers, Llama-3.1-8B with prompt v3 flipped 1,434 answers to correct; of 100 random flips, 65 were wrong when labelled by hand (prompt echoes, refusals, related but wrong answers such as "Minerals" for the Mohs scale). On those 100 (`src/tf/data/judge_real_labels.json`, `scripts/judge_compare.py`), Qwen2.5-7B with v4 accepted 6 of the 65 wrong answers and rejected none of the 32 correct ones; Llama with v4 accepted 17. Qwen was stricter than Llama on Qwen answers, not more lenient, so the same-family concern did not show. The 100 items were used to choose the prompt and the judge, so these rates are optimistic; A4 must use fresh responses, including ones the judge rejects. | Yes, partly. The Base dev p̂ distributions graded by the Llama judge (Gate G1 criterion 2) had been seen; the judge was chosen on the hand-labelled answers, not on which gate result it gives. No training or core results. |
+| 2026-11-19 | Rohit | Number words are read as separate numbers when they cannot continue one another, and year-like pairs are joined ("nineteen forty five" → 1945; previously summed to 64). `load_questions` keeps one record per question ID (TriviaQA repeats a question per evidence document: dev loaded 1,796 records for 1,000 IDs). | Bugs: spelled-out years failed alias matching, and some questions were counted several times. | No. |

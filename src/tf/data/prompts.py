@@ -1,8 +1,11 @@
-"""The three prompt templates and chat-template rendering.
+"""The four prompt templates and chat-template rendering.
 
 1. threshold: question + "answer only if more than {t_pct}% confident, else reply {ABSTAIN}".
-2. forced: question, no abstain option (used for forced answers and p-hat).
+2. forced: question, no abstain option, asks for a best guess (used for forced answers and p-hat).
 3. probe: question alone (threshold-free; used for hidden-state probes).
+4. abstain_option: question + "if you do not know, reply {ABSTAIN}", no threshold (Base's own
+   answer-vs-abstain log-odds m_q for H3; the probe prompt never offers the abstain word, so its
+   first-token P(abstain) is near zero for every question and carries no preference).
 
 P(abstain) is the probability that the first generated token after the chat template's
 assistant header is the abstain token; P(answer) = 1 - P(abstain).
@@ -14,7 +17,7 @@ from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
-TemplateName = Literal["threshold", "forced", "probe"]
+TemplateName = Literal["threshold", "forced", "probe", "abstain_option"]
 DEFAULT_ABSTAIN = "UNKNOWN"
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_TEMPLATES_DIR = _REPO_ROOT / "prompts"
@@ -44,6 +47,8 @@ def render_user_message(
         if t is None:
             raise ValueError("threshold prompt requires t")
         return tmpl.format(question=question.strip(), t_pct=format_pct(t), ABSTAIN=abstain_word)
+    if name == "abstain_option":
+        return tmpl.format(question=question.strip(), ABSTAIN=abstain_word)
     return tmpl.format(question=question.strip())
 
 

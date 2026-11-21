@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import random
 import re
 from pathlib import Path
@@ -61,7 +62,16 @@ def load_policy(cfg: Config, device: torch.device, adapter_dir: str | Path | Non
     for _n, p in model.named_parameters():
         if p.requires_grad:
             p.data = p.data.float()
+    if cfg.train.gradient_checkpointing:
+        enable_gradient_checkpointing(model)
     return model
+
+
+def enable_gradient_checkpointing(model) -> None:
+    """Recompute activations in the backward pass instead of storing them (less memory, ~30% slower)."""
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.enable_input_require_grads()
+    model.config.use_cache = False
 
 
 def set_seed(seed: int) -> None:
@@ -95,7 +105,11 @@ def save_checkpoint(out_dir: Path, step: int, model, optimizer, scaler, extra: d
         "rng": {"python": random.getstate(), "numpy": np.random.get_state(), "torch": torch.get_rng_state()},
         "extra": extra,
     }
-    torch.save(state, d / "state.pt")
+    # state.pt marks a checkpoint as complete (latest_checkpoint), so write it atomically: a run killed
+    # mid-save (e.g. a Colab disconnect) must not leave a truncated state.pt that resume would pick up.
+    tmp = d / "state.pt.tmp"
+    torch.save(state, tmp)
+    os.replace(tmp, d / "state.pt")
     (d / "meta.json").write_text(json.dumps({"step": step, **{k: v for k, v in extra.items() if isinstance(v, (int, float, str))}}, indent=1))
     return d
 

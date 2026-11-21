@@ -28,16 +28,18 @@ python scripts/evaluate.py --dry-run --skip-utility
 python scripts/make_figures.py --mock --fmt png
 ```
 
-Cluster setup and job submission: [docs/RUNBOOK.md](docs/RUNBOOK.md).
+Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/RUNBOOK.md](docs/RUNBOOK.md). Who does what and which task waits on which: [Work_Distribution_and_Dependency.md](Work_Distribution_and_Dependency.md).
 
 ## Repository layout
 
 ```
-├── PREREGISTRATION.md        frozen specification and hypotheses (2026-11-12)
+├── PREREGISTRATION.md        frozen specification and hypotheses (2026-11-12; deviations listed at the end)
+├── Work_Distribution_and_Dependency.md   work per member, task order and dependencies
+├── Kushagra_Tasks/           Kushagra's task notebooks (K1, K3, K4), results summaries, notes and change log
 ├── configs/                  base.yaml, one YAML per condition, sweeps/, pilot/
 ├── data/splits/              question IDs per split (IDs only)
 ├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, meetings/
-├── prompts/                  threshold / forced / probe templates, check_tokens.py
+├── prompts/                  threshold / forced / probe / abstain_option templates, check_tokens.py (see prompts/README.md)
 ├── scripts/                  CLI entry points (make_splits, train, evaluate, probes, steer, aggregate, figures)
 ├── slurm/                    train / eval / pilot / probes job templates
 ├── src/tf/
@@ -77,7 +79,7 @@ Presentations: 2026-12-07 and 2026-12-09 (slot to be announced; ready by 2026-12
 | 4 | Dec 3–9 | Hypothesis tests, steering, presentation (Dec 7 / Dec 9) | H1–H3 outcomes with CIs by Dec 5; slides final by Dec 6 |
 | 5 | Dec 10–16 | Stretch goals, final report | Report submitted Dec 16 |
 
-Details: [docs/TIMELINE.md](docs/TIMELINE.md). Per-member tasks: [docs/TASKS.md](docs/TASKS.md).
+Details: [docs/TIMELINE.md](docs/TIMELINE.md). Per-member tasks: [docs/TASKS.md](docs/TASKS.md). Task flow and dependencies: [Work_Distribution_and_Dependency.md](Work_Distribution_and_Dependency.md).
 
 ## Documentation
 

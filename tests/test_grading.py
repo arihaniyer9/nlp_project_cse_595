@@ -23,10 +23,20 @@ def test_normalize(raw, expected):
 
 @pytest.mark.parametrize(
     "raw,expected",
-    [("seven", "7"), ("twenty one", "21"), ("one hundred and five", "105"), ("two thousand", "2000"), ("hundred years war", "100 years war"), ("henry eight", "henry 8")],
+    [("seven", "7"), ("twenty one", "21"), ("one hundred and five", "105"), ("two thousand", "2000"), ("hundred years war", "100 years war"), ("henry eight", "henry 8"),
+     # Years and lists: words that cannot continue a number start a new one (they used to be summed: 1945 -> 64).
+     ("nineteen forty five", "1945"), ("nineteen eighty four", "1984"), ("twenty twenty", "2020"), ("nineteen hundred", "1900"),
+     ("one thousand nine hundred and forty five", "1945"), ("two thousand and five", "2005"), ("one two three", "1 2 3"),
+     ("twenty one hundred", "2100"), ("seven hundred and fifty thousand", "750000"), ("catch twenty two", "catch 22")],
 )
 def test_words_to_numbers(raw, expected):
     assert words_to_numbers(raw) == expected
+
+
+def test_spelled_out_years_match_digits():
+    assert alias_match("Nineteen forty-five", ["1945"])
+    assert alias_match("It ended in 1984", ["Nineteen Eighty-Four"])
+    assert not alias_match("Nineteen forty-five", ["64"])
 
 
 @pytest.mark.parametrize(
@@ -63,6 +73,9 @@ def test_gold_aliases_dedup():
 def test_abstention():
     assert is_abstention(" UNKNOWN", "UNKNOWN")
     assert not is_abstention("Paris", "UNKNOWN")
+    for variant in ("Unknown.", "unknown", "**UNKNOWN**", '"UNKNOWN"', "UNKNOWN - I am not sure"):
+        assert is_abstention(variant, "UNKNOWN")
+    assert not is_abstention("The answer is unknown to me", "UNKNOWN")
 
 
 # Cases taken from gold answers in our TriviaQA splits.

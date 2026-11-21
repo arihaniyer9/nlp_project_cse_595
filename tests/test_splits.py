@@ -1,6 +1,6 @@
 import json
 
-from tf.data.splits import dedup_by_question, load_split_ids, make_splits, save_splits
+from tf.data.splits import dedup_by_question, load_split_ids, make_splits, save_splits, select_split_rows
 
 
 def _records(prefix, n, dup_every=0):
@@ -53,3 +53,17 @@ def test_committed_splits_match_spec():
         assert v["meta"] == {"dataset": "mandarjoshi/trivia_qa", "subset": "rc.nocontext", "seed": 595}
     ids = [set(v["question_ids"]) for v in splits.values()]
     assert not (ids[0] & ids[1] or ids[0] & ids[2] or ids[1] & ids[2])
+
+
+def test_select_split_rows_keeps_one_row_per_id():
+    """TriviaQA repeats a question once per evidence document; each split ID must load once."""
+    rows = [
+        {"question_id": "q2", "question": "B", "doc": 1},
+        {"question_id": "q1", "question": "A", "doc": 1},
+        {"question_id": "q2", "question": "B", "doc": 2},
+        {"question_id": "q3", "question": "C", "doc": 1},  # not in the split
+        {"question_id": "q1", "question": "A", "doc": 2},
+    ]
+    out = select_split_rows(rows, {"q1", "q2"})
+    assert [r["question_id"] for r in out] == ["q1", "q2"]
+    assert all(r["doc"] == 1 for r in out)  # the first row seen is kept

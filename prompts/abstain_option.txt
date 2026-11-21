@@ -1,0 +1,3 @@
+Question: {question}
+
+If you know the answer, answer in a few words. If you do not know, reply with exactly: {ABSTAIN}

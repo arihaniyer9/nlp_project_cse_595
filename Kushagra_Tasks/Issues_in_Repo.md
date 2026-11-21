@@ -1,0 +1,41 @@
+# Issues in the Repo
+
+Issues found while working on K1–K4 and the A2 prompt review, starting from commit `1067d8b`. Fixes are on the branch `Kushagra_Task`; prompt and grading changes are also recorded as Deviations in [PREREGISTRATION.md](../PREREGISTRATION.md), and results are in [docs/RUNBOOK.md](../docs/RUNBOOK.md).
+
+Last updated: 2026-11-19. 7 open, 10 fixed, 4 documented or handled.
+
+## Open (need a decision or a fix)
+
+| # | Issue | Where | Status |
+|---|---|---|---|
+| 9 | `load_questions` returns every matching TriviaQA row, so questions repeat (dev: 1,796 rows for 1,000 IDs). This affects train, dev and eval. | `src/tf/data/splits.py` (data, A1) | **Open, not changed.** Worked around in my notebooks by de-duplicating on `question_id`. One-line fix: keep the first row per ID. |
+| 10 | `tests/test_figures.py::test_fixture_matches_generator` fails with Colab's newer numpy/pandas | figures | **Open, not changed** (unrelated to training) |
+| 15 | The probes use probe-prompt states but predict forced-prompt correctness; the forced prompt (also without t) could be used instead | design | **Open, for discussion**; not changed |
+| 16 | vLLM on V100 (the original cluster plan) is untested; current vLLM builds use CUDA 13 | environment | **Open**; verified on L4 only |
+| 17 | A gold alias showed up as "Beyonc" (accent dropped) in a notebook printout; grading of accented answers is not yet checked | grading | **To investigate** |
+| 19 | **Abstention collapse in the RL condition** (K3 run: Qwen2.5-1.5B, `configs/rl.yaml`, lr 2e-5, β = 0). Answer rate went from 16–23% at step 1 to 0% at every threshold by step 6. After that every rollout is "UNKNOWN" (reward 0), so all advantages and the gradient are exactly 0, and training cannot recover. This is the failure described by Che et al. (2026) in the proposal. Reward "rises" from −0.06 to 0 only because of the collapse. | training dynamics / design | **Open: needs team discussion** before the core runs. Checked 2026-11-19: `rl_target` on the same model does **not** collapse (answer rate ~27% in the last 5 steps). Still to check: Qwen2.5-3B, lr 1e-5. |
+| 21 | Qwen2.5-1.5B Base shows no decrease in answer rate with t at step 1 of either K3 run (13–23% across t), and 20 steps of RL+Target don't create one | pilot (Gate G1 criterion 3) | **Open, pilot finding**: R3's readout fit (v > 0) is the real test |
+
+## Fixed
+
+| # | Issue | Where | Status |
+|---|---|---|---|
+| 1 | Micro-batch hardcoded to 32; doesn't fit next to vLLM on a 24 GB GPU for the larger candidates | `loop.py` | **Fixed** (`train.micro_batch`; per-model value from K4) |
+| 2 | Full-sequence, full-vocabulary fp32 logits in `completion_logprobs` (most of the training memory) | `losses.py` | **Fixed** (completion positions only) |
+| 3 | Live adapters saved every step and never deleted (~20–30 GB per run) | `loop.py` | **Fixed** (keep newest two) |
+| 4 | Non-atomic `state.pt`: a kill mid-save could make resume load a broken checkpoint | `model.py` | **Fixed** |
+| 5 | `float(loss)` on a tensor that requires grad (warning every step) | `loop.py` | **Fixed** |
+| 6 | m_q (H3) measured on a prompt that never offers UNKNOWN | `answer_probs.py` | **Fixed** (abstain-option prompt; Deviation recorded) |
+| 7 | Forced prompt doesn't ask for a guess, so p-hat is biased by refusals | `prompts/forced.txt` | **Fixed** (Deviation recorded) |
+| 8 | Abstention grading is case/format-sensitive | `alias.py` | **Fixed** (Deviation recorded) |
+| 18 | vLLM sampling used one seed for all prompts in a call, so samples were correlated across thresholds/questions | `generate.py` | **Fixed** (per-prompt seeds) |
+| 20 | The K3 notebook's checks first reported "reward rises: PASS" and "no degenerate outputs: PASS" for this collapsed run | K3 notebook | **Fixed**: a "no abstention collapse" check was added, and "reward rises" fails when the run collapsed |
+
+## Documented or handled
+
+| # | Issue | Where | Status |
+|---|---|---|---|
+| 11 | Colab's preinstalled `torchao` breaks `import peft` | environment | **Documented** in the RUNBOOK; the notebooks uninstall it |
+| 12 | Results/checkpoints under `outputs/` are on Colab's local disk, which is wiped when a session ends | environment | **Handled by config**: `output_root` on Drive, `generation.adapter_sync_dir` on local disk (K3 notebook) |
+| 13 | W&B is now CoreWeave Forge and public signup is disabled | logging | **Documented**; `RunLogger` already falls back to `metrics.jsonl` |
+| 14 | Qwen3-4B almost never says UNKNOWN on the threshold prompt (4%, vs 61–71% for Qwen2.5), with chatty answers | model behaviour | **Pilot finding** for Gate G1; no code change |

@@ -29,15 +29,17 @@ def check(word: str, models: list[str]) -> bool:
     for m in models:
         tok = AutoTokenizer.from_pretrained(m)
         ids = tok.encode(word, add_special_tokens=False)
-        # Also check the word as the first assistant token, i.e. after the generation prompt.
+        # Also check the word as the first assistant token, i.e. after the generation prompt, for
+        # both prompts whose first token is read as the decision (threshold, abstain_option).
         # Same rendering as training (Qwen3 in non-thinking mode).
-        prefix = build_prompt(tok, "threshold", "What is the capital of France?", t=0.55, abstain_word=word)
-        full = tok.encode(prefix + word, add_special_tokens=False)
-        base = tok.encode(prefix, add_special_tokens=False)
-        tail = full[len(base):]
-        status = "OK" if len(ids) == 1 and tail == ids else "FAIL"
-        ok &= status == "OK"
-        print(f"{status:4s} {m:32s} ids={ids} in-context={tail}")
+        for name, t in (("threshold", 0.55), ("abstain_option", None)):
+            prefix = build_prompt(tok, name, "What is the capital of France?", t=t, abstain_word=word)
+            full = tok.encode(prefix + word, add_special_tokens=False)
+            base = tok.encode(prefix, add_special_tokens=False)
+            tail = full[len(base):]
+            status = "OK" if len(ids) == 1 and tail == ids else "FAIL"
+            ok &= status == "OK"
+            print(f"{status:4s} {m:32s} {name:15s} ids={ids} in-context={tail}")
     return ok
 
 

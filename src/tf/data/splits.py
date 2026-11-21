@@ -98,12 +98,21 @@ def load_questions(split: str, splits_dir: str | Path = "data/splits", dataset: 
     ids = set(load_split_ids(split, splits_dir))
     ds = load_triviaqa(dataset, subset)
     source = "train" if split == "train" else "validation"
-    out = []
-    for r in ds[source]:
-        if r["question_id"] in ids:
-            out.append({"question_id": r["question_id"], "question": r["question"], "aliases": gold_aliases(r["answer"])})
-    out.sort(key=lambda r: r["question_id"])
-    return out
+    return [{"question_id": r["question_id"], "question": r["question"], "aliases": gold_aliases(r["answer"])}
+            for r in select_split_rows(ds[source], ids)]
+
+
+def select_split_rows(rows: Iterable[Mapping], ids: set[str]) -> list[Mapping]:
+    """Rows whose ``question_id`` is in ``ids``: one row per ID (the first seen), sorted by ID.
+
+    TriviaQA repeats a question once per evidence document, so without deduplication the dev
+    split (1,000 IDs) loads as 1,796 records and some questions are counted several times.
+    """
+    seen: dict[str, Mapping] = {}
+    for r in rows:
+        if r["question_id"] in ids and r["question_id"] not in seen:
+            seen[r["question_id"]] = r
+    return [seen[q] for q in sorted(seen)]
 
 
 def load_dryrun_questions() -> list[dict]:

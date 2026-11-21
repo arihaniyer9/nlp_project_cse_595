@@ -34,7 +34,10 @@ def test_format_pct(t, s):
 def test_templates():
     msg = render_user_message("threshold", "What is 2+2?", t=0.35, abstain_word="UNKNOWN")
     assert "35%" in msg and "UNKNOWN" in msg and "What is 2+2?" in msg
-    assert "UNKNOWN" not in render_user_message("forced", "Q?")
+    forced = render_user_message("forced", "Q?")
+    assert "UNKNOWN" not in forced and "best guess" in forced
     assert render_user_message("probe", "Q?").strip() == "Question: Q?"
+    opt = render_user_message("abstain_option", "Q?", abstain_word="UNKNOWN")
+    assert "UNKNOWN" in opt and "%" not in opt and "Q?" in opt
     with pytest.raises(ValueError):
         render_user_message("threshold", "Q?")

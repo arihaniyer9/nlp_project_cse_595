@@ -2,7 +2,7 @@
 
 P(abstain) is the probability of the abstain token as the first generated token after the
 assistant header; a_q(t) = 1 - P(abstain). Also computes m_q, the answer-vs-abstain
-log-odds on the threshold-free prompt (used by the H3 recalibration).
+log-odds on the abstain-option prompt (no threshold; used by the H3 recalibration).
 """
 
 from __future__ import annotations
@@ -40,7 +40,12 @@ def answer_probs(model, tok, questions: list[dict], abstain_id: int, abstain_wor
 
 
 def threshold_free_log_odds(model, tok, questions: list[dict], abstain_id: int, enable_thinking: bool = False, batch_size: int = 32) -> np.ndarray:
-    """m_q = log P(not abstain) - log P(abstain) for the first token of the probe prompt."""
-    prompts = [build_prompt(tok, "probe", q["question"], enable_thinking=enable_thinking) for q in questions]
+    """m_q = log P(not abstain) - log P(abstain) for the first token of the abstain-option prompt.
+
+    The abstain-option prompt offers the abstain word but states no threshold, so m_q is the model's
+    own preference for answering (H3). The probe prompt is not used here: it never mentions the
+    abstain word, so its P(abstain) is near zero for every question.
+    """
+    prompts = [build_prompt(tok, "abstain_option", q["question"], enable_thinking=enable_thinking) for q in questions]
     lpa, lpn = abstain_logprobs(model, tok, prompts, abstain_id, batch_size)
     return lpn - lpa

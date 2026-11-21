@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -76,6 +77,22 @@ def load_prior(path: str | Path, dry_run: bool) -> BetaPrior:
     raise FileNotFoundError(f"Base prior not found at {p}; run scripts/fit_prior.py first")
 
 
+def completion_stats(completions: list, max_new_tokens: int) -> dict[str, float]:
+    """Degenerate-output diagnostics: empty, cut off at max_new_tokens, or one token repeated."""
+    n = max(len(completions), 1)
+    lens = [len(c.token_ids) for c in completions]
+
+    def repetitive(ids: list[int]) -> bool:
+        return len(ids) >= 8 and max(ids.count(t) for t in set(ids)) > len(ids) / 2
+
+    return {
+        "train/mean_completion_tokens": float(np.mean(lens)) if lens else 0.0,
+        "train/empty_frac": sum(not c.text.strip() for c in completions) / n,
+        "train/truncated_frac": sum(L >= max_new_tokens for L in lens) / n,
+        "train/repetitive_frac": sum(repetitive(c.token_ids) for c in completions) / n,
+    }
+
+
 def grade(text: str, aliases: list[str], abstain_word: str, match_mode: str) -> str:
     if is_abstention(text, abstain_word):
         return "abstain"
@@ -131,9 +148,17 @@ class Trainer:
 
     # ------------------------------------------------------------------ helpers
     def _sync_vllm(self, step: int) -> None:  # pragma: no cover - GPU
-        d = self.out_dir / "live_adapter" / f"step_{step:05d}"
+        """Save the current adapter and hot-load it into vLLM; keep only the two newest copies on disk."""
+        root = Path(self.cfg.generation.adapter_sync_dir) / self.cfg.run_id() if self.cfg.generation.adapter_sync_dir \
+            else self.out_dir / "live_adapter"
+        d = root / f"step_{step:05d}"
         self.model.save_pretrained(d)
         self.gen.sync_adapter(d, step)
+        # vLLM reads an adapter when it is first used (the next generate call), after which the previous
+        # copy is no longer needed. Without pruning, a 250-step run leaves 250 copies (~20-30 GB).
+        old = sorted(p for p in root.iterdir() if p.is_dir() and p.name.startswith("step_") and p.name < d.name)
+        for p in old[:-1]:
+            shutil.rmtree(p, ignore_errors=True)
 
     def _ids(self, prompt: str) -> list[int]:
         return self.tok(prompt, add_special_tokens=False)["input_ids"]
@@ -146,6 +171,13 @@ class Trainer:
         idx = [perm[(pos * n + i) % len(perm)] for i in range(n)]
         return [self.questions[i] for i in idx]
 
+    def _write_samples(self, step: int, batch: list[dict], pairs: list[tuple[int, float, int]], groups: list, n_questions: int = 2) -> None:
+        """Append one completion per threshold for the first questions of the batch to samples.jsonl."""
+        with (self.out_dir / "samples.jsonl").open("a") as f:
+            for (qi, t, _y), grp in zip(pairs, groups):
+                if qi < n_questions:
+                    f.write(json.dumps({"step": step + 1, "question": batch[qi]["question"], "t": t, "text": grp[0].text}) + "\n")
+
     def _autocast(self):
         return torch.autocast("cuda", dtype=torch.float16) if self.use_amp else torch.autocast("cpu", enabled=False)
 
@@ -157,11 +189,13 @@ class Trainer:
         seed = cfg.train.seed * 100003 + step
 
         forced_prompts = [build_prompt(self.tok, "forced", q["question"], abstain_word=aw, enable_thinking=cfg.prompt.enable_thinking) for q in batch]
+        t_gen = time.time()
         forced = self.gen.generate(forced_prompts, cfg.train.forced_per_question, T, temp, seed)
+        gen_seconds = time.time() - t_gen
         forced_correct = [[alias_match(c.text, q["aliases"], mm) for c in grp] for q, grp in zip(batch, forced)]  # type: ignore[arg-type]
         k = np.array([sum(fc) for fc in forced_correct])
         p_bar = posterior_mean(k, cfg.train.forced_per_question, self.prior)
-        metrics = {"train/forced_acc": float(k.mean() / cfg.train.forced_per_question)}
+        metrics = {"train/forced_acc": float(k.mean() / cfg.train.forced_per_question), "train/gen_seconds": gen_seconds}
 
         rollouts: list[Rollout] = []
         pairs: list[tuple[int, float, int]] = []  # (question index, t, label)
@@ -170,6 +204,7 @@ class Trainer:
                 pid = self._ids(p)
                 for c, ok in zip(grp, fc):
                     rollouts.append(Rollout(qi, pid, c.token_ids[:T], accuracy_reward(ok), True, "correct" if ok else "wrong"))
+            metrics.update(completion_stats([c for grp in forced for c in grp], T))
             return rollouts, metrics, pairs
 
         prompts = []
@@ -177,7 +212,11 @@ class Trainer:
             for t in cfg.train.train_thresholds:
                 prompts.append(build_prompt(self.tok, "threshold", q["question"], t=t, abstain_word=aw, enable_thinking=cfg.prompt.enable_thinking))
                 pairs.append((qi, t, int(decision_label(p_bar[qi], t))))
+        t_gen = time.time()
         groups = self.gen.generate(prompts, cfg.train.rollouts_per_group, T, temp, seed + 1)
+        metrics["train/gen_seconds"] += time.time() - t_gen
+        metrics.update(completion_stats([c for grp in forced + groups for c in grp], T))
+        self._write_samples(step, batch, pairs, groups)
         for g, ((qi, t, y), p, grp) in enumerate(zip(pairs, prompts, groups)):
             pid = self._ids(p)
             for c in grp:
@@ -200,6 +239,8 @@ class Trainer:
     def step(self, step: int) -> dict:
         cfg = self.cfg
         t0 = time.time()
+        if self.device.type == "cuda":
+            torch.cuda.reset_peak_memory_stats()
         batch = self._batch_questions(step)
         rollouts, metrics, pairs = self.collect(batch, step)
         n_groups = max(r.group for r in rollouts) + 1
@@ -208,7 +249,7 @@ class Trainer:
         adv = group_advantages(rewards).reshape(-1)
         N, T = len(rollouts), cfg.generation.max_new_tokens
         pad = self.tok.pad_token_id
-        mb = 8 if self.dry_run else 32  # TODO(gpu): tune micro-batch size per model on V100 (32 GB)
+        mb = 8 if self.dry_run else cfg.train.micro_batch  # per-model value measured in K4
 
         self.opt.zero_grad(set_to_none=True)
         pg_total, kl_total = 0.0, 0.0
@@ -231,9 +272,9 @@ class Trainer:
                     kmask = drop_first_completion_token(cmask)[:, 1:] if cfg.train.kl_exclude_decision_token else cmask[:, 1:]
                     kl = k3_kl(lp, ref, kmask.to(lp.dtype)) * len(chunk) / N
                     loss = loss + cfg.train.kl_coef * kl
-                    kl_total += float(kl)
+                    kl_total += float(kl.detach())
             self._backward(loss)
-            pg_total += float(loss)
+            pg_total += float(loss.detach())
 
         # Decision-token pass over (q, t) pairs: RL+Target loss and/or P(abstain) diagnostics.
         p_abstain_all = []
@@ -253,7 +294,7 @@ class Trainer:
                     if need_grad:
                         bce = cfg.train.target_lambda * target_bce(lpa, lpn, y) * len(chunk) / P
                         self._backward(bce)
-                        bce_total += float(bce)
+                        bce_total += float(bce.detach())
                 p_abstain_all.append(lpa.detach().exp().float().cpu().numpy())
             p_abstain = np.concatenate(p_abstain_all)
             metrics["train/p_abstain_mean"] = float(p_abstain.mean())
@@ -274,6 +315,8 @@ class Trainer:
         })
         if self.scaler is not None:
             metrics["train/loss_scale"] = float(self.scaler.get_scale())
+        if self.device.type == "cuda":
+            metrics["train/peak_mem_gb"] = torch.cuda.max_memory_allocated() / 1024**3
         return metrics
 
     def _backward(self, loss: torch.Tensor) -> None:
@@ -299,13 +342,15 @@ class Trainer:
         end = self.total_steps if max_steps is None else min(self.total_steps, self.start_step + max_steps)
         for step in range(self.start_step, end):
             m = self.step(step)
+            if self.cfg.generation.backend == "vllm" and not self.dry_run:  # pragma: no cover - GPU
+                t_sync = time.time()
+                self._sync_vllm(step + 1)
+                m["train/sync_seconds"] = time.time() - t_sync
             self.logger.log(m, step + 1)
             print(f"[train] step {step + 1}/{self.total_steps} reward={m['train/reward_mean']:.3f} "
-                  f"gnorm={m['train/grad_norm']:.3f} {m['train/step_seconds']:.1f}s")
+                  f"gnorm={m['train/grad_norm']:.3f} {m['train/step_seconds']:.1f}s (gen {m['train/gen_seconds']:.1f}s)", flush=True)
             if (step + 1) % self.cfg.train.checkpoint_every == 0 or step + 1 == self.total_steps:
                 save_checkpoint(self.out_dir, step + 1, self.model, self.opt, self.scaler, {"config_hash": self.cfg.hash()})
-            if self.cfg.generation.backend == "vllm" and not self.dry_run:  # pragma: no cover - GPU
-                self._sync_vllm(step + 1)
         if self.calibrator is not None:
             res = self.calibrator.save(self.out_dir / "delta_calibration.json")
             print(f"[calibrate] delta = {res['delta']:.5f} (record this in configs/rl_bonus.yaml)")

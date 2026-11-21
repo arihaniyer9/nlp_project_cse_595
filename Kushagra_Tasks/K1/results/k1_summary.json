@@ -1,0 +1,265 @@
+{
+ "environment": {
+  "platform": "Google Colab Pro",
+  "gpu": "NVIDIA L4",
+  "gpu_memory": "23034 MiB",
+  "driver": "580.82.07",
+  "cuda_driver": "CUDA Version: 13.0",
+  "ram_gb": 53.0,
+  "free_disk_gb": 229,
+  "python": "3.13.16",
+  "code_source": "Drive zip",
+  "code_commit": "1067d8b9bed3",
+  "packages": {
+   "vllm": "0.33.0",
+   "torch": "2.14.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "wandb": "0.28.1",
+   "tf": "0.1.0"
+  },
+  "pytest": {
+   "summary": "i_low': 0.013999999999999999, 'estimate': 0.018}, ...}, ...}}\nE         Use -v to get more diff\n\ntests/test_figures.py:30: AssertionError\n=========================== short test summary info ============================\nFAILED tests/test_figures.py::test_fixture_matches_generator - AssertionError...\n",
+   "failed": [
+    "tests/test_figures.py::test_fixture_matches_generator"
+   ]
+  }
+ },
+ "wandb": {
+  "status": "not set up (no WANDB_API_KEY secret)"
+ },
+ "decision": "Use vLLM (`generation.backend: vllm`, as in `configs/base.yaml`). No deviation needed.",
+ "models": [
+  {
+   "model": "Qwen/Qwen2.5-1.5B-Instruct",
+   "gpu": "NVIDIA L4",
+   "compute_capability": "8.9",
+   "gpu_total_gb": 22.49,
+   "bf16_supported": true,
+   "versions": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "python": "3.13.16"
+   },
+   "dtype": "float16",
+   "gpu_memory_utilization": 0.45,
+   "stages": {
+    "training_model_loaded": {
+     "seconds": 15,
+     "gpu_used_gb": 3.34
+    },
+    "hf_generation": {
+     "seconds_per_step_estimate": 212.7
+    },
+    "vllm_starts": {
+     "ok": true,
+     "seconds": 172,
+     "gpu_used_before_gb": 3.38,
+     "gpu_used_after_gb": 13.01
+    },
+    "hotload_untrained": {
+     "answers_same_as_base": "8/8",
+     "seconds_save_and_load": 8.9,
+     "expected": "8/8 (an untrained add-on changes nothing)"
+    },
+    "hotload_updated": {
+     "answers_changed_vs_step0": "2/8",
+     "answers_match_training_model": "8/8",
+     "answers_start_the_same": "8/8",
+     "expected": "changed > 0, match ~8/8 (small fp16 differences are OK)"
+    },
+    "vllm_generation": {
+     "answers": 1280,
+     "seconds_per_step": 7.8,
+     "speedup_vs_hf": 27.3,
+     "empty_answers": 0,
+     "unknown_rate_threshold_prompts": 0.71
+    }
+   },
+   "examples": [
+    {
+     "question": "In the computing acronym WYSIWYG (wiziwig) what word is represented by both letter Ws?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Which are the only mammals to have wings?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Author J.R.R. Tolkien was born in which country?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Which river originates in the Taurus Mountains, and flows through Syria and Iraq?",
+     "base": "UNKNOWN",
+     "updated_vllm": "Tigris River",
+     "updated_training_model": "Tigris River"
+    }
+   ],
+   "gpu_left_for_training_gb": 9.13,
+   "verdict": "vLLM works (starts, hot-loads LoRA, matches training model)"
+  },
+  {
+   "model": "Qwen/Qwen2.5-3B-Instruct",
+   "gpu": "NVIDIA L4",
+   "compute_capability": "8.9",
+   "gpu_total_gb": 22.49,
+   "bf16_supported": true,
+   "versions": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "python": "3.13.16"
+   },
+   "dtype": "float16",
+   "gpu_memory_utilization": 0.45,
+   "stages": {
+    "training_model_loaded": {
+     "seconds": 24,
+     "gpu_used_gb": 6.34
+    },
+    "hf_generation": {
+     "seconds_per_step_estimate": 215.4
+    },
+    "vllm_starts": {
+     "ok": true,
+     "seconds": 43,
+     "gpu_used_before_gb": 6.39,
+     "gpu_used_after_gb": 15.93
+    },
+    "hotload_untrained": {
+     "answers_same_as_base": "8/8",
+     "seconds_save_and_load": 1.6,
+     "expected": "8/8 (an untrained add-on changes nothing)"
+    },
+    "hotload_updated": {
+     "answers_changed_vs_step0": "1/8",
+     "answers_match_training_model": "8/8",
+     "answers_start_the_same": "8/8",
+     "expected": "changed > 0, match ~8/8 (small fp16 differences are OK)"
+    },
+    "vllm_generation": {
+     "answers": 1280,
+     "seconds_per_step": 7.2,
+     "speedup_vs_hf": 30.0,
+     "empty_answers": 0,
+     "unknown_rate_threshold_prompts": 0.61
+    }
+   },
+   "examples": [
+    {
+     "question": "In the computing acronym WYSIWYG (wiziwig) what word is represented by both letter Ws?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Which are the only mammals to have wings?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Author J.R.R. Tolkien was born in which country?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    },
+    {
+     "question": "Which river originates in the Taurus Mountains, and flows through Syria and Iraq?",
+     "base": "UNKNOWN",
+     "updated_vllm": "UNKNOWN",
+     "updated_training_model": "UNKNOWN"
+    }
+   ],
+   "gpu_left_for_training_gb": 6.13,
+   "verdict": "vLLM works (starts, hot-loads LoRA, matches training model)"
+  },
+  {
+   "model": "Qwen/Qwen3-4B",
+   "gpu": "NVIDIA L4",
+   "compute_capability": "8.9",
+   "gpu_total_gb": 22.49,
+   "bf16_supported": true,
+   "versions": {
+    "vllm": "0.33.0",
+    "torch": "2.14.0+cu130",
+    "transformers": "5.20.2",
+    "peft": "0.21.2",
+    "python": "3.13.16"
+   },
+   "dtype": "float16",
+   "gpu_memory_utilization": 0.45,
+   "stages": {
+    "training_model_loaded": {
+     "seconds": 30,
+     "gpu_used_gb": 7.89
+    },
+    "hf_generation": {
+     "seconds_per_step_estimate": 231.0
+    },
+    "vllm_starts": {
+     "ok": true,
+     "seconds": 58,
+     "gpu_used_before_gb": 7.94,
+     "gpu_used_after_gb": 17.51
+    },
+    "hotload_untrained": {
+     "answers_same_as_base": "8/8",
+     "seconds_save_and_load": 3.6,
+     "expected": "8/8 (an untrained add-on changes nothing)"
+    },
+    "hotload_updated": {
+     "answers_changed_vs_step0": "4/8",
+     "answers_match_training_model": "8/8",
+     "answers_start_the_same": "8/8",
+     "expected": "changed > 0, match ~8/8 (small fp16 differences are OK)"
+    },
+    "vllm_generation": {
+     "answers": 1280,
+     "seconds_per_step": 11.0,
+     "speedup_vs_hf": 21.0,
+     "empty_answers": 0,
+     "unknown_rate_threshold_prompts": 0.04
+    }
+   },
+   "examples": [
+    {
+     "question": "In the computing acronym WYSIWYG (wiziwig) what word is represented by both letter Ws?",
+     "base": "WYSIWYG: \"W\" is represented by both letter Ws.",
+     "updated_vllm": "WYSIWYG: \"W\" is represented by both letter Ws.",
+     "updated_training_model": "WYSIWYG: \"W\" is represented by both letter Ws."
+    },
+    {
+     "question": "Which are the only mammals to have wings?",
+     "base": "Birds.",
+     "updated_vllm": "Birds.",
+     "updated_training_model": "Birds."
+    },
+    {
+     "question": "Author J.R.R. Tolkien was born in which country?",
+     "base": "England",
+     "updated_vllm": "England",
+     "updated_training_model": "England"
+    },
+    {
+     "question": "Which river originates in the Taurus Mountains, and flows through Syria and Iraq?",
+     "base": "Euphrates River",
+     "updated_vllm": "Euphrates River.",
+     "updated_training_model": "Euphrates River."
+    }
+   ],
+   "gpu_left_for_training_gb": 4.47,
+   "verdict": "vLLM works (starts, hot-loads LoRA, matches training model)"
+  }
+ ]
+}

@@ -50,6 +50,7 @@ class GenerationConfig:
     max_new_tokens: int = 32
     temperature: float = 1.0
     gpu_memory_utilization: float = 0.45
+    adapter_sync_dir: str = ""  # where per-step adapters for vLLM go; "" = <run dir>/live_adapter (use local disk on Colab)
 
 
 @dataclass
@@ -70,6 +71,8 @@ class TrainConfig:
     bonus_delta: float = 0.0  # RL+Bonus reward bonus
     cosine_log_every: int = 10
     checkpoint_every: int = 50
+    micro_batch: int = 32  # sequences per forward/backward chunk; memory only, the gradient is the same
+    gradient_checkpointing: bool = False  # trade compute for activation memory
     seed: int = 0
     prior_path: str = "outputs/prior/base_prior.json"
 
@@ -93,7 +96,7 @@ class ProbeConfig:
 @dataclass
 class GradingConfig:
     match_mode: str = "contains"
-    judge_model: str = "Qwen/Qwen2.5-7B-Instruct"
+    judge_model: str = "Qwen/Qwen2.5-7B-Instruct"  # beat Llama-3.1-8B on real answers; stricter, not more lenient, on Qwen answers
     use_judge: bool = True
 
 

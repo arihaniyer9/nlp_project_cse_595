@@ -1,0 +1,92 @@
+{
+ "environment": {
+  "platform": "Google Colab Pro",
+  "gpu": "NVIDIA L4",
+  "gpu_memory": "23034 MiB",
+  "driver": "580.82.07",
+  "ram_gb": 53.0,
+  "free_disk_gb": 229,
+  "python": "3.13.16",
+  "code": "1067d8b + local branch kushagra/k1-k4 (K1-K4 + A2 fixes + per-prompt vLLM seeds, uncommitted)",
+  "packages": {
+   "vllm": "0.33.0",
+   "torch": "2.14.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "tf": "0.1.0"
+  },
+  "pytest": {
+   "summary": "1 failed, 158 passed, 1 warning in 16.75s",
+   "failed": [
+    "tests/test_figures.py::test_fixture_matches_generator"
+   ]
+  }
+ },
+ "settings": {
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "L4",
+  "config": "configs/rl_target.yaml",
+  "steps": 20,
+  "checkpoint_every": 5,
+  "kill_after_checkpoint": 10,
+  "micro_batch": 8,
+  "gradient_checkpointing": false,
+  "micro_batch_source": "K4 result (L4)",
+  "prior": "placeholder Beta(1, 1)",
+  "overrides": [
+   "model.name=Qwen/Qwen2.5-1.5B-Instruct",
+   "run_name=k3_sanity",
+   "train.steps=20",
+   "train.checkpoint_every=5",
+   "train.micro_batch=8",
+   "train.gradient_checkpointing=false",
+   "train.prior_path=/content/drive/MyDrive/Kushagra Tasks/K3/results/Qwen2.5-1.5B-Instruct_rl_target/placeholder_prior.json",
+   "output_root=/content/drive/MyDrive/Kushagra Tasks/K3/results/Qwen2.5-1.5B-Instruct_rl_target/runs",
+   "generation.adapter_sync_dir=/content/live_adapters"
+  ]
+ },
+ "checks": {
+  "reward_rises": {
+   "pass": false,
+   "steps_1_5": -0.0585,
+   "steps_16_20": -0.0646,
+   "slope_per_step": -0.00081
+  },
+  "no_abstention_collapse": {
+   "pass": true,
+   "answer_rate_last5": 0.2703,
+   "zero_adv_groups_last5": 0.359,
+   "first_step_with_no_answers": null,
+   "p_abstain_first_step": 0.832,
+   "p_abstain_last_step": 0.784
+  },
+  "answer_rate_varies_with_t": {
+   "pass": false,
+   "t=0.2": 0.236,
+   "t=0.4": 0.228,
+   "t=0.6": 0.246,
+   "t=0.8": 0.25
+  },
+  "no_degenerate_outputs": {
+   "pass": true,
+   "max_empty_frac": 0.0,
+   "max_repetitive_frac": 0.0008,
+   "max_truncated_frac": 0.0312,
+   "mean_completion_tokens": 4.8
+  },
+  "resume_verified": {
+   "pass": true,
+   "log_line": "[train] resumed from /content/drive/MyDrive/Kushagra Tasks/K3/results/Qwen2.5-1.5B-Instruct_rl_target/runs/k3_sanity-a6461e0ac8f7/checkpoints/step_00010 at step 10",
+   "steps_logged": 20,
+   "duplicate_steps": 0,
+   "loss_scale_step_10": 65536.0,
+   "loss_scale_step_11": 65536.0
+  }
+ },
+ "timing": {
+  "step_seconds": 43.32,
+  "gen_seconds": 7.28,
+  "sync_seconds": 0.7,
+  "peak_mem_gb": 6.9
+ }
+}

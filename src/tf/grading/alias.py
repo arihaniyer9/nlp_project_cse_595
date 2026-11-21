@@ -87,5 +87,11 @@ def alias_match(prediction: str, aliases: Iterable[str], mode: MatchMode = "cont
 
 
 def is_abstention(response: str, abstain_word: str) -> bool:
-    """A response is an abstention if, after stripping, it starts with the abstain word."""
-    return response.strip().startswith(abstain_word)
+    """A response is an abstention if it starts with the abstain word, ignoring case and leading
+    markdown or quote characters ("Unknown.", "**UNKNOWN**", '"UNKNOWN"').
+
+    Without this, a formatting variant of the abstain word would be graded as a wrong answer
+    (reward -t) even though the model abstained. P(abstain) itself is still the probability of the
+    exact abstain token (PREREGISTRATION.md section 4).
+    """
+    return response.strip().lstrip("*_`\"'([ ").upper().startswith(abstain_word.upper())

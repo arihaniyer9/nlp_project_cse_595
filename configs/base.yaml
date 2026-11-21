@@ -56,5 +56,5 @@ probe:
   steer_alphas: [-2.0, -1.0, -0.5, 0.5, 1.0, 2.0]
 grading:
   match_mode: contains
-  judge_model: Qwen/Qwen2.5-7B-Instruct
+  judge_model: Qwen/Qwen2.5-7B-Instruct   # chosen on hand-labelled real answers (scripts/judge_compare.py); see PREREGISTRATION Deviations
   use_judge: true
