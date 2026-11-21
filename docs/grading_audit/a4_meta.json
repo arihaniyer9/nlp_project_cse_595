@@ -1,0 +1,12 @@
+{
+ "seed": 595,
+ "n": 200,
+ "models": [
+  "Qwen/Qwen2.5-1.5B-Instruct",
+  "Qwen/Qwen2.5-3B-Instruct",
+  "Qwen/Qwen3-4B"
+ ],
+ "judge_model": "Qwen/Qwen2.5-7B-Instruct",
+ "source": "R2 Base forced answers on dev (K = 32), forced prompt as amended 2026-11-19",
+ "items_overlapping_judge_tuning_set": []
+}
