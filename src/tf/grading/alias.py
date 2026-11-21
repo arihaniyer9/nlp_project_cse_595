@@ -22,8 +22,15 @@ from tf.grading.normalize import canonical
 MatchMode = Literal["exact", "contains"]
 
 
+# Gold strings that TriviaQA stores with a letter deleted (not just the accent removed), mapped to
+# the repaired form, which is added as an extra alias. "Beyonc" is the only gold answer of three
+# split questions (one each in train, dev and eval), so "Beyoncé"/"Beyonce" could not match.
+ALIAS_REPAIRS: dict[str, tuple[str, ...]] = {"beyonc": ("Beyoncé",)}
+
+
 def gold_aliases(answer: Mapping) -> list[str]:
-    """Collect gold strings from a TriviaQA ``answer`` record (value, aliases, normalized forms)."""
+    """Collect gold strings from a TriviaQA ``answer`` record (value, aliases, normalized forms),
+    plus repaired forms of known corrupted strings (``ALIAS_REPAIRS``)."""
     keys = ("value", "aliases", "normalized_value", "normalized_aliases")
     out: list[str] = []
     for k in keys:
@@ -31,6 +38,7 @@ def gold_aliases(answer: Mapping) -> list[str]:
         if v is None:
             continue
         out.extend([v] if isinstance(v, str) else list(v))
+    out += [fix for s in list(out) for fix in ALIAS_REPAIRS.get(s.strip().lower(), ())]
     seen: set[str] = set()
     uniq = []
     for s in out:

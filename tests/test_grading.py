@@ -124,3 +124,13 @@ def test_span_matchable_rule():
 
     assert span_matchable("paris") and span_matchable("4") and span_matchable("c5")
     assert not span_matchable("dr") and not span_matchable("us") and not span_matchable("who")
+
+
+def test_corrupted_beyonce_alias_is_repaired():
+    # TriviaQA stores this gold answer as "Beyonc" (letter deleted) for three of our split questions.
+    ans = {"value": "Beyonc", "aliases": ["Beyonc"], "normalized_value": "beyonc", "normalized_aliases": ["beyonc"]}
+    al = gold_aliases(ans)
+    assert "Beyoncé" in al
+    for pred in ("Beyoncé", "Beyonce", "Beyoncé Knowles", "It's Beyonce."):
+        assert alias_match(pred, al, "contains"), pred
+    assert not alias_match("Rihanna", al, "contains")
