@@ -67,6 +67,7 @@ def test_agreement_metrics():
 
 def test_helpers():
     assert parse_label("Yes") == 1 and parse_label("0") == 0 and parse_label("?") is None and parse_label("") is None
+    assert parse_label("correct") == 1 and parse_label(" Incorrect ") == 0
     lo, hi = wilson(90, 100)
     assert lo < 0.9 < hi and hi - lo < 0.12
     assert cohen_kappa([1, 0, 1, 0], [1, 0, 1, 0]) == pytest.approx(1.0)

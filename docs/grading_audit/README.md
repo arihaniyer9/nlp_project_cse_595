@@ -20,3 +20,17 @@ python scripts/grading_audit.py report
 ```
 
 This writes `docs/grading_audit.md` with agreement for the alias grader alone and for alias + code rules + judge (90% Wilson CIs, Cohen's kappa), a breakdown by grading stage, and every disagreement.
+
+## Findings (2026-11-22)
+
+Full report: [../grading_audit.md](../grading_audit.md). All 200 items labelled by Arihan (none unsure).
+
+- The final grade (alias + code rules + judge) agrees with the hand label on 195/200 answers: 0.975, 90% CI [0.950, 0.988], Cohen's kappa 0.948. The alias grader alone also agrees on 195/200.
+- Accuracy of the sampled answers is 0.400 by hand label and 0.415 by the final grade, so grading overstates accuracy by about 1.5 points on this sample.
+- Errors of the final grade: 4 graded correct but labelled wrong, 1 the reverse.
+  - Alias "contains" match accepted 2 responses that list several answers, one of them gold ("Albert Einstein and Benjamin Franklin"; "Alphabet Records (The Supremes) & Motown Records (The Jackson 5)").
+  - The judge accepted 2 related but wrong answers ("40,000" for 40 million metres; "Chablis, France" for Burgundy).
+  - The judge rejected "Gold." for the colour of Galliano (gold answer yellow); labelled correct, borderline.
+- Of the 116 items sent to the judge, 3 were correct by hand label; the judge marked 4 correct, 2 of them wrong. The code rules (4 cut off, 1 abstain) agreed with the labels.
+- Possible fixes are listed as open issue 22 in `Kushagra_Tasks/Issues_in_Repo.md`; any change is a Deviation and should be measured on fresh answers, not this sample.
+
