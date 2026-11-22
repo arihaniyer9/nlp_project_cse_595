@@ -230,4 +230,6 @@ python scripts/pilot.py \
 python scripts/grading_audit.py report      # writes docs/grading_audit.md
 ```
 
+A4 result (2026-11-22): the final grade agrees with the hand labels on 195/200 answers (0.975, 90% CI [0.950, 0.988], kappa 0.948); see `docs/grading_audit.md`.
+
 Draft gate result (2026-11-21): criterion 2 fails for all three candidates; criterion 3 passes only for Qwen2.5-3B (v 90% CI [0.118, 0.139]); provisional choice Qwen2.5-3B regardless of whether the pending AUROCs pass or fail.

@@ -2,6 +2,12 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-22 (Arihan)
+
+- **A4 done.** Hand-labelled all 200 audit answers (`docs/grading_audit/a4_labels.csv`) and generated `docs/grading_audit.md`: final grade agrees on 195/200 (0.975, 90% CI [0.950, 0.988], kappa 0.948); grading overstates accuracy by 1.5 points (0.415 vs 0.400). Errors: 2 multi-answer responses accepted by alias "contains" matching, 2 related-but-wrong answers accepted by the judge, 1 borderline rejection. Findings in `docs/grading_audit/README.md`; follow-up logged as open issue 22.
+- `tf.grading.audit.parse_label` accepts "correct"/"incorrect"; the report also prints alias-only and final-grade accuracy next to the hand-label accuracy.
+- Docs: TASKS (A4 done), TIMELINE status, RUNBOOK section 7, issue list (issue 22).
+
 ## 2026-11-21 (Arihan)
 
 - **Gate G1 inputs (R3 support).** Added `tf.pilot.readout_ci` (Base readout with SIMEX and a question-level bootstrap CI). `tf.pilot.gate` now treats a missing input as *pending* and reports the provisional choice. `scripts/pilot.py` computes criteria 2 and 3 from R2 outputs and reads GPU s/step from the K4 summary. Draft `docs/pilot_report.md`: criterion 2 fails for all candidates; criterion 3 passes only for Qwen2.5-3B (v 90% CI [0.118, 0.139]; Qwen2.5-1.5B [-0.099, -0.088]; Qwen3-4B [-0.088, -0.069]); criterion 1 pending J1; provisional choice Qwen2.5-3B.

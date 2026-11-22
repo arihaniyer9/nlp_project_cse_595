@@ -2,13 +2,13 @@
 
 Project dates: 2026-11-12 to 2026-12-16. Presentations: 2026-12-07 (Mon) and 2026-12-09 (Wed); the slot is not yet known, so everything is ready by 2026-12-07. Final report: 2026-12-16. Thanksgiving is 2026-11-26: all core training runs are queued by 2026-11-25.
 
-## Status (updated 2026-11-21)
+## Status (updated 2026-11-22)
 
 | Item | Planned | Status |
 |---|---|---|
 | M0 Setup & data | Nov 15 | Done (A1, A2, A3, K1) |
 | G1 model choice | Nov 18 | **Late.** Criteria 2 and 3 computed (`docs/pilot_report.md`): criterion 2 fails for all, criterion 3 passes only for Qwen2.5-3B. Criterion 1 waits on J1. Provisional choice Qwen2.5-3B; decision planned at the Sunday sync (Nov 22). |
-| A4 grading audit | Nov 20 | **Late.** Sample and tooling ready; hand labels pending (planned Nov 22–23). |
+| A4 grading audit | Nov 20 | Done Nov 22: agreement 0.975 [0.950, 0.988] on 200 hand-labelled answers (`docs/grading_audit.md`). |
 | K3 / J2 training loop | Nov 21 | K3 engineering verified; final check waits on the model choice. RL collapses on Qwen2.5-1.5B (team decision needed). J2 not started. |
 | G2 core runs queued | Nov 25 | **At risk.** Proposed new target Nov 27, to confirm at the Sunday sync. |
 

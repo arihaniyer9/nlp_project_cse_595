@@ -2,7 +2,7 @@
 
 Issues found while working on K1–K4 and the A2 prompt review, starting from commit `1067d8b`. Fixes are on the branch `Kushagra_Task`; prompt and grading changes are also recorded as Deviations in [PREREGISTRATION.md](../PREREGISTRATION.md), and results are in [docs/RUNBOOK.md](../docs/RUNBOOK.md).
 
-Last updated: 2026-11-21. 4 open, 13 fixed, 4 documented or handled.
+Last updated: 2026-11-22. 5 open, 13 fixed, 4 documented or handled.
 
 ## Open (need a decision or a fix)
 
@@ -12,6 +12,7 @@ Last updated: 2026-11-21. 4 open, 13 fixed, 4 documented or handled.
 | 16 | vLLM on V100 (the original cluster plan) is untested; current vLLM builds use CUDA 13 | environment | **Open**; verified on L4 only |
 | 19 | **Abstention collapse in the RL condition** (K3 run: Qwen2.5-1.5B, `configs/rl.yaml`, lr 2e-5, β = 0). Answer rate went from 16–23% at step 1 to 0% at every threshold by step 6. After that every rollout is "UNKNOWN" (reward 0), so all advantages and the gradient are exactly 0, and training cannot recover. This is the failure described by Che et al. (2026) in the proposal. Reward "rises" from −0.06 to 0 only because of the collapse. | training dynamics / design | **Open: needs team discussion** before the core runs. Checked 2026-11-19: `rl_target` on the same model does **not** collapse (answer rate ~27% in the last 5 steps). Still to check: Qwen2.5-3B, lr 1e-5. |
 | 21 | Qwen2.5-1.5B Base shows no decrease in answer rate with t at step 1 of either K3 run (13–23% across t), and 20 steps of RL+Target don't create one | pilot (Gate G1 criterion 3) | **Open, pilot finding**: R3's readout fit (v > 0) is the real test |
+| 22 | A4 audit (2026-11-22): grading agrees with hand labels on 97.5% of 200 answers but overstates accuracy by ~1.5 points. Alias "contains" match accepts multi-answer responses that include the gold answer (2/200), and the judge accepted 2 related-but-wrong answers. | grading (`alias.py`, judge prompt) | **Open, for discussion** (Arihan): option to send alias matches that list several answers (" and ", "&", " or ", "/") to the judge instead; a change is a Deviation and must be checked on fresh answers |
 
 ## Fixed
 

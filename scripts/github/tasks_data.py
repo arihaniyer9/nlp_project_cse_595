@@ -50,7 +50,7 @@ TASKS = [
          acc=["Tests cover articles, punctuation, numerals, and aliases", "`pytest` passes in CI"], deps=[], done=True),
     dict(id="A4", owner="arihan", title="200-item hand-label audit of the grader and judge", dates="Nov 17–20", due="2026-11-20", ms="M2",
          labels=["area:eval"], desc="Sample 200 forced answers from Base on dev, hand-label correctness, and compute agreement with the alias grader and the judge.",
-         acc=["`docs/grading_audit.md` with agreement rates (alias, judge, alias+judge) and the sampling procedure", "Disagreement examples listed"], deps=["R1"], status="2026-11-21: 200-item blind sample, labelling guide and report script ready (docs/grading_audit/); hand labels pending"),
+         acc=["`docs/grading_audit.md` with agreement rates (alias, judge, alias+judge) and the sampling procedure", "Disagreement examples listed"], deps=["R1"], done=True, status="2026-11-22: 200 answers hand-labelled; agreement 0.975 [0.950, 0.988], kappa 0.948 (docs/grading_audit.md)"),
     dict(id="A5", owner="arihan", title="Figures module on mock and real results", dates="Nov 23–Dec 1", due="2026-12-01", ms="M4",
          labels=["area:analysis"], desc="Finalize `tf.plots.figures`: answer-rate vs t curves, regret bars with CIs, AUROC by layer, v/w forest plot, steering.",
          acc=["All figures render from the mock fixture", "All figures render from `outputs/results.json` once available"], deps=[]),
