@@ -1,0 +1,9 @@
+﻿{
+    "best_layer":  31,
+    "dev_auroc":  0.83295191461229279,
+    "C":  0.0001,
+    "dev_only":  true,
+    "solver":  "torch lbfgs on gpu, float64, same objective as sklearn LogisticRegression (validated on layer 15, see validation_layer15.json)",
+    "train_targets":  "alias-graded counts, 8 forced answers per train question (R2 base_train_k.npy)",
+    "dev_targets":  "alias + judge graded counts, 32 forced answers per dev question (R2 eval_dev/forced_k.npy)"
+}
