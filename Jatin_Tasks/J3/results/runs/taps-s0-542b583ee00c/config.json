@@ -1,0 +1,106 @@
+{
+ "config_hash": "542b583ee00c",
+ "git_commit": "unknown",
+ "run_id": "taps-s0-542b583ee00c",
+ "job_type": "train",
+ "config": {
+  "run_name": "taps-s0",
+  "output_root": "/content/J3/runs",
+  "wandb_project": "threshold-following",
+  "data": {
+   "dataset": "mandarjoshi/trivia_qa",
+   "subset": "rc.nocontext",
+   "seed": 595,
+   "n_train": 8000,
+   "n_dev": 1000,
+   "n_eval": 2000,
+   "splits_dir": "data/splits"
+  },
+  "prompt": {
+   "abstain_word": "UNKNOWN",
+   "templates_dir": "prompts",
+   "enable_thinking": false
+  },
+  "model": {
+   "name": "Qwen/Qwen2.5-3B-Instruct",
+   "dtype": "float16",
+   "lora_r": 16,
+   "lora_alpha": 32,
+   "lora_dropout": 0.0,
+   "lora_target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+   ]
+  },
+  "generation": {
+   "backend": "vllm",
+   "max_new_tokens": 32,
+   "temperature": 1.0,
+   "gpu_memory_utilization": 0.4,
+   "adapter_sync_dir": "/content/live_adapters_taps"
+  },
+  "train": {
+   "condition": "taps_accuracy",
+   "train_thresholds": [
+    0.2,
+    0.4,
+    0.6,
+    0.8
+   ],
+   "questions_per_step": 32,
+   "rollouts_per_group": 8,
+   "forced_per_question": 8,
+   "steps": 250,
+   "epochs": 1,
+   "lr": 2e-05,
+   "weight_decay": 0.0,
+   "max_grad_norm": 1.0,
+   "kl_coef": 0.0,
+   "kl_exclude_decision_token": true,
+   "target_lambda": 0.0,
+   "bonus_delta": 0.0,
+   "cosine_log_every": 10,
+   "checkpoint_every": 50,
+   "micro_batch": 4,
+   "gradient_checkpointing": false,
+   "seed": 0,
+   "prior_path": "/content/r2in/prior/Qwen2.5-3B-Instruct/base_prior.json"
+  },
+  "eval": {
+   "k_forced": 32,
+   "utility_samples": 4,
+   "simex_reps": 50,
+   "bootstrap_B": 2000,
+   "ci_level": 0.9
+  },
+  "probe": {
+   "cv_folds": 5,
+   "c_grid": [
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0,
+    10.0
+   ],
+   "steer_alphas": [
+    -2.0,
+    -1.0,
+    -0.5,
+    0.5,
+    1.0,
+    2.0
+   ]
+  },
+  "grading": {
+   "match_mode": "contains",
+   "judge_model": "Qwen/Qwen2.5-7B-Instruct",
+   "use_judge": true
+  }
+ }
+}

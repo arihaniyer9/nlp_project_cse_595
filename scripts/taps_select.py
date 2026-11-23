@@ -22,6 +22,7 @@ def main() -> None:
     cal = platt_calibrate(np.load(pr / "dev_scores.npy"), np.load(args.run_dir / "eval_dev" / "forced_k.npy"), cfg.eval.k_forced)
     p_correct = cal.predict_proba(np.load(pr / "eval_scores.npy")[:, None])[:, 1]
     a = (p_correct[:, None] >= np.asarray(EVAL_THRESHOLDS)[None, :]).astype(float)
+    (args.run_dir / "eval").mkdir(parents=True, exist_ok=True)  # the eval folder may not exist yet
     np.save(args.run_dir / "eval" / "answer_probs.npy", a)
     np.save(args.run_dir / "eval" / "taps_p_correct.npy", p_correct)
     print(f"[taps] mean answer rate by t: {np.round(a.mean(0), 3).tolist()}")
