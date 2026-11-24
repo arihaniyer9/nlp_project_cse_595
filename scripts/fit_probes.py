@@ -72,11 +72,13 @@ def main() -> None:
     np.save(pr / "direction.npy", probe.direction())
     with (pr / "best_probe.pkl").open("wb") as f:
         pickle.dump(probe, f)
+    # threshold-prompt states are cached for all layers, so index them by the original layer number
     transfer = {}
     for p in sorted(pr.glob("states_threshold*_eval.npy")):
         t = float(p.name[len("states_threshold"):].split("_")[0])
-        transfer[t] = transfer_auroc(probe, np.load(p)[:, best], k_eval, K)
-    summary = {"best_layer": best, "dev_auroc": res["dev_auroc"][best], "eval_auroc": res["eval_auroc"][best], "C": probe.C, "transfer_auroc": transfer}
+        transfer[t] = transfer_auroc(probe, np.load(p)[:, keep[best]], k_eval, K)
+    summary = {"best_layer": keep[best], "dev_auroc": res["dev_auroc"][best], "eval_auroc": res["eval_auroc"][best], "C": probe.C,
+               "transfer_auroc": transfer, "layers_fitted": keep}
     (pr / "summary.json").write_text(json.dumps(summary, indent=1))
     print(summary)
 
