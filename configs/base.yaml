@@ -15,7 +15,7 @@ prompt:
   templates_dir: prompts
   enable_thinking: false
 model:
-  name: Qwen/Qwen2.5-1.5B-Instruct   # updated after Gate G1 (pilot)
+  name: Qwen/Qwen2.5-3B-Instruct   # chosen at Gate G1 (docs/pilot_report.md, 2026-11-24)
   dtype: float16
   lora_r: 16
   lora_alpha: 32

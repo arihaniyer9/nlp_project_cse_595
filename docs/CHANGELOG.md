@@ -2,6 +2,12 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-24 (Rohit)
+
+- **R3 done, Gate G1 closed.** No candidate passes all three criteria. Chose Qwen2.5-3B-Instruct as the closest model: it fails the fewest criteria and is the only one passing criterion 3. The decision and its reasons are in `docs/pilot_report.md`, along with the consequences: 2 seeds per core condition (PREREGISTRATION §11), 93.6 s per step, and the 3B prior (α 0.170, β 0.282, alias-graded) to copy to `outputs/prior/base_prior.json`.
+- `configs/base.yaml`: `model.name` is now `Qwen/Qwen2.5-3B-Instruct`.
+- Docs: TASKS (R3 done), TIMELINE (G1 status).
+
 ## 2026-11-24 (Arihan)
 
 - **Issue 23 fixed.** `scripts/fit_probes.py --layers` now reports `best_layer` as the original layer number and runs the transfer check on that layer (it used the position within the subset, so J3's TAPS transfer AUROCs, 0.501 at every t, were computed on layer 0). The summary also lists `layers_fitted`. Regression test `tests/test_fit_probes_script.py`. Dev/eval AUROCs and the TAPS selector output were not affected.

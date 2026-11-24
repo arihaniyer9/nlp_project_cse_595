@@ -7,7 +7,7 @@ Project dates: 2026-11-12 to 2026-12-16. Presentations: 2026-12-07 (Mon) and 202
 | Item | Planned | Status |
 |---|---|---|
 | M0 Setup & data | Nov 15 | Done (A1, A2, A3, K1) |
-| G1 model choice | Nov 18 | **All inputs in (Nov 23).** J1 probe AUROCs 0.833 / 0.833 / 0.843 pass criterion 1 for all three; criterion 2 fails for all; criterion 3 passes only for Qwen2.5-3B. Qwen2.5-3B is the closest model (`docs/pilot_report.md`); R3 sign-off pending. |
+| G1 model choice | Nov 18 | **All inputs in (Nov 23).** J1 probe AUROCs 0.833 / 0.833 / 0.843 pass criterion 1 for all three; criterion 2 fails for all; criterion 3 passes only for Qwen2.5-3B. **Done (Nov 24): Qwen2.5-3B-Instruct chosen** as closest (`docs/pilot_report.md`); set in `configs/base.yaml`. |
 | A4 grading audit | Nov 20 | Done Nov 22: agreement 0.975 [0.950, 0.988] on 200 hand-labelled answers (`docs/grading_audit.md`). |
 | K3 / J2 training loop | Nov 21 | J2 done Nov 23: 20-step sanity runs on Qwen2.5-3B; plain RL collapses to always-abstain on 3B as on 1.5B, RL+Target does not (team decision needed before K6). K3 final check on 3B pending. J3 (TAPS run) done Nov 23. |
 | G2 core runs queued | Nov 25 | **At risk.** Proposed new target Nov 27, to confirm at the Sunday sync. |
