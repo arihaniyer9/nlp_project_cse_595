@@ -2,7 +2,7 @@
 
 Issues found while working on K1–K4 and the A2 prompt review, starting from commit `1067d8b`. Fixes are on the branch `Kushagra_Task`; prompt and grading changes are also recorded as Deviations in [PREREGISTRATION.md](../PREREGISTRATION.md), and results are in [docs/RUNBOOK.md](../docs/RUNBOOK.md).
 
-Last updated: 2026-11-22. 5 open, 13 fixed, 4 documented or handled.
+Last updated: 2026-11-24. 5 open, 14 fixed, 4 documented or handled.
 
 ## Open (need a decision or a fix)
 
@@ -18,6 +18,7 @@ Last updated: 2026-11-22. 5 open, 13 fixed, 4 documented or handled.
 
 | # | Issue | Where | Status |
 |---|---|---|---|
+| 23 | With `--layers`, `fit_probes.py` used the position of the best layer within the fitted subset as a layer number: `summary.json` reported `best_layer` 0 for the J3 TAPS run (really layer 28), and the transfer check read layer 0 (the embedding, identical for every question), giving 0.501 at every t. `scripts/steer.py` reads `best_layer`, so steering would also have used the wrong layer. Probe fits, dev/eval AUROCs and the TAPS selector were unaffected. | `scripts/fit_probes.py` | **Fixed** 2026-11-24 by Arihan (original layer numbers, `layers_fitted` in the summary, test `tests/test_fit_probes_script.py`); J3 transfer AUROCs need a rerun of `fit_probes.py` on the cached states |
 | 9 | `load_questions` returned every matching TriviaQA row, so questions repeated (dev: 1,796 rows for 1,000 IDs) | `src/tf/data/splits.py` | **Fixed** 2026-11-19 by Rohit (`select_split_rows`: one row per ID); split ID files were unaffected |
 | 10 | `tests/test_figures.py::test_fixture_matches_generator` failed with Colab's newer numpy/pandas | figures | **Fixed** 2026-11-21 by Arihan: the fixture is compared with a float tolerance |
 | 17 | Gold alias "Beyonc": TriviaQA deleted the é (not just the accent); it is the only gold answer of 3 split questions (train, dev, eval), so "Beyoncé" failed alias matching. Other accented gold values (17) match with or without accents. | grading | **Fixed** 2026-11-21 by Arihan: repaired alias via `ALIAS_REPAIRS` (Deviation recorded) |

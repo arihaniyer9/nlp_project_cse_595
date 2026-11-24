@@ -208,7 +208,7 @@ outputs/
 # per run: own forced answers on train (probe targets), dev and eval
 python scripts/evaluate.py --config configs/rl_target.yaml --set train.seed=0 run_name=rl_target-s0 --split train --k-forced 8 --skip-utility
 python scripts/evaluate.py --config configs/rl_target.yaml --set train.seed=0 run_name=rl_target-s0 --split dev --skip-utility
-python scripts/fit_probes.py --config configs/rl_target.yaml --run-dir outputs/<run_id>
+python scripts/fit_probes.py --config configs/rl_target.yaml --run-dir outputs/<run_id>   # --layers 26 28 30 fits a subset; summary.json keeps original layer numbers
 python scripts/taps_select.py --run-dir outputs/<taps_run_id>
 python scripts/aggregate_results.py --run Base outputs/base-<model> --run RL outputs/rl-s0-<hash> ... --base-dev outputs/base-<model>/eval_dev
 python scripts/make_figures.py --results outputs/results.json

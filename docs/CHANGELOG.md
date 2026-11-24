@@ -2,6 +2,18 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-24 (Arihan)
+
+- **Issue 23 fixed.** `scripts/fit_probes.py --layers` now reports `best_layer` as the original layer number and runs the transfer check on that layer (it used the position within the subset, so J3's TAPS transfer AUROCs, 0.501 at every t, were computed on layer 0). The summary also lists `layers_fitted`. Regression test `tests/test_fit_probes_script.py`. Dev/eval AUROCs and the TAPS selector output were not affected.
+- Docs: TIMELINE status (G1 inputs complete, J2 and J3 done), RUNBOOK section 6 note, issue list (issue 23).
+
+## 2026-11-23 (Jatin)
+
+- **J1 done:** pilot probe AUROCs for the three candidates (dev 0.833 / 0.833 / 0.843), GPU L-BFGS solver validated against sklearn; `fit_probes.py --dev-only` and `--layers`; pilot report updated with criterion 1 (Qwen2.5-3B is the closest model).
+- **J2 done:** 20-step RL and RL+Target sanity runs on Qwen2.5-3B; plain RL collapses to always-abstain, RL+Target does not.
+- **J3 done:** one TAPS run (seed 0, 250 steps), evaluated on train/dev/eval, judge regrade, probes on layers 28/31/34, selector evaluated; `taps_select.py` creates the eval folder.
+- Task allocation: K8 and R8 moved to Arihan; A5, A6, A7 shared by the team; `docs/task_flow.md` added.
+
 ## 2026-11-22 (Arihan)
 
 - **A4 done.** Hand-labelled all 200 audit answers (`docs/grading_audit/a4_labels.csv`) and generated `docs/grading_audit.md`: final grade agrees on 195/200 (0.975, 90% CI [0.950, 0.988], kappa 0.948); grading overstates accuracy by 1.5 points (0.415 vs 0.400). Errors: 2 multi-answer responses accepted by alias "contains" matching, 2 related-but-wrong answers accepted by the judge, 1 borderline rejection. Findings in `docs/grading_audit/README.md`; follow-up logged as open issue 22.
