@@ -89,6 +89,48 @@ def _simex(runs: list[RunEval], q_idx: np.ndarray, prior: BetaPrior, n_rep: int,
     return fit
 
 
+# Paired differences used by H1-H4, and what each needs (reported when it is missing).
+DIFF_NEEDS = {
+    "regret_target_minus_rl": "RL and RL+Target runs",
+    "auroc_target_minus_rl": "probes/eval_scores.npy for every RL and RL+Target run",
+    "closer_to_one": "RL, RL+Target and RL+Bonus runs",
+    "b_bonus_minus_rl": "RL, RL+Target and RL+Bonus runs",
+    "auroc_target_minus_base": "probes/eval_scores.npy for Base and every RL+Target run",
+    "regret_base_minus_target": "Base and RL+Target runs",
+    "score_recal_minus_target": "Base eval/m_q.npy and a Base dev dir with m_q.npy (--base-dev)",
+    "conf_minus_half_target_reduction": "Base, RL+Target and Conf runs",
+}
+HYPOTHESIS_INPUTS = {
+    "H1": ("regret_target_minus_rl", "auroc_target_minus_rl"),
+    "H2": ("closer_to_one", "b_bonus_minus_rl"),
+    "H3": ("regret_base_minus_target", "score_recal_minus_target"),
+    "H4": ("regret_base_minus_target", "conf_minus_half_target_reduction"),
+}
+
+
+def _differences(vals: dict[str, dict[str, float]], recal_regret: float | None) -> dict[str, float]:
+    """Paired differences for H1-H4 from per-condition values (one bootstrap replicate, or the full data)."""
+    d: dict[str, float] = {}
+    if {"RL", "RL+Target"} <= vals.keys():
+        d["regret_target_minus_rl"] = vals["RL+Target"]["regret"] - vals["RL"]["regret"]
+        if "auroc" in vals["RL"] and "auroc" in vals["RL+Target"]:
+            d["auroc_target_minus_rl"] = vals["RL+Target"]["auroc"] - vals["RL"]["auroc"]
+    if {"RL", "RL+Target", "RL+Bonus"} <= vals.keys():
+        d["closer_to_one"] = abs(vals["RL+Bonus"]["v_over_w"] - 1) - abs(vals["RL+Target"]["v_over_w"] - 1)
+        d["b_bonus_minus_rl"] = vals["RL+Bonus"]["b"] - vals["RL"]["b"]
+    if {"Base", "RL+Target"} <= vals.keys():
+        d["regret_base_minus_target"] = vals["Base"]["regret"] - vals["RL+Target"]["regret"]
+        if "auroc" in vals["Base"] and "auroc" in vals["RL+Target"]:
+            d["auroc_target_minus_base"] = vals["RL+Target"]["auroc"] - vals["Base"]["auroc"]  # H1 secondary, reported only
+        if recal_regret is not None:
+            d["score_recal_minus_target"] = -recal_regret + vals["RL+Target"]["regret"]
+        if "Conf" in vals:
+            red_t = vals["Base"]["regret"] - vals["RL+Target"]["regret"]
+            red_c = vals["Base"]["regret"] - vals["Conf"]["regret"]
+            d["conf_minus_half_target_reduction"] = red_c - 0.5 * red_t
+    return d
+
+
 def _ci_dict(point: float, reps: list[float], level: float) -> dict[str, float]:
     lo, hi = percentile_ci(np.asarray(reps), level)
     return {"estimate": float(point), "ci_low": lo, "ci_high": hi}
@@ -104,6 +146,7 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
     Q = nq.pop()
     all_q = np.arange(Q)
     per_q = {c: [_per_q(r) for r in rs] for c, rs in runs.items()}
+    has_probes = {c: all(r.probe_scores is not None for r in rs) for c, rs in runs.items()}
 
     # Optional H3 recalibrated Base (fit on dev, applied to eval).
     recal_regret = None
@@ -120,7 +163,7 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
         point[c] = {k: float(np.mean([pq[k] for pq in per_q[c]])) for k in per_q[c][0]}
         naive_full[c] = _readout(runs[c], all_q, prior)
         simex_full[c] = _simex(runs[c], all_q, prior, simex_reps, seed)
-        if runs[c][0].probe_scores is not None:
+        if has_probes[c]:
             point[c]["auroc"] = float(np.mean([weighted_auroc(r.probe_scores, r.k, r.K) for r in runs[c]]))
 
     rng = np.random.default_rng(seed)
@@ -147,29 +190,16 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
                 vv = f.v + simex_full[c].v - naive_full[c].v
                 w = f.w + simex_full[c].w - naive_full[c].w
             v.update({"b": b, "v": vv, "w": w, "v_over_w": vv / w if w else np.nan})
-            if all(r.probe_scores is not None for r in sel):
+            if has_probes[c]:
                 v["auroc"] = float(np.mean([weighted_auroc(r.probe_scores[q_idx], r.k[q_idx], r.K) for r in sel]))
             vals[c] = v
             for key, x in v.items():
                 add(f"{c}/{key}", x)
         if recal_regret is not None:
             add("Base-recal/regret", float(recal_regret[q_idx].mean()))
-        # Paired differences for hypotheses.
-        if {"RL", "RL+Target"} <= vals.keys():
-            add("diff/regret_target_minus_rl", vals["RL+Target"]["regret"] - vals["RL"]["regret"])
-            if "auroc" in vals["RL"] and "auroc" in vals["RL+Target"]:
-                add("diff/auroc_target_minus_rl", vals["RL+Target"]["auroc"] - vals["RL"]["auroc"])
-        if {"RL", "RL+Target", "RL+Bonus"} <= vals.keys():
-            add("diff/closer_to_one", abs(vals["RL+Bonus"]["v_over_w"] - 1) - abs(vals["RL+Target"]["v_over_w"] - 1))
-            add("diff/b_bonus_minus_rl", vals["RL+Bonus"]["b"] - vals["RL"]["b"])
-        if {"Base", "RL+Target"} <= vals.keys():
-            add("diff/regret_base_minus_target", vals["Base"]["regret"] - vals["RL+Target"]["regret"])
-            if recal_regret is not None:
-                add("diff/score_recal_minus_target", -float(recal_regret[q_idx].mean()) + vals["RL+Target"]["regret"])
-            if "Conf" in vals:
-                red_t = vals["Base"]["regret"] - vals["RL+Target"]["regret"]
-                red_c = vals["Base"]["regret"] - vals["Conf"]["regret"]
-                add("diff/conf_minus_half_target_reduction", red_c - 0.5 * red_t)
+        # Paired differences for hypotheses (same replicate for every condition).
+        for k, x in _differences(vals, None if recal_regret is None else float(recal_regret[q_idx].mean())).items():
+            add(f"diff/{k}", x)
 
     ci = {k: percentile_ci(np.asarray(v), level) for k, v in reps.items()}
     results: dict = {"thresholds": T.tolist(), "train_thresholds": list(TRAIN_THRESHOLDS), "n_questions": Q, "B": B, "level": level, "conditions": {}, "differences": {}, "hypotheses": []}
@@ -195,17 +225,22 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
         results["conditions"][c] = entry
     if recal_regret is not None:
         results["conditions"]["Base-recal"] = {"regret": _ci_dict(float(recal_regret.mean()), reps["Base-recal/regret"], level)}
-    for k, v in ci.items():
-        if k.startswith("diff/"):
-            results["differences"][k[5:]] = {"estimate": float(np.mean(reps[k])), "ci_low": v[0], "ci_high": v[1]}
+    # Difference estimates from the full data (as for each condition); CIs from the replicates.
+    point_vals = {c: {**point[c], "b": simex_full[c].b, "v": simex_full[c].v, "w": simex_full[c].w, "v_over_w": simex_full[c].v_over_w} for c in conds}
+    for k, est in _differences(point_vals, None if recal_regret is None else float(recal_regret.mean())).items():
+        lo, hi = ci[f"diff/{k}"]
+        results["differences"][k] = {"estimate": float(est), "ci_low": lo, "ci_high": hi}
 
+    # All four hypotheses are always reported; missing inputs give "not testable" with the reason.
     d = {k[5:]: v for k, v in ci.items() if k.startswith("diff/")}
-    if "regret_target_minus_rl" in d and "auroc_target_minus_rl" in d:
-        results["hypotheses"].append(H.h1(d["regret_target_minus_rl"], d["auroc_target_minus_rl"]).to_dict())
-    if "closer_to_one" in d:
-        results["hypotheses"].append(H.h2(d["closer_to_one"], d["b_bonus_minus_rl"], ci.get("RL+Target/v_over_w"), ci.get("RL+Bonus/v_over_w")).to_dict())
-    if "regret_base_minus_target" in d and "score_recal_minus_target" in d:
-        results["hypotheses"].append(H.h3(d["regret_base_minus_target"], d["score_recal_minus_target"]).to_dict())
-    if "regret_base_minus_target" in d and "conf_minus_half_target_reduction" in d:
-        results["hypotheses"].append(H.h4(d["regret_base_minus_target"], d["conf_minus_half_target_reduction"]).to_dict())
+    rules = {
+        "H1": lambda: H.h1(d["regret_target_minus_rl"], d["auroc_target_minus_rl"]),
+        "H2": lambda: H.h2(d["closer_to_one"], d["b_bonus_minus_rl"], ci.get("RL+Target/v_over_w"), ci.get("RL+Bonus/v_over_w")),
+        "H3": lambda: H.h3(d["regret_base_minus_target"], d["score_recal_minus_target"]),
+        "H4": lambda: H.h4(d["regret_base_minus_target"], d["conf_minus_half_target_reduction"]),
+    }
+    for name, rule in rules.items():
+        missing = [k for k in HYPOTHESIS_INPUTS[name] if k not in d]
+        out = H.missing_inputs(name, list(dict.fromkeys(DIFF_NEEDS[k] for k in missing))) if missing else rule()
+        results["hypotheses"].append(out.to_dict())
     return results

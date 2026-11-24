@@ -7,6 +7,14 @@ Dated log of every change to the repository: who, what, and where. Method change
 - **R3 done, Gate G1 closed.** No candidate passes all three criteria. Chose Qwen2.5-3B-Instruct as the closest model: it fails the fewest criteria and is the only one passing criterion 3. The decision and its reasons are in `docs/pilot_report.md`, along with the consequences: 2 seeds per core condition (PREREGISTRATION §11), 93.6 s per step, and the 3B prior (α 0.170, β 0.282, alias-graded) to copy to `outputs/prior/base_prior.json`.
 - `configs/base.yaml`: `model.name` is now `Qwen/Qwen2.5-3B-Instruct`.
 - Docs: TASKS (R3 done), TIMELINE (G1 status).
+- **R5 review.** The bootstrap (`tf.stats.bootstrap`) and the H1–H4 rules (`tf.stats.hypotheses`) were checked line by line against PREREGISTRATION §18–§19 and match. Changes in `tf.eval.aggregate`:
+  - All four hypotheses are always reported. When inputs are missing, the outcome is "not testable" and names the missing runs or files (they were dropped before).
+  - Difference estimates come from the full data, like each condition's estimate (they were replicate means before).
+  - One function, `_differences`, serves both the full-data estimates and the bootstrap replicates.
+  - AUROC is computed only when every seed has probe scores. With partial probe scores, the AUROC replicates no longer lined up with the others, which skewed the AUROC CIs.
+  - New secondary difference `auroc_target_minus_base` (reported only).
+- PREREGISTRATION §20 notes: H1 ΔAUROC = RL+Target − RL (agreed with Jatin), with RL+Target − Base as secondary; the 2-seed bootstrap limitation; and the reporting rules above.
+- Tests: four new tests in `tests/test_aggregate.py` and `tests/test_hypotheses.py`.
 
 ## 2026-11-24 (Arihan)
 

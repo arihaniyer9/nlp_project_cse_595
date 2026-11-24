@@ -162,6 +162,9 @@ All tests use held-out thresholds and the CIs from §18. Each rule is implemente
 ## 20. Implementation notes recorded at freeze
 
 - Readout CIs: each bootstrap replicate refits the readout and adds the full-data SIMEX correction (corrected − naive); `simex_in_bootstrap=True` runs SIMEX inside each replicate instead.
+- H1's ΔAUROC is AUROC_RL+Target − AUROC_RL, the same pair as its precondition. Each condition's AUROC is the mean over its seeds of the best-dev-layer probe AUROC on eval questions. It is computed only when every seed of both conditions has probe scores. AUROC_RL+Target − AUROC_Base is reported next to it with its CI as a secondary result. It does not enter the H1 decision.
+- With 2 seeds per condition (Qwen2.5-3B, §11), each replicate draws seeds {1,1}, {1,2} or {2,2}. The bootstrap then underestimates between-seed variation: the seed component of the standard error is scaled by √((n−1)/n) ≈ 0.71. The CIs are computed as in §18 regardless, and the results report this as a limitation.
+- Every reported difference has a full-data point estimate, like each condition's, with its CI from the replicates. All four hypotheses are always reported. A hypothesis with missing inputs is "not testable", and the reason names the missing runs or files.
 - Grading: alias match in "contains" mode (whole-word span), then the local LLM judge on non-abstaining mismatches. Aliases of two characters or fewer without digits, and function-word aliases (e.g. "us", "up", "who"), match only when the whole prediction equals them; if normalization would empty a string (the gold answer "A"), the article is kept. On the 19,842 TriviaQA records containing our split questions, every gold value matches its own aliases in both modes. Agreement with 200 hand labels is reported in `docs/grading_audit.md`.
 
 ## Deviations

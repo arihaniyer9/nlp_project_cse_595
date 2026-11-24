@@ -59,3 +59,8 @@ def test_bad_ci_and_serialization():
         H.h1((0.1, -0.1), (0, 0))
     d = H.h1((-0.02, -0.01), (-0.01, 0.01)).to_dict()
     assert d["hypothesis"] == "H1" and d["outcome"] == H.EQUIVALENT
+
+
+def test_missing_inputs_outcome():
+    o = H.missing_inputs("H3", ["Base eval/m_q.npy"])
+    assert o.outcome == H.NOT_TESTABLE and "m_q" in o.reason and o.to_dict()["inputs"] == {}
