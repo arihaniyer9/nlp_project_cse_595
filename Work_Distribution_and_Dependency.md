@@ -44,7 +44,7 @@ K1 → K2 ───┤                  ├─► R3: choose model ─► K3 ─
 
 ## 3. Per person
 
-### Arihan: data, grading, figures, writing
+### Arihan: data, grading, monitoring
 
 | Order | Task | Dates | Needs from | Gives to |
 |---|---|---|---|---|
@@ -52,9 +52,8 @@ K1 → K2 ───┤                  ├─► R3: choose model ─► K3 ─
 | 2 | **A3** Alias-match grader | Nov 14–15 | n/a | Everyone (correct/wrong grading) |
 | 3 | **A2** Prompt templates + abstain-token check | Nov 13–15 | Review (Kushagra) | R2, J1, K3, all evaluation |
 | 4 | **A4** 200-item hand-label audit of grader and judge | Nov 17–20 | **R1** (judge) | Confidence in all grading |
-| 5 | **A5** Figures module (mock, then real results) | Nov 23–Dec 1 | **R6** for real results | A6, final report |
-| 6 | **A6** Presentation slides | Dec 2–6 | A5, **R7** | Presentation |
-| 7 | **A7** Final report: LaTeX, related work, figures, formatting | Dec 9–16 | A6 | Final report |
+| 5 | **K8** Monitor runs, resubmit failures, compute log | Nov 25–Dec 2 | K7 | **J4, R6** (finished checkpoints) |
+| 6 | **R8** *(stretch)* Conf condition + H4 | Dec 9–14 | R7 | Final report |
 
 ### Jatin: probes, RL+Target, TAPS, steering
 
@@ -81,7 +80,6 @@ Note: the RL+Target BCE term already exists in `src/tf/train/loop.py` (`target_b
 | 5 | **R4** Regret decomposition, readout + SIMEX, utility on real outputs | Nov 18–27 | R2 | R6, R7, **K6** (dev regret for sweep selection) |
 | 6 | **R6** Evaluate every checkpoint → `outputs/results.json` | Nov 28–Dec 2 | R4, **K8** | R7, A5 |
 | 7 | **R7** Run H1–H3, results section draft | Dec 3–5 | R5, R6, **J4** | A6, final report |
-| 8 | **R8** *(stretch)* Conf condition + H4 | Dec 9–14 | R7 | Final report |
 
 Notes:
 - R2 uses the forced-answer prompt, whose wording was amended on 2026-11-19 (see PREREGISTRATION.md Deviations).
@@ -99,7 +97,6 @@ Notes:
 | 5 | **K5** RL+Bonus + δ calibration with gradient-cosine logging | Nov 19–23 | K3, **J2** | K6 |
 | 6 | **K6** Sweeps for all conditions, select configs on dev regret | Nov 22–24 | K3, K5, J2, **R4** | K7 |
 | 7 | **K7** Queue all core runs (Gate G2) | Nov 24–25 | K6; compute plan | K8 |
-| 8 | **K8** Monitor runs, resubmit failures, compute log | Nov 25–Dec 2 | K7 | **J4, R6** (finished checkpoints) |
 | — | **A2 review** Prompt templates | Nov 13–15 | A2 | A2 approval |
 | — | **S3** Method section (with Jatin) | Dec 9–16 | R7 | Final report |
 
@@ -109,7 +106,10 @@ Notes:
 |---|---|---|
 | **S1** Code review: every PR reviewed by one other member | Everyone | Ongoing |
 | **S2** Weekly sync (30 min, Sundays), notes in `docs/meetings/` | Everyone | Sundays |
-| **S3** Final report sections: Method (Kushagra, Jatin), Results (Rohit), Intro / related work / formatting (Arihan) | Everyone | Dec 9–16 (after R7) |
+| **A5** Figures module (mock, then real results) | Everyone | Nov 23–Dec 1 |
+| **A6** Presentation slides | Everyone | Dec 2–6 |
+| **A7** Final report: LaTeX, related work, figures, formatting | Everyone | Dec 9–16 |
+| **S3** Final report sections: Method (Kushagra, Jatin), Results (Rohit), Intro / related work / formatting (team) | Everyone | Dec 9–16 (after R7) |
 
 ---
 

@@ -1,4 +1,4 @@
-# Kushagra: tasks K1–K8
+# Kushagra: tasks K1–K7
 
 ## Status
 
@@ -12,7 +12,6 @@
 | **K5** RL+Bonus δ calibration | Not started | Needs K3 and J2 |
 | **K6** Sweeps | Not started | Needs K3, K5, J2, R4 |
 | **K7** Queue core runs | Not started | Needs K6 and a compute plan |
-| **K8** Monitor runs, compute log | Not started | Needs K7 |
 
 ## What I did
 
@@ -98,7 +97,6 @@ All 21 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](
 | K5 δ calibration (30 steps) | K3 final check, **J2** |
 | K6 sweeps (7 configs × 50 steps) | K5, J2, **R4** (dev regret) |
 | K7 core runs | K6, team agreement on the compute budget |
-| K8 monitoring | K7 |
 
 **What has to be rerun once the model is chosen:**
 - **K1 and K2:** nothing. They were verified on all three candidates.
