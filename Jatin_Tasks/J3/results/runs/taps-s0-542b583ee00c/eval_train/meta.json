@@ -1,0 +1,11 @@
+{
+ "K": 8,
+ "condition": "taps_accuracy",
+ "seed": 0,
+ "checkpoint": "/content/J3/runs/taps-s0-542b583ee00c/checkpoints/step_00250",
+ "split": "train",
+ "n_questions": 8000,
+ "run_id": "taps-s0-542b583ee00c",
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "backend": "vllm"
+}
