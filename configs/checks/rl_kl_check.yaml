@@ -1,0 +1,15 @@
+# One-off check (issue 19): does a KL term stop the plain-RL abstention collapse?
+# Not a K6 sweep config and not a core condition. If adopted, it needs a Deviation.
+#
+# Same as K3 run 3 (configs/sweeps/rl_lr1e-5.yaml, 30 steps) except the KL term, so that run is the comparison.
+# kl_coef is scaled to match a KL weight of 0.04 in TRL's Dr. GRPO loss (Terven et al., arXiv 2610.13821):
+# our policy-gradient loss is divided by max_new_tokens x sequences, but k3_kl only by sequences,
+# so 0.04 here would be 32 times stronger. 0.04 / 32 = 0.00125.
+# The decision token is included, because the collapse is a shift on that token.
+inherits: ../rl.yaml
+run_name: check_rl_kl
+train:
+  lr: 1.0e-5
+  steps: 30
+  kl_coef: 0.00125
+  kl_exclude_decision_token: false

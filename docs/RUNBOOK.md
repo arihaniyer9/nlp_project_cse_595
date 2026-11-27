@@ -158,6 +158,7 @@ All templates live in `slurm/` (on Colab, use the commands under "Colab Pro (cur
 | Training | `sbatch slurm/train.sbatch configs/rl.yaml train.seed=1 run_name=rl-s1` |
 | δ calibration | `sbatch slurm/train.sbatch configs/sweeps/calibrate_delta.yaml` (or `python scripts/calibrate_delta.py`) |
 | Sweep config | `sbatch slurm/train.sbatch configs/sweeps/rl_lr2e-5.yaml` |
+| KL check (issue 19, one-off) | `sbatch slurm/train.sbatch configs/checks/rl_kl_check.yaml train.steps=30` (on Colab: K3 notebook with `CONFIG = "configs/checks/rl_kl_check.yaml"`) |
 | Evaluation | `sbatch slurm/eval.sbatch configs/rl.yaml --set train.seed=1 run_name=rl-s1 --condition RL --seed 1` |
 | Base evaluation | `sbatch slurm/eval.sbatch configs/base.yaml --base --condition Base` (add `--split dev` for dev) |
 | Probe states | `sbatch slurm/probes.sbatch configs/rl_target.yaml --set train.seed=1 run_name=rl_target-s1` |

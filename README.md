@@ -36,7 +36,7 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 ├── PREREGISTRATION.md        frozen specification and hypotheses (2026-11-12; deviations listed at the end)
 ├── Work_Distribution_and_Dependency.md   work per member, task order and dependencies
 ├── Kushagra_Tasks/           Kushagra's task notebooks (K1, K3, K4), results summaries, notes and change log
-├── configs/                  base.yaml, one YAML per condition, sweeps/, pilot/
+├── configs/                  base.yaml, one YAML per condition, sweeps/, pilot/, checks/
 ├── data/splits/              question IDs per split (IDs only)
 ├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, CHANGELOG, pilot_report, grading_audit/, meetings/
 ├── prompts/                  threshold / forced / probe / abstain_option templates, check_tokens.py (see prompts/README.md)

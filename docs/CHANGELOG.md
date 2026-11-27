@@ -2,6 +2,15 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-27 (Arihan)
+
+- **KL check for the plain-RL collapse (issue 19).** New `configs/checks/rl_kl_check.yaml`: plain RL as in K3 run 3 (Qwen2.5-3B, lr 1e-5, 30 steps) plus a KL term, to see whether a KL anchor stops the abstention collapse. Rohit runs it on Colab with the K3 notebook (`CONFIG = "configs/checks/rl_kl_check.yaml"`). Exploratory only: not a K6 sweep config and not a core condition; if the team adopts it, it needs a Deviation.
+  - `kl_coef = 0.00125`, not 0.04. Our policy-gradient loss is divided by max_new_tokens × sequences, but `k3_kl` only by sequences, so 0.04 here would be 32 times stronger than a KL weight of 0.04 in TRL's Dr. GRPO loss (Terven et al., arXiv 2610.13821). 0.04 / 32 = 0.00125.
+  - `kl_exclude_decision_token = false`. The default excludes the answer/abstain token, and the collapse is a shift on exactly that token.
+  - Checked: the config loads and differs from `configs/sweeps/rl_lr1e-5.yaml` only in the KL settings (and run name; the notebook sets 30 steps for both). A 2-step CPU dry run with the KL term on logs `train/kl` 0 at step 1 and 0.41 at step 2.
+- **Review of R3-R5 and K3/K5.** Notes for the team decision on issues 19 and 24: the K5 calibration collapse uses δ₀ = 0.1 (close to plain RL), so it does not show that RL+Bonus at the calibrated δ fails; δ ≈ 56 from steps 1-5 is the suggested value, to be logged as a Deviation if chosen. `k5_report.md` still recommends 127.
+- Docs: RUNBOOK section 3, README (configs folder), issue 19 status.
+
 ## 2026-11-27 (Rohit)
 
 - **R4: evaluation pipeline completed.**
