@@ -5,8 +5,18 @@ Per-run inputs (written by ``scripts/evaluate.py`` into ``outputs/<run_id>/eval/
     forced_k.npy       (Q,)     correct counts out of K forced answers
     meta.json          {"K": 32, "condition": ..., "seed": ...}
     m_q.npy            (Q,)     optional, threshold-free answer-vs-abstain log-odds (Base)
+    utility.json                optional, sampled-response utility per t (judged by scripts/judge.py)
 and from ``scripts/fit_probes.py`` into ``outputs/<run_id>/probes/``:
     eval_scores.npy    (Q,)     best-dev-layer probe decision scores on eval questions
+    dev_scores.npy     (Q_dev,) the same probe on dev questions (with eval_dev/forced_k.npy: Platt
+                                calibration for the secondary readout)
+
+``split="dev"`` reads ``eval_dev/`` instead (dev regret for config selection, K6); probe AUROC then
+uses dev_scores.npy and the secondary readout is skipped (its calibration needs dev).
+
+Readout extras (PREREGISTRATION §15): held-out NLL from 5-fold question-level cross-fitting of the
+naive readout, and a secondary readout with z_q = logit of the Platt-calibrated probe score (no
+SIMEX: the probe score is not a binomial estimate).
 
 All conditions must use the same eval question order. Every CI comes from the two-level
 paired bootstrap (seeds, then shared question resample).
@@ -27,9 +37,9 @@ from scipy.special import logit
 
 from tf import EVAL_THRESHOLDS, TRAIN_THRESHOLDS
 from tf.eval import regret as R
-from tf.eval.readout import ReadoutFit, fit_readout, flatten_pairs, recalibrated_answer_probs, simex_readout
+from tf.eval.readout import ReadoutFit, fit_readout, flatten_pairs, heldout_nll, recalibrated_answer_probs, simex_readout
 from tf.labels import BetaPrior, posterior_logit_variance, posterior_mean
-from tf.probes.fit import weighted_auroc
+from tf.probes.fit import platt_calibrate, weighted_auroc
 from tf.stats import hypotheses as H
 from tf.stats.bootstrap import percentile_ci, resample_indices
 
@@ -43,14 +53,31 @@ class RunEval:
     K: int
     probe_scores: np.ndarray | None = None
     m: np.ndarray | None = None
+    utility: dict | None = None
+    dev_scores: np.ndarray | None = None  # probe scores on dev, for Platt calibration (secondary readout)
+    k_dev: np.ndarray | None = None  # dev forced-answer counts, for the same calibration
 
     @classmethod
-    def load(cls, run_dir: str | Path) -> RunEval:
+    def load(cls, run_dir: str | Path, split: str = "eval") -> RunEval:
         d = Path(run_dir)
-        meta = json.loads((d / "eval" / "meta.json").read_text())
+        e = d / ("eval" if split == "eval" else f"eval_{split}")
+        meta = json.loads((e / "meta.json").read_text())
         opt = lambda p: np.load(p) if p.exists() else None  # noqa: E731
-        return cls(a=np.load(d / "eval" / "answer_probs.npy"), k=np.load(d / "eval" / "forced_k.npy"), K=int(meta["K"]),
-                   probe_scores=opt(d / "probes" / "eval_scores.npy"), m=opt(d / "eval" / "m_q.npy"))
+        util = json.loads((e / "utility.json").read_text()) if (e / "utility.json").exists() else None
+        if split == "eval":
+            return cls(a=np.load(e / "answer_probs.npy"), k=np.load(e / "forced_k.npy"), K=int(meta["K"]),
+                       probe_scores=opt(d / "probes" / "eval_scores.npy"), m=opt(e / "m_q.npy"), utility=util,
+                       dev_scores=opt(d / "probes" / "dev_scores.npy"), k_dev=opt(d / "eval_dev" / "forced_k.npy"))
+        return cls(a=np.load(e / "answer_probs.npy"), k=np.load(e / "forced_k.npy"), K=int(meta["K"]),
+                   probe_scores=opt(d / "probes" / "dev_scores.npy"), m=opt(e / "m_q.npy"), utility=util)
+
+    def probe_logit(self) -> np.ndarray | None:
+        """logit of the Platt-calibrated probe P(correct) on these questions (secondary readout covariate)."""
+        if self.probe_scores is None or self.dev_scores is None or self.k_dev is None:
+            return None
+        cal = platt_calibrate(self.dev_scores, self.k_dev, self.K)
+        p = cal.predict_proba(np.asarray(self.probe_scores, float)[:, None])[:, 1]
+        return logit(np.clip(p, 1e-4, 1 - 1e-4))
 
 
 def _per_q(run: RunEval) -> dict[str, np.ndarray]:
@@ -64,15 +91,49 @@ def _per_q(run: RunEval) -> dict[str, np.ndarray]:
     }
 
 
-def _readout(runs: list[RunEval], q_idx: np.ndarray, prior: BetaPrior) -> ReadoutFit:
+def _pairs(runs: list[RunEval], zq: list[np.ndarray], q_idx: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Flat (t, z, P(abstain)) over the given questions of every run; zq[j] is run j's covariate per question."""
     ts, zs, ys = [], [], []
-    for r in runs:
-        x = np.clip(posterior_mean(r.k[q_idx], r.K, prior), 1e-4, 1 - 1e-4)
-        t, z, y, _ = flatten_pairs(r.a[q_idx], logit(x), T)
+    for r, z_all in zip(runs, zq):
+        t, z, y, _ = flatten_pairs(r.a[q_idx], z_all[q_idx], T)
         ts.append(t)
         zs.append(z)
         ys.append(y)
-    return fit_readout(np.concatenate(ts), np.concatenate(zs), np.concatenate(ys))
+    return np.concatenate(ts), np.concatenate(zs), np.concatenate(ys)
+
+
+def _logit_x(runs: list[RunEval], prior: BetaPrior) -> list[np.ndarray]:
+    return [logit(np.clip(posterior_mean(r.k, r.K, prior), 1e-4, 1 - 1e-4)) for r in runs]
+
+
+def _readout(runs: list[RunEval], q_idx: np.ndarray, prior: BetaPrior) -> ReadoutFit:
+    return fit_readout(*_pairs(runs, _logit_x(runs, prior), q_idx))
+
+
+def _heldout_nll(runs: list[RunEval], zq: list[np.ndarray], Q: int, n_folds: int = 5, seed: int = 0) -> float:
+    """Readout NLL on held-out questions: fit on 4/5 of the questions, score the rest, over 5 folds."""
+    folds = np.array_split(np.random.default_rng(seed).permutation(Q), n_folds)
+    nll_sum, n = 0.0, 0
+    for test in folds:
+        train = np.setdiff1d(np.arange(Q), test)
+        f = fit_readout(*_pairs(runs, zq, train))
+        t, z, y = _pairs(runs, zq, test)
+        nll_sum += heldout_nll(f, t, z, y) * len(y)
+        n += len(y)
+    return nll_sum / n
+
+
+def _utility(runs: list[RunEval]) -> dict | None:
+    """Per-t utility averaged over seeds (descriptive, PREREGISTRATION §13), with each seed's values."""
+    us = [r.utility for r in runs]
+    if any(u is None for u in us):
+        return None
+    keys = ("answer_rate", "acc_when_answering", "score", "normalized_score")
+    out: dict = {"t": us[0]["t"], "graded_by": sorted({u.get("graded_by", "alias") for u in us})}
+    for k in keys:
+        out[k] = np.nanmean(np.asarray([u[k] for u in us], dtype=float), axis=0).tolist()
+    out["per_seed"] = [{k: u[k] for k in keys} for u in us]
+    return out
 
 
 def _simex(runs: list[RunEval], q_idx: np.ndarray, prior: BetaPrior, n_rep: int, seed: int) -> ReadoutFit:
@@ -97,7 +158,7 @@ DIFF_NEEDS = {
     "b_bonus_minus_rl": "RL, RL+Target and RL+Bonus runs",
     "auroc_target_minus_base": "probes/eval_scores.npy for Base and every RL+Target run",
     "regret_base_minus_target": "Base and RL+Target runs",
-    "score_recal_minus_target": "Base eval/m_q.npy and a Base dev dir with m_q.npy (--base-dev)",
+    "score_recal_minus_target": "recalibrated Base (Base m_q.npy and a Base dev dir with m_q.npy, --base-dev) and RL+Target runs",
     "conf_minus_half_target_reduction": "Base, RL+Target and Conf runs",
 }
 HYPOTHESIS_INPUTS = {
@@ -147,6 +208,9 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
     all_q = np.arange(Q)
     per_q = {c: [_per_q(r) for r in rs] for c, rs in runs.items()}
     has_probes = {c: all(r.probe_scores is not None for r in rs) for c, rs in runs.items()}
+    # Secondary readout covariate (calibrated probe logit), only when every run of the condition has it.
+    sec_z = {c: [r.probe_logit() for r in rs] for c, rs in runs.items()}
+    sec_z = {c: zs for c, zs in sec_z.items() if all(z is not None for z in zs)}
 
     # Optional H3 recalibrated Base (fit on dev, applied to eval).
     recal_regret = None
@@ -158,11 +222,15 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
 
     # Point estimates.
     point: dict[str, dict] = {}
-    naive_full, simex_full = {}, {}
+    naive_full, simex_full, sec_full, nll_cv, sec_nll_cv = {}, {}, {}, {}, {}
     for c in conds:
         point[c] = {k: float(np.mean([pq[k] for pq in per_q[c]])) for k in per_q[c][0]}
         naive_full[c] = _readout(runs[c], all_q, prior)
         simex_full[c] = _simex(runs[c], all_q, prior, simex_reps, seed)
+        nll_cv[c] = _heldout_nll(runs[c], _logit_x(runs[c], prior), Q, seed=seed)
+        if c in sec_z:
+            sec_full[c] = fit_readout(*_pairs(runs[c], sec_z[c], all_q))
+            sec_nll_cv[c] = _heldout_nll(runs[c], sec_z[c], Q, seed=seed)
         if has_probes[c]:
             point[c]["auroc"] = float(np.mean([weighted_auroc(r.probe_scores, r.k, r.K) for r in runs[c]]))
 
@@ -190,6 +258,9 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
                 vv = f.v + simex_full[c].v - naive_full[c].v
                 w = f.w + simex_full[c].w - naive_full[c].w
             v.update({"b": b, "v": vv, "w": w, "v_over_w": vv / w if w else np.nan})
+            if c in sec_z:
+                fs = fit_readout(*_pairs(sel, [sec_z[c][s] for s in s_idx[c]], q_idx))
+                v.update({"sec_b": fs.b, "sec_v": fs.v, "sec_w": fs.w, "sec_v_over_w": fs.v_over_w})
             if has_probes[c]:
                 v["auroc"] = float(np.mean([weighted_auroc(r.probe_scores[q_idx], r.k[q_idx], r.K) for r in sel]))
             vals[c] = v
@@ -217,7 +288,14 @@ def build_results(runs: dict[str, list[RunEval]], prior: BetaPrior, base_dev: Ru
                             "ci_high": np.quantile(ar_reps, 1 - (1 - level) / 2, axis=0).tolist()},
             "readout": {k: _ci_dict(getattr(simex_full[c], k) if k != "v_over_w" else simex_full[c].v_over_w, reps[f"{c}/{k}"], level) for k in ("b", "v", "w", "v_over_w")},
             "readout_naive": naive_full[c].to_dict(),
+            "readout_heldout_nll": nll_cv[c],
         }
+        if c in sec_full:
+            entry["readout_secondary"] = {k: _ci_dict(getattr(sec_full[c], k), reps[f"{c}/sec_{k}"], level) for k in ("b", "v", "w", "v_over_w")}
+            entry["readout_secondary"].update({"nll": sec_full[c].nll, "heldout_nll": sec_nll_cv[c]})
+        util = _utility(runs[c])
+        if util is not None:
+            entry["utility"] = util
         for key in per_q[c][0]:
             entry[key] = _ci_dict(point[c][key], reps[f"{c}/{key}"], level)
         if "auroc" in point[c] and f"{c}/auroc" in reps:

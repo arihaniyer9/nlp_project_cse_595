@@ -93,3 +93,59 @@ def test_two_seed_resamples():
     for c in ("RL", "RL+Target", "RL+Bonus"):
         r = res["conditions"][c]["regret"]
         assert res["conditions"][c]["n_seeds"] == 2 and r["ci_low"] <= r["estimate"] <= r["ci_high"]
+
+
+def _with_r4_extras(rng, run, p, acc=0.6):
+    """Add dev probe scores (for Platt calibration) and a utility summary to a synthetic run."""
+    run.dev_scores = logit(np.clip(p, 0.02, 0.98)) + rng.normal(0, 1.0, len(p))
+    run.k_dev = rng.binomial(run.K, p)
+    run.utility = {"t": list(T), "answer_rate": [0.5] * 10, "acc_when_answering": [acc] * 10, "score": [0.1] * 10,
+                   "normalized_score": [0.05] * 10, "graded_by": "alias+judge"}
+    return run
+
+
+def test_r4_extras_secondary_readout_heldout_nll_utility():
+    rng = np.random.default_rng(5)
+    p = rng.beta(1.2, 1.5, 200)
+    runs = {"Base": [_with_r4_extras(rng, _run(rng, p, 0.8, 0.5, 0.5), p)],
+            "RL+Target": [_with_r4_extras(rng, _run(rng, p, 0.0, 4.0, 4.0), p, acc=a) for a in (0.6, 0.7)]}
+    res = build_results(runs, BetaPrior(1.2, 1.5), B=30, simex_reps=2)
+    for c in ("Base", "RL+Target"):
+        e = res["conditions"][c]
+        # Held-out NLL is finite and no better than the in-sample fit by a wide margin.
+        assert np.isfinite(e["readout_heldout_nll"]) and e["readout_heldout_nll"] >= e["readout_naive"]["nll"] - 1e-3
+        sec = e["readout_secondary"]
+        assert sec["w"]["ci_low"] <= sec["w"]["ci_high"] and np.isfinite(sec["heldout_nll"])
+        assert sec["w"]["estimate"] > 0  # answers more when the probe says it is more likely right
+    u = res["conditions"]["RL+Target"]["utility"]
+    assert np.allclose(u["acc_when_answering"], 0.65) and len(u["per_seed"]) == 2 and u["graded_by"] == ["alias+judge"]
+
+
+def test_missing_probe_dev_or_utility_skips_extras():
+    rng = np.random.default_rng(6)
+    p = rng.beta(1.2, 1.5, 120)
+    res = build_results({"Base": [_run(rng, p, 0.8, 0.5, 0.5)]}, BetaPrior(1.2, 1.5), B=10, simex_reps=2)
+    e = res["conditions"]["Base"]
+    assert "readout_secondary" not in e and "utility" not in e and np.isfinite(e["readout_heldout_nll"])
+
+
+def test_run_eval_load_eval_and_dev(tmp_path):
+    import json
+
+    rng = np.random.default_rng(7)
+    p = rng.beta(1.2, 1.5, 50)
+    r = _run(rng, p, 0.8, 0.5, 0.5)
+    for sub in ("eval", "eval_dev"):
+        e = tmp_path / sub
+        e.mkdir()
+        np.save(e / "answer_probs.npy", r.a)
+        np.save(e / "forced_k.npy", r.k)
+        (e / "meta.json").write_text(json.dumps({"K": 32}))
+    (tmp_path / "probes").mkdir()
+    np.save(tmp_path / "probes" / "eval_scores.npy", r.probe_scores)
+    np.save(tmp_path / "probes" / "dev_scores.npy", r.probe_scores + 1)
+    (tmp_path / "eval" / "utility.json").write_text(json.dumps({"t": list(T), "answer_rate": [0.5] * 10}))
+    ev = RunEval.load(tmp_path)
+    assert ev.utility is not None and ev.k_dev is not None and ev.probe_logit() is not None
+    dv = RunEval.load(tmp_path, "dev")
+    assert np.allclose(dv.probe_scores, r.probe_scores + 1) and dv.probe_logit() is None and dv.utility is None

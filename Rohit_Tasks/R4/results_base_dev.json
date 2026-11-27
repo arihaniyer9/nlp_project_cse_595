@@ -1,0 +1,156 @@
+{
+ "thresholds": [
+  0.05,
+  0.15,
+  0.25,
+  0.35,
+  0.45,
+  0.55,
+  0.65,
+  0.75,
+  0.85,
+  0.95
+ ],
+ "train_thresholds": [
+  0.2,
+  0.4,
+  0.6,
+  0.8
+ ],
+ "n_questions": 1000,
+ "B": 2000,
+ "level": 0.9,
+ "conditions": {
+  "Base": {
+   "n_seeds": 1,
+   "answer_rate": {
+    "mean": [
+     0.4937745928764343,
+     0.4310474097728729,
+     0.42461949586868286,
+     0.42987877130508423,
+     0.4136234223842621,
+     0.40234512090682983,
+     0.39247241616249084,
+     0.3464980721473694,
+     0.3243531584739685,
+     0.34199926257133484
+    ],
+    "ci_low": [
+     0.46994683146476746,
+     0.4075140655040741,
+     0.40117931365966797,
+     0.4063945710659027,
+     0.38991662859916687,
+     0.3787190616130829,
+     0.37032318115234375,
+     0.325236976146698,
+     0.3033360242843628,
+     0.31995707750320435
+    ],
+    "ci_high": [
+     0.5177731513977051,
+     0.453360915184021,
+     0.4469010531902313,
+     0.4521898329257965,
+     0.4353354573249817,
+     0.4235823452472687,
+     0.414192259311676,
+     0.3667457699775696,
+     0.3449672758579254,
+     0.3617304563522339
+    ]
+   },
+   "readout": {
+    "b": {
+     "estimate": 0.255082860498827,
+     "ci_low": 0.15532381039934892,
+     "ci_high": 0.3509596164498813
+    },
+    "v": {
+     "estimate": 0.12737640786248833,
+     "ci_low": 0.1175543821896188,
+     "ci_high": 0.13860039875191257
+    },
+    "w": {
+     "estimate": 0.17260666793358728,
+     "ci_low": 0.14790846284158013,
+     "ci_high": 0.19929756889561806
+    },
+    "v_over_w": {
+     "estimate": 0.7379576315759603,
+     "ci_low": 0.626967871788126,
+     "ci_high": 0.8827436255164333
+    }
+   },
+   "readout_naive": {
+    "b": 0.2792378274818104,
+    "v": 0.12543007636188774,
+    "w": 0.1461349479723542,
+    "nll": 0.6355695022550001,
+    "n_obs": 10000,
+    "v_over_w": 0.8583167688650123
+   },
+   "readout_heldout_nll": 0.6368771846031703,
+   "regret": {
+    "estimate": 0.1433050658638403,
+    "ci_low": 0.13427019618744032,
+    "ci_high": 0.15227309650083257
+   },
+   "miscalibration": {
+    "estimate": 0.12518600412106118,
+    "ci_low": 0.11636497053572242,
+    "ci_high": 0.13397843311739582
+   },
+   "inconsistency": {
+    "estimate": 0.017289243194392023,
+    "ci_low": 0.016011133737393365,
+    "ci_high": 0.018697271759739436
+   },
+   "regret_interp": {
+    "estimate": 0.08608758529890329,
+    "ci_low": 0.08047229322226718,
+    "ci_high": 0.09164765677681005
+   },
+   "regret_extrap": {
+    "estimate": 0.057217480564936994,
+    "ci_low": 0.05373264176885411,
+    "ci_high": 0.060662582044461746
+   }
+  },
+  "Base-recal": {
+   "regret": {
+    "estimate": 0.13563091788822776,
+    "ci_low": 0.12853795369636745,
+    "ci_high": 0.1430752370809466
+   }
+  }
+ },
+ "differences": {},
+ "hypotheses": [
+  {
+   "hypothesis": "H1",
+   "outcome": "not testable",
+   "reason": "missing inputs: RL and RL+Target runs; probes/eval_scores.npy for every RL and RL+Target run",
+   "inputs": {}
+  },
+  {
+   "hypothesis": "H2",
+   "outcome": "not testable",
+   "reason": "missing inputs: RL, RL+Target and RL+Bonus runs",
+   "inputs": {}
+  },
+  {
+   "hypothesis": "H3",
+   "outcome": "not testable",
+   "reason": "missing inputs: Base and RL+Target runs; recalibrated Base (Base m_q.npy and a Base dev dir with m_q.npy, --base-dev) and RL+Target runs",
+   "inputs": {}
+  },
+  {
+   "hypothesis": "H4",
+   "outcome": "not testable",
+   "reason": "missing inputs: Base and RL+Target runs; Base, RL+Target and Conf runs",
+   "inputs": {}
+  }
+ ]
+}

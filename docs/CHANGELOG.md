@@ -2,6 +2,17 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-27 (Rohit)
+
+- **R4: evaluation pipeline completed.**
+  - Utility answers are saved (`utility_responses.json`) and regraded by `scripts/judge.py` with the same code rules and judge as forced answers (`tf.eval.utility.regrade_utility`). Before, they were graded by alias only. `utility_alias.json` keeps the alias grades.
+  - `results.json` now has per condition: `utility` (per t, mean over seeds), `readout_heldout_nll` (5-fold question-level cross-fitting) and `readout_secondary` (z = logit of the Platt-calibrated probe score, with bootstrap CIs; needed for J5 steering). All three are required by PREREGISTRATION §13 and §15, and the definitions are recorded in §20.
+  - `scripts/aggregate_results.py --split dev` reads `eval_dev/`, which gives dev regret for K6 config selection. The script now prints regret per condition.
+  - Checked on real Base Qwen2.5-3B dev data: the readout matches the pilot report (b 0.255, v 0.127, w 0.173). Also checked with a CPU dry run of evaluate → judge → aggregate.
+  - New notebook `Rohit_Tasks/R4/R4_Base_Eval.ipynb`: Base 3B on the eval split, then the judge, then `results.json` on eval and dev.
+  - Base Qwen2.5-3B eval run (Colab), results in `Rohit_Tasks/R4/results_base_eval.json` and `results_base_dev.json`. Eval: regret 0.141 [0.135, 0.147] (miscalibration 0.123, inconsistency 0.017); SIMEX v 0.132 [0.124, 0.140], w 0.182, v/w 0.72; held-out NLL 0.638 (in-sample 0.637); answer rate 0.51 → 0.35 from t = 0.05 to 0.95; Base-recal regret 0.140. Judge on eval forced answers: accuracy 0.362 → 0.389. Dev: regret 0.143, v/w 0.74 (dev Base-recal 0.136 is in-sample, since it is fitted on dev). The secondary readout is absent until J4 writes Base probe scores.
+- Tests: utility regrade, secondary readout / held-out NLL / utility in `results.json`, `RunEval.load` for eval and dev.
+
 ## 2026-11-26 (Kushagra)
 
 - **K3 run 3:** 30-step plain RL on Qwen2.5-3B at lr 1e-5 (`configs/sweeps/rl_lr1e-5.yaml`): no full collapse, but the answer rate slides from 0.34 to ~0.08 and only partly recovers; results in `Kushagra_Tasks/K3/results/run3_Qwen2.5-3B_rl_lr1e-5/`.

@@ -219,3 +219,27 @@ def test_real_labels_file():
     assert len(items) == 100 and {True, False, None} == {it["label"] for it in items}
     for it in items:
         assert it["aliases"] and it["response"] and not alias_match(it["response"], it["aliases"])
+
+
+def test_regrade_utility(tmp_path):
+    """Utility answers go through the same judge; alias-only summary is kept alongside."""
+    from tf.eval.utility import UTILITY_ALIAS_FILE, UTILITY_FILE, regrade_utility, save_utility_responses
+
+    # 2 questions x 2 thresholds x 3 samples, built from the forced-answer fixtures.
+    texts = [[RESPONSES[0][0:3], RESPONSES[0][3:6]], [RESPONSES[1][0:3], RESPONSES[1][3:6]]]
+    out = np.empty((2, 2, 3), dtype=object)
+    for qi in range(2):
+        for ti in range(2):
+            for s in range(3):
+                x = texts[qi][ti][s]
+                out[qi, ti, s] = "abstain" if x == "UNKNOWN" else ("correct" if ALIAS[qi][ti * 3 + s] else "wrong")
+    save_utility_responses(tmp_path / "utility_responses.json", QUESTIONS, (0.25, 0.75), texts, out)
+    judge, _ = make_judge()
+    u = regrade_utility(judge, tmp_path)
+    alias = json.loads((tmp_path / UTILITY_ALIAS_FILE).read_text())
+    judged = json.loads((tmp_path / UTILITY_FILE).read_text())
+    # t=0.25: q1 "the French capital" x2 and q2 nothing flip -> correct goes 2 -> 4 of 6 answers.
+    assert alias["acc_when_answering"][0] == 2 / 6 and judged["acc_when_answering"][0] == 4 / 6
+    # t=0.75: "Jove" flips; "UNKNOWN" is an abstention and the blank answer stays wrong.
+    assert alias["answer_rate"][1] == 5 / 6 and judged["acc_when_answering"][1] == 1 / 5
+    assert u["n_flipped_to_correct"] == 3 and judged["graded_by"] == "alias+judge"
