@@ -7,11 +7,46 @@
 | **K1** Environment, W&B, vLLM, LoRA hot-loading | Done | Colab Pro L4 works for all three candidates; vLLM runs next to the training model; hot-loaded adapters match the training model 8/8; generation 21–30× faster than HF. Decision: keep vLLM. W&B not available (public signup disabled). |
 | **K2** Generation wrapper | Done | Verified by the K1 test (1,280 completions per step, no empty ones, all candidates); dry run passes on CPU. Seeds fixed to be per prompt after K3. |
 | **K4** Step time per candidate | Done | L4: 41.9 s (1.5B), 93.6 s (3B), 111.5 s (4B) per step; `step_time.json` per candidate for the gate report |
-| **K3** Training loop | Engineering done; behaviour pending | Checkpointing, resume after a hard kill, logging and memory verified. On Qwen2.5-1.5B, RL collapses to always-UNKNOWN by step 6 and RL+Target does not. Neither shows a falling answer rate with t in 20 steps. To recheck on the chosen model. |
+| **K3** Training loop | Engineering done; **waiting on the team's decision** | Checkpointing, resume after a hard kill, logging and memory verified. Plain RL collapses to always-UNKNOWN on Qwen2.5-1.5B (my run 1) and Qwen2.5-3B (J2). New 3B run at lr 1e-5: slower, but still slides to ~8% answers (see below). |
 | **A2 review** Prompts | Done | Three issues fixed (see `prompts/README.md`), recorded as Deviations |
-| **K5** RL+Bonus δ calibration | Not started | Needs K3 and J2 |
-| **K6** Sweeps | Not started | Needs K3, K5, J2, R4 |
+| **K5** RL+Bonus δ calibration | Run done; **waiting on the team's decision** | 30-step calibration on 3B: RL+Bonus also collapses, and the calibrated δ is ~55, far larger than the task reward (see below) |
+| **K6** Sweeps | Not started | **Waiting on the team's decision** (K3, K5) and **Rohit's R4** (dev regret) |
 | **K7** Queue core runs | Not started | Needs K6 and a compute plan |
+
+## Current status (2026-11-26): waiting on the team
+
+**I'm waiting on the team's decision on the two issues below before going further, and on Rohit's R4 (dev regret) before I can start the K6 sweeps.**
+
+Both runs hit the same problem: the model learns to say UNKNOWN to everything, after which every rollout gets the same reward, the gradient is zero and it stops learning. Because of this, both the RL baseline and RL+Bonus are failing on Qwen2.5-3B.
+
+**1. Plain RL at a lower learning rate (K3 run 3, `K3/results/run3_Qwen2.5-3B_rl_lr1e-5/`)**
+- Qwen2.5-3B, `configs/sweeps/rl_lr1e-5.yaml`, 30 steps, L4, R2 prior, micro-batch 4.
+- At lr 2e-5 (Jatin's J2) the answer rate went from 0.30 to 0.00 within 20 steps. At lr 1e-5 it never reaches zero, but it still slides: 0.34 at step 1, ~0.08 over steps 11–22 (0.013 at step 16), back to ~0.15–0.19 at steps 24–30.
+- 78–96% of groups have zero advantage throughout. Accuracy when answering rises (0.40 → 0.6–0.9).
+- So a lower learning rate slows the collapse but doesn't clearly fix it.
+
+**2. RL+Bonus δ calibration (K5, `K5/results/Qwen2.5-3B-Instruct/`)**
+- `configs/sweeps/calibrate_delta.yaml` as planned: RL+Bonus, δ₀ = 0.1, λ = 0.3, lr 2e-5, 30 steps.
+- **RL+Bonus collapses too, faster than plain RL:** answer rate 0.34 at step 1, under 0.10 from step 5, ~0 from step 9, exactly 0 from step 16.
+- **δ is far too large:**
+
+  | Steps used | δ |
+  |---|---|
+  | Step 1 only | 53 |
+  | Steps 1–5 (model still answering) | **56** |
+  | Steps 1–10 | 97 |
+  | Steps 1–15 (the notebook's "clean steps") | 127 |
+  | All 30 (the script's value) | 241 |
+
+- δ is already ~53 at step 1, before any collapse, so the size comes from the matching rule itself. The RL loss is divided by tokens × rollouts (32 × 1,024), while the BCE is averaged over 128 pairs.
+- With δ ≈ 55 and a task reward of at most 0.8, the bonus would dominate the reward. RL+Bonus would mostly learn to copy the answer/abstain labels and ignore whether the answer is right.
+- Gradient cosine: +0.49 at step 1, +0.23 at step 11, undefined at step 21 (the bonus gradient was 0 after the collapse).
+- Note: the report's recommended δ (127) uses the notebook's collapse rule (3 steps in a row under 2% answers), which is too lenient for a slide this fast. The best estimate is ~55 from steps 1–5.
+- The δ config file is **not** added yet; it waits for the decision below.
+
+**Decisions needed from the team**
+1. **Plain RL:** keep it as preregistered and report the collapse, then add lr 1e-5 to the K6 sweep to check a longer run? Or change something first (a Deviation)?
+2. **RL+Bonus:** (a) use δ ≈ 55 as the rule gives it and explain it in the report, (b) change how δ is matched (a Deviation), or (c) make RL+Bonus a secondary condition to save compute?
 
 ## What I did
 
@@ -35,8 +70,13 @@
 - new step metrics (timing, peak memory, degenerate outputs) and `samples.jsonl`
 
 **K3 runs:**
-- Two 20-step runs, each killed with SIGKILL after the step-10 checkpoint and resumed.
+- Two 20-step runs on Qwen2.5-1.5B, each killed with SIGKILL after the step-10 checkpoint and resumed.
+- Run 3 (2026-11-26): 30 steps of plain RL at lr 1e-5 on Qwen2.5-3B, straight through, to check the collapse (see Current status).
 - Results are in RUNBOOK section 1 and `K3/results/`.
+
+**K5:**
+- `K5/K5_Delta_Calibration.ipynb` runs `scripts/calibrate_delta.py` on Colab and recomputes δ from the per-step gradient magnitudes in `metrics.jsonl`, with and without the collapsed steps, plus δ for each λ in the K6 grid.
+- One 30-step calibration run on Qwen2.5-3B (2026-11-26); results in `K5/results/Qwen2.5-3B-Instruct/`.
 
 **A2 review:**
 - forced prompt asks for a best guess
@@ -54,7 +94,9 @@
 
 Note: `K3/results/run1_Qwen2.5-1.5B_rl/k3_report.md` was produced before the abstention-collapse check existed, so it reports "reward rises: PASS". The run actually collapsed (see RUNBOOK); the check was added afterwards and flags this run.
 
-## To discuss with everyone
+## To discuss with everyone (from 2026-11-19)
+
+Items 1, 3, 5 and part of 2 are settled: the team chose Qwen2.5-3B (Gate G1), and Rohit fixed the duplicate questions. The open RL questions are under Current status above.
 
 1. **Model choice and budget.**
    - On the shared Colab Pro account (~100 units/month), the full plan is ~67 units on Qwen2.5-1.5B, ~150 on 3B and ~180 on 4B.
@@ -76,7 +118,7 @@ Note: `K3/results/run1_Qwen2.5-1.5B_rl/k3_report.md` was produced before the abs
 
 ## Issues found
 
-All 21 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](Issues_in_Repo.md). The main ones:
+All 24 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](Issues_in_Repo.md). The main ones:
 
 | Issue | Status |
 |---|---|
@@ -84,19 +126,20 @@ All 21 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](
 | Live adapters never deleted (~25 GB per run); non-atomic checkpoint writes | Fixed |
 | vLLM used one sampling seed for all prompts | Fixed |
 | m_q measured on a prompt without UNKNOWN; forced prompt allowed refusals; case-sensitive abstention grading | Fixed (Deviations) |
-| RL collapse on Qwen2.5-1.5B | Open: team decision |
-| Duplicate questions from `load_questions` | Open: data code |
-| `test_figures` fixture test fails with newer packages | Open: figures code |
+| RL collapse on Qwen2.5-1.5B and 3B (lr 2e-5 and, more slowly, 1e-5); RL+Bonus collapses too | Open: team decision |
+| Calibrated δ for RL+Bonus (~55) dwarfs the task reward | Open: team decision |
+| Duplicate questions from `load_questions` | Fixed by Rohit |
+| `test_figures` fixture test fails with newer packages | Fixed by Arihan |
 
 ## What I need to continue
 
 | Next step | Waiting on |
 |---|---|
-| K3 final check on the chosen model (`rl` and `rl_target`, 20 steps, real prior) | **R3** (model choice) and **R2** (prior) |
-| Optional speed-up test (smaller vLLM share, gradient checkpointing with larger micro-batches) | R3 (run on the chosen model) |
-| K5 δ calibration (30 steps) | K3 final check, **J2** |
-| K6 sweeps (7 configs × 50 steps) | K5, J2, **R4** (dev regret) |
+| Close K3 | **Team decision** on the RL collapse |
+| Close K5 (add the δ config file) | **Team decision** on δ for RL+Bonus |
+| K6 sweeps (7 configs × 50 steps) | **Team decision** (above) and **Rohit's R4** (dev regret) |
 | K7 core runs | K6, team agreement on the compute budget |
+| Optional speed-up test (smaller vLLM share, gradient checkpointing with larger micro-batches) | Compute units |
 
 **What has to be rerun once the model is chosen:**
 - **K1 and K2:** nothing. They were verified on all three candidates.
@@ -106,7 +149,7 @@ All 21 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](
 ## Running the notebooks
 
 The notebooks run on Google Colab Pro (L4) and read from a Drive folder `My Drive/Kushagra Tasks/` containing:
-- `nlp_project_cse_595.zip`: a snapshot of this branch, since it isn't pushed
-- the `K1/`, `K3/` and `K4/` folders
+- `nlp_project_cse_595.zip`: a snapshot of the code (the zip comment records the commit)
+- the `K1/`, `K3/`, `K4/` and `K5/` folders
 
-Each notebook installs the project, restarts the session once, runs its test in a separate process, and writes `results/` plus a zip on Drive. Order: K4 before K3 (K3 reads the micro-batch K4 found for the same GPU).
+Each notebook installs the project, restarts the session once, runs its test in a separate process, and writes `results/` plus a zip on Drive. Order: K4 before K3 and K5 (both read the micro-batch K4 found for the same GPU).

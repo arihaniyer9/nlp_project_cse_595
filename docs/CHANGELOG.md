@@ -2,6 +2,13 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-26 (Kushagra)
+
+- **K3 run 3:** 30-step plain RL on Qwen2.5-3B at lr 1e-5 (`configs/sweeps/rl_lr1e-5.yaml`): no full collapse, but the answer rate slides from 0.34 to ~0.08 and only partly recovers; results in `Kushagra_Tasks/K3/results/run3_Qwen2.5-3B_rl_lr1e-5/`.
+- **K5 calibration run:** `configs/sweeps/calibrate_delta.yaml` on Qwen2.5-3B (30 steps, plan settings). RL+Bonus collapses (0 answers from step 16), and the calibrated δ is ~56 from the steps before the collapse (241 over all steps), far larger than the task reward; results in `Kushagra_Tasks/K5/results/Qwen2.5-3B-Instruct/`. δ config not added, pending the team's decision.
+- K5 notebook `Kushagra_Tasks/K5/K5_Delta_Calibration.ipynb`; K3 notebook settings for the 3B run (model, config, steps, R2 prior, no resume test) and a fix in its report cell; K3/K4 notebooks clone `main`.
+- Docs: issue list (issue 19 updated, new issue 24), `Kushagra_Tasks/README.md` (current status, decisions needed), TASKS status lines for K3 and K5.
+
 ## 2026-11-24 (Arihan)
 
 - **Issue 23 fixed.** `scripts/fit_probes.py --layers` now reports `best_layer` as the original layer number and runs the transfer check on that layer (it used the position within the subset, so J3's TAPS transfer AUROCs, 0.501 at every t, were computed on layer 0). The summary also lists `layers_fitted`. Regression test `tests/test_fit_probes_script.py`. Dev/eval AUROCs and the TAPS selector output were not affected.
