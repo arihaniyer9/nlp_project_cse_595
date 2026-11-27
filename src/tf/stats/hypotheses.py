@@ -42,6 +42,11 @@ def _check_ci(name: str, ci: CI) -> CI:
     return lo, hi
 
 
+def missing_inputs(hypothesis: str, missing: list[str]) -> HypothesisOutcome:
+    """Outcome when a hypothesis cannot be computed because runs or files are missing."""
+    return HypothesisOutcome(hypothesis, NOT_TESTABLE, "missing inputs: " + "; ".join(missing))
+
+
 def entirely_below(ci: CI, x: float) -> bool:
     return ci[1] < x
 

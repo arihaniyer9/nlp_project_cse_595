@@ -1,7 +1,7 @@
 """Evaluate one model (Base or a checkpoint) on the eval (or dev) split.
 
 Writes outputs/<run_id>/eval[_<split>]/: answer_probs.npy (Q,10), forced_k.npy (Q,), forced_responses.json
-(raw forced answers + alias grades), m_q.npy, utility.json, meta.json.
+(raw forced answers + alias grades), m_q.npy, utility.json and utility_responses.json (raw utility answers), meta.json.
 """
 
 import gc
@@ -15,7 +15,7 @@ from tf import EVAL_THRESHOLDS
 from tf.data.prompts import abstain_token_id
 from tf.eval.answer_probs import answer_probs, threshold_free_log_odds
 from tf.eval.forced import RESPONSES_FILE, forced_answers, save_forced_responses
-from tf.eval.utility import sample_utility
+from tf.eval.utility import UTILITY_FILE, UTILITY_RESPONSES_FILE, sample_utility, save_utility_responses
 from tf.train.generate import make_generator
 from tf.train.model import latest_checkpoint, load_base_model, load_tokenizer, pick_device
 
@@ -89,9 +89,11 @@ def main() -> None:
     np.save(out / "forced_k.npy", fr.k)
     save_forced_responses(out / RESPONSES_FILE, qs, fr, cfg.grading.match_mode)  # raw text, for regrading by scripts/judge.py
     if not args.skip_utility and args.split != "train":
-        _, util = sample_utility(gen, tok, qs, cfg.prompt.abstain_word, cfg.eval.utility_samples, EVAL_THRESHOLDS,
-                                 cfg.generation.max_new_tokens, 1.0, cfg.grading.match_mode, cfg.prompt.enable_thinking, args.seed)
-        (out / "utility.json").write_text(json.dumps(util, indent=1))
+        outcomes, util, texts = sample_utility(gen, tok, qs, cfg.prompt.abstain_word, cfg.eval.utility_samples, EVAL_THRESHOLDS,
+                                               cfg.generation.max_new_tokens, 1.0, cfg.grading.match_mode, cfg.prompt.enable_thinking, args.seed)
+        util["graded_by"] = "alias"  # scripts/judge.py regrades it with the judge
+        (out / UTILITY_FILE).write_text(json.dumps(util, indent=1))
+        save_utility_responses(out / UTILITY_RESPONSES_FILE, qs, EVAL_THRESHOLDS, texts, outcomes)
     meta = {"K": cfg.eval.k_forced, "condition": args.condition or ("Base" if args.base else cfg.train.condition), "seed": args.seed,
             "checkpoint": str(ck) if ck else None, "split": args.split, "n_questions": len(qs), "run_id": run_dir.name,
             "model": cfg.model.name, "backend": backend}

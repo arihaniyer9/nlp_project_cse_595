@@ -3,6 +3,8 @@
 For each eval directory: reads forced_responses.json, sends each distinct alias mismatch to the
 judge once, then writes forced_k.npy (judged counts; alias-only counts kept in forced_k_alias.npy),
 judge_verdicts.jsonl (every verdict), judge_meta.json (model, prompt, counts), and marks meta.json.
+If the directory also has utility_responses.json (evaluate.py without --skip-utility), the utility
+answers are regraded the same way: utility.json becomes judged, utility_alias.json keeps the alias grades.
 
 Usage:
     python scripts/judge.py --eval-dir outputs/base-Qwen2.5-1.5B-Instruct/eval_dev [more dirs ...]
@@ -14,6 +16,7 @@ Run scripts/judge_sanity.py with the same --judge-model first to check the judge
 
 from pathlib import Path
 
+from tf.eval.utility import UTILITY_RESPONSES_FILE, regrade_utility
 from tf.grading.judge import build_judge, regrade_eval_dir
 
 from _common import base_parser, model_available, resolve_config
@@ -45,6 +48,9 @@ def main() -> None:
         print(f"[judge] {d}: {s['n_sent_to_judge']} mismatches ({s['n_unique_judged']} distinct) judged; "
               f"{s['n_flipped_to_correct']} flipped to correct; {s['n_unparseable_unique']} unparseable; "
               f"accuracy {s['accuracy_alias']:.3f} (alias) -> {s['accuracy_judged']:.3f} (judged)")
+        if (d / UTILITY_RESPONSES_FILE).exists():
+            u = regrade_utility(judge, d, cfg.prompt.abstain_word)
+            print(f"[judge] {d}: utility answers: {u['n_sent_to_judge']} mismatches judged, {u['n_flipped_to_correct']} flipped to correct")
 
 
 if __name__ == "__main__":

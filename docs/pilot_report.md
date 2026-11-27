@@ -42,3 +42,34 @@ I fitted probes at every layer and selected the best-performing dev layer for ea
   I also checked that both implementations produce nearly identical results. For Qwen2.5-1.5B, layer 15, they selected the same C and achieved dev AUROCs of 0.80233 (sklearn) and 0.80227 (GPU). The correlation between their dev scores was 0.9999998.
 - **Regularization:** C = 1e-4, the smallest value in the preregistered grid, was selected at every layer. A smaller C might perform slightly better, but I kept the original grid unchanged.
 - **Impact on gate selection:** The probe AUROCs do not change the model selection decision. All three models pass criterion 1, all three fail criterion 2, and only Qwen2.5-3B-Instruct passes criterion 3.
+
+## Decision (R3, Rohit, 2026-11-24)
+
+**Gate G1 result: no candidate passes all three criteria. Chosen model: Qwen/Qwen2.5-3B-Instruct.**
+
+PREREGISTRATION §12 says that if no model passes, we choose the closest and record why. §12 does not define "closest", so I define it here as the model that fails the fewest criteria. Ties would go to the smaller margin of failure, but there were none:
+
+| Model | Criteria passed | Criteria failed (shortfall) |
+|---|---|---|
+| Qwen2.5-1.5B-Instruct | 1 | (2) 0.244 vs 0.25, 6 questions short; (3) v CI [-0.099, -0.088], entirely below 0 |
+| Qwen2.5-3B-Instruct | 1, 3 | (2) 0.193 vs 0.25, 57 questions short |
+| Qwen3-4B | 1 | (2) 0.133 vs 0.25, 117 questions short; (3) v CI [-0.088, -0.069], entirely below 0 |
+
+**Why Qwen2.5-3B:**
+
+1. It is the only candidate that passes criterion 3. Its Base answer probability falls as the threshold rises, from 0.494 at t = 0.05 to 0.342 at t = 0.95. Qwen2.5-1.5B and Qwen3-4B move in the wrong direction, from 0.256 to 0.338 and from 0.838 to 0.876. The study asks what changes when a model learns to follow thresholds, and 3B is the only candidate whose Base readout already has the right sign.
+2. Qwen2.5-1.5B misses criterion 2 by less (0.6 points against 5.7), but it fails criterion 3 clearly: its whole 90% CI is below 0, so its Base model answers more often as the threshold rises. Counting failed criteria therefore puts 3B ahead.
+3. The shortfall on criterion 2 means fewer dev questions sit in the middle band where calibration differences show up: 193 instead of at least 250. Larger models in this family answer more consistently, so they give more p̂ = 0 or 1 questions. The same pattern holds for Qwen3-4B (0.133). Any result that depends on middle-band questions will have less power than planned.
+
+**Supporting evidence (not a gate criterion):**
+
+- In the J2 sanity runs on 3B (20 steps each), plain RL collapses to always abstaining (answer rate 0.30 → 0.00 at every t). RL+Target does not collapse: the model keeps answering, and the target loss falls from 0.474 to 0.242. Twenty steps are too few to show threshold-following, though. Under RL+Target the answer rate rose at every t, so no t-specific change is visible yet (Jatin_Tasks/J2/README.md). The plain-RL collapse also happened on 1.5B (issue #19), so it is not specific to 3B. It needs a team decision before the core runs.
+
+**Consequences for the core runs:**
+
+- `configs/base.yaml` `model.name` is set to `Qwen/Qwen2.5-3B-Instruct`.
+- PREREGISTRATION §11 applies: 3B is in the 3–4B range, so each core condition gets 2 seeds instead of 3.
+- GPU time per training step is 93.6 s (K4), 2.2 times that of 1.5B (41.9 s).
+- The training prior comes from R2: `Rohit_Tasks/R2/prior/Qwen2.5-3B-Instruct/base_prior.json` (in the team Drive), with α = 0.170 and β = 0.282. Copy it to `train.prior_path` (`outputs/prior/base_prior.json`) before training. It is fitted on alias-graded counts (8,000 train questions × 8 answers). The J1 probe training targets use the same counts, so the two stay consistent. The judge was not used to regrade the train counts. On dev, the judge raises 3B's accuracy from 0.375 to 0.395, so the prior slightly underestimates p.
+
+Note: `scripts/pilot.py` regenerates this file from scratch, and the J1 section and this decision section are written by hand. If the script is run again, add both sections back.
