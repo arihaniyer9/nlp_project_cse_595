@@ -1,0 +1,88 @@
+{
+ "environment": {
+  "platform": "Google Colab Pro",
+  "gpu": "NVIDIA L4",
+  "gpu_memory": "23034 MiB",
+  "driver": "580.82.07",
+  "ram_gb": 53.0,
+  "free_disk_gb": 229,
+  "python": "3.13.16",
+  "packages": {
+   "vllm": "0.33.0",
+   "torch": "2.14.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "tf": "0.1.0"
+  },
+  "pytest": {
+   "summary": "208 passed, 1 warning in 21.97s",
+   "failed": []
+  }
+ },
+ "settings": {
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "gpu": "L4",
+  "config": "configs/checks/rl_kl_check.yaml",
+  "steps": 30,
+  "checkpoint_every": 10,
+  "resume_test": false,
+  "kill_after_checkpoint": null,
+  "micro_batch": 4,
+  "gradient_checkpointing": false,
+  "micro_batch_source": "K4 result (L4)",
+  "prior": "R2 base prior {'alpha': 0.1695662375331935, 'beta': 0.2816492083122674, 'n': 8, 'n_questions': 8000, 'model': 'Qwen/Qwen2.5-3B-Instruct', 'graded_by': 'alias'}",
+  "overrides": [
+   "model.name=Qwen/Qwen2.5-3B-Instruct",
+   "run_name=kl_check",
+   "train.steps=30",
+   "train.checkpoint_every=10",
+   "train.micro_batch=4",
+   "train.gradient_checkpointing=false",
+   "train.prior_path=/content/drive/MyDrive/Rohit Tasks/R2/prior/Qwen2.5-3B-Instruct/base_prior.json",
+   "output_root=/content/drive/MyDrive/Kushagra Tasks/K3/results/Qwen2.5-3B-Instruct_rl_kl_check/runs",
+   "generation.adapter_sync_dir=/content/live_adapters"
+  ]
+ },
+ "checks": {
+  "reward_rises": {
+   "pass": true,
+   "first_5_steps": -0.014,
+   "last_5_steps": 0.0281,
+   "slope_per_step": 0.00176
+  },
+  "no_abstention_collapse": {
+   "pass": true,
+   "answer_rate_last5": 0.2498,
+   "zero_adv_groups_last5": 0.736,
+   "first_step_with_no_answers": null,
+   "p_abstain_first_step": 0.599,
+   "p_abstain_last_step": 0.788
+  },
+  "answer_rate_varies_with_t": {
+   "pass": true,
+   "t=0.2": 0.346,
+   "t=0.4": 0.323,
+   "t=0.6": 0.285,
+   "t=0.8": 0.237
+  },
+  "no_degenerate_outputs": {
+   "pass": true,
+   "max_empty_frac": 0.0,
+   "max_repetitive_frac": 0.0008,
+   "max_truncated_frac": 0.0352,
+   "mean_completion_tokens": 4.2
+  },
+  "resume_verified": {
+   "pass": null,
+   "note": "not tested in this run (RESUME_TEST = False); verified in K3 runs 1 and 2",
+   "steps_logged": 30,
+   "duplicate_steps": 0
+  }
+ },
+ "timing": {
+  "step_seconds": 115.71,
+  "gen_seconds": 8.97,
+  "sync_seconds": 0.73,
+  "peak_mem_gb": 9.07
+ }
+}

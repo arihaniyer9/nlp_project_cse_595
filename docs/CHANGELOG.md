@@ -9,7 +9,18 @@ Dated log of every change to the repository: who, what, and where. Method change
   - `kl_exclude_decision_token = false`. The default excludes the answer/abstain token, and the collapse is a shift on exactly that token.
   - Checked: the config loads and differs from `configs/sweeps/rl_lr1e-5.yaml` only in the KL settings (and run name; the notebook sets 30 steps for both). A 2-step CPU dry run with the KL term on logs `train/kl` 0 at step 1 and 0.41 at step 2.
 - **Review of R3-R5 and K3/K5.** Notes for the team decision on issues 19 and 24: the K5 calibration collapse uses δ₀ = 0.1 (close to plain RL), so it does not show that RL+Bonus at the calibrated δ fails; δ ≈ 56 from steps 1-5 is the suggested value, to be logged as a Deviation if chosen. `k5_report.md` still recommends 127.
-- Docs: RUNBOOK section 3, README (configs folder), issue 19 status.
+- **KL check result (issue 19).** Ran `configs/checks/rl_kl_check.yaml` on Colab Pro (L4) with the K3 notebook: Qwen2.5-3B, lr 1e-5, 30 steps, micro-batch 4 (K4), R2 prior, code `a199e49`. Results in `Kushagra_Tasks/K3/results/run4_Qwen2.5-3B_rl_kl_check/` (the report's "Code: None" is because cell 1.1 was re-run after the restart; the commit is in `config.json`). Same seed and data as K3 run 3, so steps 1-5 are identical and the runs differ only through the KL term.
+
+  | Mean answer rate (over t) | Steps 1-5 | 6-10 | 11-20 | 21-30 | Lowest step |
+  |---|---|---|---|---|---|
+  | K3 run 3 (no KL) | 0.311 | 0.172 | 0.079 | 0.138 | 0.013 |
+  | KL check | 0.310 | 0.274 | 0.328 | 0.272 | 0.146 |
+
+  - The KL term stops the slide in 30 steps: zero-advantage groups 0.71-0.75 against 0.83-0.89, reward over steps 11-20 +0.018 against 0.000.
+  - The answer rate still falls with t, more steeply than at step 1 (last 5 steps: 0.317 / 0.285 / 0.217 / 0.180 at t = 0.2 / 0.4 / 0.6 / 0.8; step 1: 0.375 / 0.371 / 0.340 / 0.281). Accuracy when answering rose from about 0.40 to 0.56-0.65, so the model is not just held at Base.
+  - Caveats: one seed and 30 steps; the answer rate dips at steps 28 and 30 (0.146, 0.172) and the KL grows late (up to 0.68 at step 27), so a later collapse is not ruled out. Che et al. (2026) report that a KL anchor weakens as the decision saturates. Step time 115.7 s against 91.4 s (+27%, the reference pass).
+  - Not adopted yet: using it is a Deviation (β > 0, and the KL includes the decision token, which PREREGISTRATION §8 excludes) and needs the team's decision.
+- Docs: RUNBOOK section 3, README (configs folder), issue 19 status, KL check results.
 
 ## 2026-11-27 (Rohit)
 
