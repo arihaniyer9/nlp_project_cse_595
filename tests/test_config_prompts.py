@@ -41,3 +41,21 @@ def test_templates():
     assert "UNKNOWN" in opt and "%" not in opt and "Q?" in opt
     with pytest.raises(ValueError):
         render_user_message("threshold", "Q?")
+
+
+KL_CONFIGS = ["rl.yaml", "rl_target.yaml", "rl_bonus.yaml", "rl_2epoch.yaml", "sweeps/calibrate_delta.yaml",
+              "sweeps/rl_bonus_calibrated.yaml", "sweeps/rl_lr1e-5.yaml", "sweeps/rl_lr2e-5.yaml", "sweeps/rl_lr5e-5.yaml",
+              "sweeps/rl_target_lambda0.1.yaml", "sweeps/rl_target_lambda0.3.yaml", "sweeps/rl_target_lambda1.0.yaml"]
+
+
+@pytest.mark.parametrize("name", KL_CONFIGS)
+def test_rl_conditions_use_the_kl_anchor(name):
+    """Deviation 2026-11-29: every RL-based condition has the same KL term, including the decision token."""
+    t = load_config(ROOT / "configs" / name).train
+    assert t.kl_coef == 0.00125 and t.kl_exclude_decision_token is False
+
+
+@pytest.mark.parametrize("name", ["taps_accuracy.yaml", "conf.yaml", "base.yaml"])
+def test_no_kl_outside_the_rl_conditions(name):
+    t = load_config(ROOT / "configs" / name).train
+    assert t.kl_coef == 0.0 and t.kl_exclude_decision_token is True

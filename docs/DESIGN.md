@@ -61,7 +61,7 @@ $$
 
 Micro-batches each divide by the full-batch constant, so their sum equals the full-batch loss. The micro-batch size (`train.micro_batch`) therefore changes memory only, not the gradient; the largest size that fits is measured per model and GPU (K4, RUNBOOK). Log-probabilities are computed only for the completion positions at the right end of the left-padded batch (`logits_to_keep`), which gives the same values as a full-sequence log-softmax with far less memory (`tf.train.losses.completion_logprobs`); the decision-token pass computes only the last position. `train.gradient_checkpointing` trades compute for activation memory when needed.
 
-**Optional KL** ($\beta = 0$ by default): k3 estimator against the adapter-disabled model, summed over completion tokens excluding the first (decision) token.
+**KL anchor** (`train.kl_coef`, `train.kl_exclude_decision_token`): k3 estimator against the adapter-disabled model, summed over completion tokens and averaged over sequences. The preregistered default was $\beta = 0$ with the decision token excluded. Since the Deviation of 2026-11-29, RL, RL+Target, RL+Bonus and the 2-epoch run use $\beta = 0.00125$ **with** the decision token included (`configs/rl.yaml`); TAPS and Conf keep $\beta = 0$. Without it plain RL collapses to always abstaining (issue 19). The value matches 0.04 in TRL's Dr. GRPO loss: the policy-gradient term above is divided by $T_\text{max} \cdot N$, the KL only by $N$, so $0.04 / T_\text{max} = 0.04/32$. The extra reference forward pass makes a 3B step about 27% slower on an L4 (115.7 s against 91.4 s).
 
 **RL+Target:**
 

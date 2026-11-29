@@ -114,6 +114,7 @@ Notes:
 - The learning pass is 80–90% of each step; generation with vLLM is under 10 s. The micro-batch is memory-bound: the GPU was ~22 of 22.5 GB full in every case.
 - vLLM's 45% share is more than the smaller models need (1.5B: 6.1 GiB of KV cache; 3B: 3.2 GiB). A smaller share, or gradient checkpointing with a larger micro-batch, may shorten the learning pass; not measured yet.
 - A 250-step 3B run (6.5 h) or the 500-step 2-epoch run is longer than a comfortable Colab session, so runs rely on checkpoint/resume (K3).
+- With the KL term (Deviation 2026-11-29, in every RL-based config) a 3B step takes about 115.7 s on an L4 instead of 91.4 s (KL check, `Kushagra_Tasks/K3/results/run4_Qwen2.5-3B_rl_kl_check/`): about 8.0 h per 250 steps.
 
 ### K3 results: 20-step runs with an interrupted resume, Colab Pro NVIDIA L4 (2026-11-19)
 

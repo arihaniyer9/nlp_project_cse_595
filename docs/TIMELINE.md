@@ -2,15 +2,16 @@
 
 Project dates: 2026-11-12 to 2026-12-16. Presentations: 2026-12-07 (Mon) and 2026-12-09 (Wed); the slot is not yet known, so everything is ready by 2026-12-07. Final report: 2026-12-16. Thanksgiving is 2026-11-26: all core training runs are queued by 2026-11-25.
 
-## Status (updated 2026-11-24)
+## Status (updated 2026-11-29)
 
 | Item | Planned | Status |
 |---|---|---|
 | M0 Setup & data | Nov 15 | Done (A1, A2, A3, K1) |
 | G1 model choice | Nov 18 | **All inputs in (Nov 23).** J1 probe AUROCs 0.833 / 0.833 / 0.843 pass criterion 1 for all three; criterion 2 fails for all; criterion 3 passes only for Qwen2.5-3B. **Done (Nov 24): Qwen2.5-3B-Instruct chosen** as closest (`docs/pilot_report.md`); set in `configs/base.yaml`. |
 | A4 grading audit | Nov 20 | Done Nov 22: agreement 0.975 [0.950, 0.988] on 200 hand-labelled answers (`docs/grading_audit.md`). |
-| K3 / J2 training loop | Nov 21 | J2 done Nov 23: 20-step sanity runs on Qwen2.5-3B; plain RL collapses to always-abstain on 3B as on 1.5B, RL+Target does not (team decision needed before K6). K3 final check on 3B pending. J3 (TAPS run) done Nov 23. |
-| G2 core runs queued | Nov 25 | **At risk.** Proposed new target Nov 27, to confirm at the Sunday sync. |
+| K3 / J2 training loop | Nov 21 | J2 done Nov 23: 20-step sanity runs on Qwen2.5-3B; plain RL collapses to always-abstain on 3B as on 1.5B, RL+Target does not (team decision needed before K6). J3 (TAPS run) done Nov 23. **Decided Nov 29:** a KL term in all RL conditions (Deviation; in a 30-step check on 3B it kept the answer rate at 0.33 where the same run without it fell to 0.08). |
+| G2 core runs queued | Nov 25 | **Missed** (Nov 25 and Nov 27). Proposed new target **Dec 1**: K5 rerun with the KL term (~1 GPU h), then K6 sweeps (~11 GPU h), then `v-prereg` and the first core run. |
+| Compute for M4 | Dec 2 | **At risk.** With the KL term a 3B step takes ~116 s on an L4. Still to run: K5 30 + K6 350 + core 3 × 2 seeds × 250 + 2-epoch RL 500 = 2,380 steps ≈ 77 GPU h ≈ 130 units (an L4 costs ~1.7 units/h; the account has ~100 per month), before evaluation. On one GPU, runs started Dec 1 finish ~Dec 4–5 at the earliest. Needs a team decision: more units or a second account, and/or dropping or shortening the 2-epoch RL check (16 h). |
 
 Compute moved from the cluster to one shared Colab Pro account (L4, about 100 units per month); see RUNBOOK section 1.
 

@@ -2,6 +2,15 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-29 (Arihan)
+
+- **KL term in every RL condition (Deviation, issue 19).** `configs/rl.yaml` now has `kl_coef: 0.00125` and `kl_exclude_decision_token: false`, inherited by RL, RL+Target, RL+Bonus, the 2-epoch run, the K5 calibration and all K6 sweep configs. `configs/taps_accuracy.yaml` and `configs/conf.yaml` set both back to the preregistered values (no KL): neither has an abstain decision, and the J3 TAPS run used none. Team decision after the 30-step KL check (2026-11-27 entry). Deviation row in PREREGISTRATION.md.
+- New tests (`tests/test_config_prompts.py`): every RL-based config has the KL term with the decision token included; TAPS, Conf and base have none.
+- **δ (issue 24):** keep the preregistered matching rule; K5 is rerun with the KL term before δ is recorded.
+- **Timeline:** Gate G2 missed; proposed new target Dec 1. Compute for M4 flagged: about 77 GPU h (~130 Colab units) of training still to run with the KL term, more than one month of units.
+- **TASKS:** K3, K5 and K6 status lines. R3, R4 (done) and R5 statuses moved into `scripts/github/tasks_data.py`; they had been edited only in `docs/TASKS.md`, so re-rendering would have dropped them.
+- Docs: DESIGN (KL anchor), RUNBOOK (step time with KL), TIMELINE, TASKS, issues 19 and 24.
+
 ## 2026-11-27 (Arihan)
 
 - **KL check for the plain-RL collapse (issue 19).** New `configs/checks/rl_kl_check.yaml`: plain RL as in K3 run 3 (Qwen2.5-3B, lr 1e-5, 30 steps) plus a KL term, to see whether a KL anchor stops the abstention collapse. Rohit runs it on Colab with the K3 notebook (`CONFIG = "configs/checks/rl_kl_check.yaml"`). Exploratory only: not a K6 sweep config and not a core condition; if the team adopts it, it needs a Deviation.

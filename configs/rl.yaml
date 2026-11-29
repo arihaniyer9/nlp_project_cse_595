@@ -3,3 +3,9 @@ run_name: rl
 train:
   condition: rl
   lr: 2.0e-5   # set to the sweep winner (docs/sweeps.md) before core runs
+  # KL anchor against Base (Deviation 2026-11-29, issue 19): stops the plain-RL abstention collapse in the
+  # 30-step check (configs/checks/rl_kl_check.yaml). Inherited by RL, RL+Target, RL+Bonus and the 2-epoch run;
+  # TAPS and Conf set it back to 0. 0.00125 = 0.04 in TRL's Dr. GRPO loss (our PG loss is divided by
+  # max_new_tokens = 32, k3_kl is not). The decision token is included: the collapse is a shift on that token.
+  kl_coef: 0.00125
+  kl_exclude_decision_token: false

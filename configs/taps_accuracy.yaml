@@ -4,3 +4,6 @@ inherits: rl.yaml
 run_name: taps_accuracy
 train:
   condition: taps_accuracy
+  # No KL (as planned): no abstain decision to anchor, and the J3 TAPS run used none.
+  kl_coef: 0.0
+  kl_exclude_decision_token: true

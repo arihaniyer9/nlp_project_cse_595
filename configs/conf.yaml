@@ -3,3 +3,6 @@ inherits: rl.yaml
 run_name: conf
 train:
   condition: conf
+  # No KL (as planned): no abstain decision to anchor.
+  kl_coef: 0.0
+  kl_exclude_decision_token: true
