@@ -87,7 +87,7 @@ TASKS = [
     dict(id="K7", owner="kushagra", title="Queue all core runs (Gate G2)", dates="Nov 24–25", due="2026-11-25", ms="M3",
          labels=["area:training", "gate"], desc="RL, RL+Target, RL+Bonus × seeds; TAPS; 2-epoch RL.",
          acc=["All jobs queued", "`docs/compute_log.md` started"], deps=["K6"],
-         status="2026-11-30: configs ready; waiting on the `v-prereg` tag and a compute plan (7 runs, 2,000 steps ≈ 115 Colab units; 17 left on the shared account)"),
+         status="2026-11-30: notebooks ready (Kushagra_Tasks/K7); 7 runs split between Kushagra (group account), Rohit and Jatin (~116 units); starts once `v-prereg` is tagged"),
     dict(id="K8", owner="arihan", title="Monitor runs, resubmit failures, maintain the compute log", dates="Nov 25–Dec 2", due="2026-12-02", ms="M4",
          labels=["area:training"], desc="Track every planned run until a final checkpoint exists.",
          acc=["Every planned run has a finished checkpoint", "`docs/compute_log.md` up to date"], deps=["K7"]),

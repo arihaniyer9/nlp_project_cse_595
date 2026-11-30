@@ -2,6 +2,16 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-30 (Kushagra, K7)
+
+- **K7 notebooks for the core runs:** `Kushagra_Tasks/K7/K7_Core_Runs_{Kushagra,Rohit,Jatin}.ipynb`, one per person, and `Kushagra_Tasks/K7/README.md` with the division of tasks and warnings. Kushagra (group account): RL+Bonus s0 (~8.4 h, stops at 9.75 runtime hours); Rohit: RL s0, RL+Target s0, RL+Bonus s1 (~25.5 h); Jatin: RL s1, RL+Target s1, 2-epoch RL s0 (~34.5 h). About 116 Colab units in total.
+  - Every account uses the Drive folder `K7_Core_Runs`, micro-batch 4 and the same prior path, so a run gets the same ID everywhere and R6 can evaluate all runs with one command (`eval_command.txt` in each run's share zip).
+  - The training code keeps every checkpoint (~360 MB each, ~9 GB per 250-step run), so the notebooks delete all but the newest two while training and keep the final one.
+  - At the end the notebooks flush Drive before disconnecting the runtime (in K6, files were lost when Drive was full and the runtime was deleted).
+  - `Kushagra_Tasks/K7/base_prior.json`: copy of R2's prior for Qwen2.5-3B (α 0.1696, β 0.2816) for the notebooks.
+  - Tested on CPU with a stand-in trainer (queue, resume, pruning, the hour limit, share zips, report).
+- Docs: `Kushagra_Tasks/README.md` (K7 division of tasks and warnings: 24-hour Colab sessions, Drive space), RUNBOOK, TASKS (K7 status), README.
+
 ## 2026-11-30 (Kushagra)
 
 - **K5 done: δ calibration rerun with the KL term.** `configs/sweeps/calibrate_delta.yaml` on Colab Pro (L4), Qwen2.5-3B, 30 steps, code `c144af6`. No collapse (answer rate 0.26 → 0.28), so δ comes from all 30 steps: **δ = 48.52229** for λ = 0.3 (16.17 for λ 0.1, 161.74 for λ 1.0). Gradient cosine +0.49 / +0.32 / +0.39 at steps 1 / 11 / 21. Results in `Kushagra_Tasks/K5/results/Qwen2.5-3B-Instruct_kl/`; the first (collapsed) run stays in `Qwen2.5-3B-Instruct/`. The K5 notebook writes to a separate `_kl` folder, checks that the config has the KL term, and counts a collapse at 5% answers (was 2%).

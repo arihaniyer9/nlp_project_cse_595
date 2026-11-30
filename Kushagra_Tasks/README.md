@@ -11,9 +11,9 @@
 | **A2 review** Prompts | Done | Three issues fixed (see `prompts/README.md`), recorded as Deviations |
 | **K5** RL+Bonus δ calibration | Done | Rerun with the KL term: no collapse, **δ = 48.52229** from all 30 steps (λ = 0.3); gradient cosine +0.49 / +0.32 / +0.39 |
 | **K6** Sweeps | Done | Selected lr **2e-5**, λ **0.3**, RL+Bonus δ **48.52229**; table in `docs/sweeps.md`, configs `configs/*_selected.yaml` |
-| **K7** Queue core runs | Configs ready | Waiting on the `v-prereg` tag and a compute plan (see below) |
+| **K7** Queue core runs | Notebooks ready | 7 runs split between Kushagra, Rohit and Jatin (`K7/`); starts once `v-prereg` is tagged |
 
-## Current status (2026-11-30): K5 and K6 done, K7 waiting on compute
+## Current status (2026-11-30): K5 and K6 done, K7 notebooks ready
 
 **K5 (rerun with the KL term, `K5/results/Qwen2.5-3B-Instruct_kl/`)**
 - `configs/sweeps/calibrate_delta.yaml`: RL+Bonus, δ₀ = 0.1, λ = 0.3, lr 2e-5, KL 0.00125, 30 steps, Qwen2.5-3B on an L4.
@@ -40,10 +40,22 @@
 - **RL+Bonus varies a lot between runs** (issue 25): the same config and seed gave 0.0859 in the first run (files lost when Drive filled up) and 0.0989 in the rerun. Worth discussing for the number of seeds.
 - New configs for the core runs: `configs/rl_selected.yaml`, `configs/rl_target_selected.yaml`, `configs/rl_bonus_selected.yaml`. The winners equal the defaults in `rl.yaml` and `rl_target.yaml`, so `rl_2epoch.yaml` already uses lr 2e-5.
 
-**K7: what is still needed**
-1. The `v-prereg` tag on main (R5), before any core result exists.
-2. Compute: 6 core runs (3 conditions × 2 seeds × 250 steps) + the 2-epoch RL run (500 steps) = 2,000 steps ≈ 67 GPU h on an L4 ≈ 115 Colab units. The shared account has 17 units left (about one run). Options: teammates' Colab accounts in parallel, more units, Great Lakes if the class has an allocation, or dropping the 2-epoch run (~28 units).
-3. A K7 notebook that runs the queue on Colab with resume, logging each job to `docs/compute_log.md`.
+**K7: core runs, division of tasks (details and setup in [K7/README.md](K7/README.md))**
+
+6 core runs (3 conditions × 2 seeds × 250 steps) + the 2-epoch RL run (500 steps) = 2,000 steps ≈ 68 GPU h on an L4 ≈ 116 Colab units. The group account has 17 units left, so the runs are split between three accounts and run in parallel:
+
+| Who | Account | Runs (in this order) | Time | Units |
+|---|---|---|---|---|
+| Kushagra | group NLP account | RL+Bonus s0 | ~8.4 h (stops at 9.75 h at most) | ~14 |
+| Rohit | own account | RL s0 → RL+Target s0 → RL+Bonus s1 | ~25.5 h | ~43 |
+| Jatin | own account | RL s1 → RL+Target s1 → 2-epoch RL s0 | ~34.5 h | ~59 |
+
+Each person has a notebook with their runs already set (`K7/K7_Core_Runs_<name>.ipynb`). Runs start once Rohit has tagged `v-prereg` on main.
+
+**Warnings for everyone running K7:**
+- **Colab Pro runs a session for 24 hours at most.** The notebooks save a checkpoint every 10 steps, so if a session stops in the middle, the progress is kept: start a new session, run the setup again and rerun Part 3, and the run resumes (at most ~20 minutes are lost).
+- **Make sure you have enough storage on Google Drive while running (at least 10 GB free).** This happened to me in K6: Drive was full, results were not saved, and the units spent on them were wasted.
+- Use an L4 (a T4 doesn't have enough memory), keep the tab open, and use a Drive folder named exactly `K7_Core_Runs` (the run IDs depend on it).
 
 ## What I did
 
@@ -81,6 +93,10 @@
 - `K6/K6_Sweeps.ipynb` runs the two-stage sweep on Colab: stage 1 trains the three RL learning rates and picks the lowest dev regret; stage 2 trains RL+Target at three λ and RL+Bonus with δ matched to the selected λ, all at the selected lr. Each run is followed by a dev evaluation (1,000 questions, K = 32), and dev regret comes with paired bootstrap CIs.
 - Runs resume from Drive checkpoints, and finished runs and evaluations are skipped, so the notebook can be rerun after a disconnect.
 - Writes the sweep table for `docs/sweeps.md`, the three selected config files, a report and curves. Results (config, metrics and dev-eval metadata per run) in `K6/results/Qwen2.5-3B-Instruct/`.
+
+**K7:**
+- `K7/K7_Core_Runs_<name>.ipynb`: one notebook per person with their share of the core runs. Same setup as K6, plus: the same Drive folder name on every account (so run IDs match for R6), old checkpoints deleted while training (the training code keeps every checkpoint, ~9 GB per 250-step run), a runtime-hour limit for my share on the group account, a share zip per finished run with its evaluation command, compute log rows, and a Drive flush before the runtime disconnects.
+- Tested on CPU with a stand-in trainer; the first GPU run is the real check.
 
 **A2 review:**
 - forced prompt asks for a best guess
@@ -141,13 +157,13 @@ All 27 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](
 
 | Next step | Waiting on |
 |---|---|
-| K7: queue the core runs | `v-prereg` tag (R5) and a compute plan (~115 units; 17 left) |
+| K7: run the core runs (split in `K7/README.md`) | `v-prereg` tag (R5); Rohit and Jatin need ~43 and ~59 units on their own accounts |
 | Optional speed-up test (smaller vLLM share, gradient checkpointing with larger micro-batches) | Compute units |
 
 ## Running the notebooks
 
 The notebooks run on Google Colab Pro (L4) and read from a Drive folder `My Drive/Kushagra Tasks/` containing:
 - `nlp_project_cse_595.zip`: a snapshot of the code (the zip comment records the commit)
-- the `K1/`, `K3/`, `K4/`, `K5/` and `K6/` folders
+- the `K1/`, `K3/`, `K4/`, `K5/` and `K6/` folders (K7 uses its own folder, `My Drive/K7_Core_Runs/`; see `K7/README.md`)
 
 Each notebook installs the project, restarts the session once, runs its test in a separate process, and writes `results/` plus a zip on Drive. Order: K4 before K3, K5 and K6 (they read the micro-batch K4 found for the same GPU); K5 before K6 (δ). K6 needs about 11–12 GPU hours on an L4 and about 2 GB of free Drive space per run.

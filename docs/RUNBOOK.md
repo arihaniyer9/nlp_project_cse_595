@@ -186,6 +186,8 @@ sbatch slurm/train.sbatch configs/taps_accuracy.yaml run_name=taps-s0    # done 
 
 Seven training runs remain (6 core + 2-epoch RL), 2,000 steps: about 67 GPU h on an L4 with the KL term (~120 s per step), about 115 Colab units. Add each submitted job to `docs/compute_log.md`.
 
+On Colab the runs are split between three accounts, one notebook each (`Kushagra_Tasks/K7/`, division of tasks and warnings in its README). Every account uses the Drive folder `My Drive/K7_Core_Runs/`, so the run IDs (which include the paths) are the same everywhere, and each finished run is shared as a zip with its evaluation command (`eval_command.txt`).
+
 ## 4. Resuming
 
 Training checkpoints every 50 steps to `outputs/<run_id>/checkpoints/step_XXXXX/` (LoRA adapter, optimizer, loss scaler, RNG state). `scripts/train.py` always resumes from the latest complete checkpoint of the same run ID, so resubmitting the same command continues the run. The Slurm templates requeue themselves on the time-limit warning (`--signal=B:USR1@300`).

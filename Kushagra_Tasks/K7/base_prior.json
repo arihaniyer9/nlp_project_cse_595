@@ -1,0 +1,8 @@
+{
+ "alpha": 0.1695662375331935,
+ "beta": 0.2816492083122674,
+ "n": 8,
+ "n_questions": 8000,
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "graded_by": "alias"
+}
