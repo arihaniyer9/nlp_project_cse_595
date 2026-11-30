@@ -2,6 +2,16 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-11-30 (Kushagra)
+
+- **K5 done: δ calibration rerun with the KL term.** `configs/sweeps/calibrate_delta.yaml` on Colab Pro (L4), Qwen2.5-3B, 30 steps, code `c144af6`. No collapse (answer rate 0.26 → 0.28), so δ comes from all 30 steps: **δ = 48.52229** for λ = 0.3 (16.17 for λ 0.1, 161.74 for λ 1.0). Gradient cosine +0.49 / +0.32 / +0.39 at steps 1 / 11 / 21. Results in `Kushagra_Tasks/K5/results/Qwen2.5-3B-Instruct_kl/`; the first (collapsed) run stays in `Qwen2.5-3B-Instruct/`. The K5 notebook writes to a separate `_kl` folder, checks that the config has the KL term, and counts a collapse at 5% answers (was 2%).
+- **K6 done: sweeps.** New notebook `Kushagra_Tasks/K6/K6_Sweeps.ipynb` (two stages, resume from Drive, dev evaluation and paired bootstrap per run). 7 configs × 50 steps on an L4, 121.5 s per step. Selected lr 2e-5 (dev regret 0.0979), λ 0.3 (0.1089); RL+Bonus with δ 48.52229 has dev regret 0.0989. No run collapsed. Table and notes in `docs/sweeps.md`; results (config, metrics and dev-eval metadata per run, report, curves) in `Kushagra_Tasks/K6/results/Qwen2.5-3B-Instruct/`.
+- **Selected configs** (new files, per CONTRIBUTING): `configs/rl_selected.yaml`, `configs/rl_target_selected.yaml`, `configs/rl_bonus_selected.yaml` (δ 48.52229). The winners equal the defaults in `rl.yaml` and `rl_target.yaml`, so `rl_2epoch.yaml` already uses the selected lr. Tests: the selected configs have the KL term and the selected values (`tests/test_config_prompts.py`).
+- **Deviation 2026-11-30:** K6 dev regret graded by alias match only (no judge) for all 7 configs; core-run evaluation keeps the full grading.
+- **Issues:** 19 (RL collapse) and 24 (δ size) handled; new 25 (RL+Bonus varies between runs of the same config: dev regret 0.0859 vs 0.0989), 26 (non-finite gradient steps skipped), 27 (checkpoint files lost when Drive was full).
+- **K7:** configs ready; waiting on the `v-prereg` tag and compute (2,000 steps ≈ 115 Colab units; 17 left). RUNBOOK core-run commands now use the selected configs and 2 seeds.
+- Docs: TASKS (K3, K5, K6 done; K7 status), RUNBOOK, TIMELINE, README, `Kushagra_Tasks/README.md`, issues list.
+
 ## 2026-11-29 (Arihan)
 
 - **KL term in every RL condition (Deviation, issue 19).** `configs/rl.yaml` now has `kl_coef: 0.00125` and `kl_exclude_decision_token: false`, inherited by RL, RL+Target, RL+Bonus, the 2-epoch run, the K5 calibration and all K6 sweep configs. `configs/taps_accuracy.yaml` and `configs/conf.yaml` set both back to the preregistered values (no KL): neither has an abstain decision, and the J3 TAPS run used none. Team decision after the 30-step KL check (2026-11-27 entry). Deviation row in PREREGISTRATION.md.

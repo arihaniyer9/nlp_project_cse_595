@@ -1,0 +1,11 @@
+{
+ "K": 32,
+ "condition": "RL lr=2e-5",
+ "seed": 0,
+ "checkpoint": "/content/drive/MyDrive/Kushagra Tasks/K6/results/Qwen2.5-3B-Instruct/runs/sweep_rl_lr2e-5-41eb1375035b/checkpoints/step_00050",
+ "split": "dev",
+ "n_questions": 1000,
+ "run_id": "sweep_rl_lr2e-5-41eb1375035b",
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "backend": "vllm"
+}

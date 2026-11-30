@@ -1,0 +1,428 @@
+{
+ "environment": {
+  "platform": "Google Colab Pro",
+  "gpu": "NVIDIA L4",
+  "gpu_memory": "23034 MiB",
+  "driver": "580.82.07",
+  "ram_gb": 53.0,
+  "free_disk_gb": 229,
+  "python": "3.13.16",
+  "code": "main c144af6 (2026-11-29, KL deviation) + K5 notebook for the KL rerun",
+  "packages": {
+   "vllm": "0.33.0",
+   "torch": "2.14.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "tf": "0.1.0"
+  },
+  "pytest": {
+   "summary": "223 passed, 1 warning in 21.89s",
+   "failed": []
+  }
+ },
+ "settings": {
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "gpu": "L4",
+  "checkpoint_every": 10,
+  "micro_batch": 4,
+  "gradient_checkpointing": false,
+  "micro_batch_source": "K4 result (L4)",
+  "prior": "R2 base prior {'alpha': 0.1695662375331935, 'beta': 0.2816492083122674, 'n': 8, 'n_questions': 8000, 'model': 'Qwen/Qwen2.5-3B-Instruct', 'graded_by': 'alias'}",
+  "stage1": {
+   "rl_lr1e-5": [
+    "RL lr=1e-5",
+    "configs/sweeps/rl_lr1e-5.yaml"
+   ],
+   "rl_lr2e-5": [
+    "RL lr=2e-5",
+    "configs/sweeps/rl_lr2e-5.yaml"
+   ],
+   "rl_lr5e-5": [
+    "RL lr=5e-5",
+    "configs/sweeps/rl_lr5e-5.yaml"
+   ]
+  },
+  "stage2": {
+   "rl_target_lambda0.1": [
+    "RL+Target lambda=0.1",
+    "configs/sweeps/rl_target_lambda0.1.yaml"
+   ],
+   "rl_target_lambda0.3": [
+    "RL+Target lambda=0.3",
+    "configs/sweeps/rl_target_lambda0.3.yaml"
+   ],
+   "rl_target_lambda1.0": [
+    "RL+Target lambda=1.0",
+    "configs/sweeps/rl_target_lambda1.0.yaml"
+   ],
+   "rl_bonus_calibrated": [
+    "RL+Bonus",
+    "configs/sweeps/rl_bonus_calibrated.yaml"
+   ]
+  },
+  "bonus_delta": 48.52229,
+  "bonus_delta_lambda": 0.3,
+  "delta_follows_lambda": true,
+  "overrides": [
+   "model.name=Qwen/Qwen2.5-3B-Instruct",
+   "train.checkpoint_every=10",
+   "train.micro_batch=4",
+   "train.gradient_checkpointing=false",
+   "train.prior_path=/content/drive/MyDrive/Rohit Tasks/R2/prior/Qwen2.5-3B-Instruct/base_prior.json",
+   "output_root=/content/drive/MyDrive/Kushagra Tasks/K6/results/Qwen2.5-3B-Instruct/runs",
+   "generation.adapter_sync_dir=/content/live_adapters"
+  ]
+ },
+ "selected": {
+  "lr": 2e-05,
+  "lambda": 0.3,
+  "delta": 48.52229
+ },
+ "stage1": {
+  "rl_lr1e-5": {
+   "label": "RL lr=1e-5",
+   "run_id": "sweep_rl_lr1e-5-472314c04256",
+   "config": "configs/sweeps/rl_lr1e-5.yaml",
+   "lr": 1e-05,
+   "dev_regret": 0.1099,
+   "ci": [
+    0.1023,
+    0.1173
+   ],
+   "diff_to_best": 0.0121,
+   "diff_ci": [
+    0.0098,
+    0.0143
+   ],
+   "miscalibration": 0.0973,
+   "inconsistency": 0.0117,
+   "dev_answer_rate": 0.3486,
+   "dev_forced_acc": 0.3808,
+   "dev_answer_rate_by_t": [
+    0.46869999170303345,
+    0.4345000088214874,
+    0.4163999855518341,
+    0.4262000024318695,
+    0.38600000739097595,
+    0.3425000011920929,
+    0.3095000088214874,
+    0.25609999895095825,
+    0.2222999930381775,
+    0.22429999709129333
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.3105,
+    "answer_rate_last5": 0.3113,
+    "min_answer_rate": 0.1348,
+    "first_collapsed_step": null,
+    "reward_first5": -0.0139,
+    "reward_last5": 0.0266,
+    "kl_last5": 0.2917,
+    "zero_adv_last5": 0.725,
+    "step_seconds": 118.9672
+   },
+   "selected": false
+  },
+  "rl_lr2e-5": {
+   "label": "RL lr=2e-5",
+   "run_id": "sweep_rl_lr2e-5-41eb1375035b",
+   "config": "configs/sweeps/rl_lr2e-5.yaml",
+   "lr": 2e-05,
+   "dev_regret": 0.0979,
+   "ci": [
+    0.0909,
+    0.1049
+   ],
+   "diff_to_best": 0.0,
+   "diff_ci": [
+    0.0,
+    0.0
+   ],
+   "miscalibration": 0.087,
+   "inconsistency": 0.01,
+   "dev_answer_rate": 0.39,
+   "dev_forced_acc": 0.3844,
+   "dev_answer_rate_by_t": [
+    0.536899983882904,
+    0.5217999815940857,
+    0.4927999973297119,
+    0.5078999996185303,
+    0.44429999589920044,
+    0.37459999322891235,
+    0.3239000141620636,
+    0.2655999958515167,
+    0.219200000166893,
+    0.21299999952316284
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2701,
+    "answer_rate_last5": 0.4266,
+    "min_answer_rate": 0.1729,
+    "first_collapsed_step": null,
+    "reward_first5": -0.0088,
+    "reward_last5": 0.0235,
+    "kl_last5": 0.7274,
+    "zero_adv_last5": 0.6438,
+    "step_seconds": 119.4814
+   },
+   "selected": true
+  },
+  "rl_lr5e-5": {
+   "label": "RL lr=5e-5",
+   "run_id": "sweep_rl_lr5e-5-c9348be0d595",
+   "config": "configs/sweeps/rl_lr5e-5.yaml",
+   "lr": 5e-05,
+   "dev_regret": 0.1234,
+   "ci": [
+    0.1152,
+    0.1316
+   ],
+   "diff_to_best": 0.0256,
+   "diff_ci": [
+    0.0214,
+    0.0297
+   ],
+   "miscalibration": 0.0997,
+   "inconsistency": 0.0228,
+   "dev_answer_rate": 0.4648,
+   "dev_forced_acc": 0.3867,
+   "dev_answer_rate_by_t": [
+    0.5270000100135803,
+    0.5101000070571899,
+    0.507099986076355,
+    0.5070000290870667,
+    0.49140000343322754,
+    0.47130000591278076,
+    0.4422999918460846,
+    0.4147000014781952,
+    0.3878999948501587,
+    0.38929998874664307
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2768,
+    "answer_rate_last5": 0.3193,
+    "min_answer_rate": 0.0645,
+    "first_collapsed_step": null,
+    "reward_first5": -0.0018,
+    "reward_last5": 0.0215,
+    "kl_last5": 1.1734,
+    "zero_adv_last5": 0.6375,
+    "step_seconds": 118.349
+   },
+   "selected": false
+  }
+ },
+ "stage2": {
+  "rl_target_lambda0.1": {
+   "label": "RL+Target lambda=0.1",
+   "run_id": "sweep_rl_target_lambda0.1-dad1eb178b93",
+   "config": "configs/sweeps/rl_target_lambda0.1.yaml",
+   "lr": 2e-05,
+   "lambda": 0.1,
+   "dev_regret": 0.1261,
+   "ci": [
+    0.1218,
+    0.1301
+   ],
+   "diff_to_best": 0.0171,
+   "diff_ci": [
+    0.0152,
+    0.0189
+   ],
+   "miscalibration": 0.0556,
+   "inconsistency": 0.0695,
+   "dev_answer_rate": 0.454,
+   "dev_forced_acc": 0.4131,
+   "dev_answer_rate_by_t": [
+    0.5759000182151794,
+    0.5289999842643738,
+    0.5238999724388123,
+    0.5030999779701233,
+    0.4788999855518341,
+    0.4489000141620636,
+    0.41940000653266907,
+    0.37610000371932983,
+    0.33239999413490295,
+    0.35249999165534973
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2437,
+    "answer_rate_last5": 0.1314,
+    "min_answer_rate": 0.0498,
+    "first_collapsed_step": null,
+    "reward_first5": -0.002,
+    "reward_last5": 0.0338,
+    "kl_last5": 6.5374,
+    "zero_adv_last5": 0.6312,
+    "step_seconds": 125.6179
+   },
+   "selected": false
+  },
+  "rl_target_lambda0.3": {
+   "label": "RL+Target lambda=0.3",
+   "run_id": "sweep_rl_target_lambda0.3-0dec32fd4fb6",
+   "config": "configs/sweeps/rl_target_lambda0.3.yaml",
+   "lr": 2e-05,
+   "lambda": 0.3,
+   "dev_regret": 0.1089,
+   "ci": [
+    0.1047,
+    0.1131
+   ],
+   "diff_to_best": 0.0,
+   "diff_ci": [
+    0.0,
+    0.0
+   ],
+   "miscalibration": 0.0534,
+   "inconsistency": 0.0545,
+   "dev_answer_rate": 0.405,
+   "dev_forced_acc": 0.4218,
+   "dev_answer_rate_by_t": [
+    0.557699978351593,
+    0.5178999900817871,
+    0.5055000185966492,
+    0.4853000044822693,
+    0.4433000087738037,
+    0.38999998569488525,
+    0.349700003862381,
+    0.295199990272522,
+    0.24500000476837158,
+    0.25999999046325684
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2375,
+    "answer_rate_last5": 0.1189,
+    "min_answer_rate": 0.04,
+    "first_collapsed_step": null,
+    "reward_first5": -0.003,
+    "reward_last5": 0.0296,
+    "kl_last5": 7.7481,
+    "zero_adv_last5": 0.6734,
+    "step_seconds": 126.203
+   },
+   "selected": true
+  },
+  "rl_target_lambda1.0": {
+   "label": "RL+Target lambda=1.0",
+   "run_id": "sweep_rl_target_lambda1.0-f8d6b86a7af7",
+   "config": "configs/sweeps/rl_target_lambda1.0.yaml",
+   "lr": 2e-05,
+   "lambda": 1.0,
+   "dev_regret": 0.1156,
+   "ci": [
+    0.111,
+    0.1204
+   ],
+   "diff_to_best": 0.0068,
+   "diff_ci": [
+    0.0054,
+    0.0082
+   ],
+   "miscalibration": 0.0569,
+   "inconsistency": 0.0578,
+   "dev_answer_rate": 0.3793,
+   "dev_forced_acc": 0.4294,
+   "dev_answer_rate_by_t": [
+    0.4927999973297119,
+    0.45840001106262207,
+    0.44600000977516174,
+    0.42899999022483826,
+    0.4043999910354614,
+    0.37540000677108765,
+    0.3427000045776367,
+    0.29919999837875366,
+    0.26809999346733093,
+    0.2766999900341034
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2307,
+    "answer_rate_last5": 0.1275,
+    "min_answer_rate": 0.0342,
+    "first_collapsed_step": null,
+    "reward_first5": -0.0024,
+    "reward_last5": 0.0371,
+    "kl_last5": 10.6093,
+    "zero_adv_last5": 0.6703,
+    "step_seconds": 126.1043
+   },
+   "selected": false
+  },
+  "rl_bonus_calibrated": {
+   "label": "RL+Bonus",
+   "run_id": "sweep_rl_bonus_calibrated-42a4183792df",
+   "config": "configs/sweeps/rl_bonus_calibrated.yaml",
+   "lr": 2e-05,
+   "delta": 48.52229,
+   "dev_regret": 0.0989,
+   "ci": [
+    0.0907,
+    0.1074
+   ],
+   "diff_to_best": 0.0,
+   "diff_ci": [
+    0.0,
+    0.0
+   ],
+   "miscalibration": 0.0914,
+   "inconsistency": 0.0067,
+   "dev_answer_rate": 0.2038,
+   "dev_forced_acc": 0.3727,
+   "dev_answer_rate_by_t": [
+    0.26260000467300415,
+    0.23659999668598175,
+    0.23409999907016754,
+    0.22139999270439148,
+    0.2101999968290329,
+    0.20239999890327454,
+    0.1826000064611435,
+    0.17010000348091125,
+    0.15929999947547913,
+    0.15860000252723694
+   ],
+   "grading": "alias match only (no judge)",
+   "train": {
+    "steps": 50,
+    "answer_rate_first5": 0.2975,
+    "answer_rate_last5": 0.2561,
+    "min_answer_rate": 0.0908,
+    "first_collapsed_step": null,
+    "reward_first5": 17.6786,
+    "reward_last5": 20.0564,
+    "kl_last5": 1.2392,
+    "zero_adv_last5": 0.8125,
+    "step_seconds": 115.9686
+   },
+   "selected": true
+  }
+ },
+ "base_dev": {
+  "dev_regret": 0.1433,
+  "dev_answer_rate": 0.4001,
+  "dev_forced_acc": 0.3949,
+  "dev_answer_rate_by_t": [
+   0.49380001425743103,
+   0.4309999942779541,
+   0.4246000051498413,
+   0.42989999055862427,
+   0.41359999775886536,
+   0.40230000019073486,
+   0.39250001311302185,
+   0.3465000092983246,
+   0.32440000772476196,
+   0.34200000762939453
+  ]
+ }
+}

@@ -45,7 +45,19 @@ def test_templates():
 
 KL_CONFIGS = ["rl.yaml", "rl_target.yaml", "rl_bonus.yaml", "rl_2epoch.yaml", "sweeps/calibrate_delta.yaml",
               "sweeps/rl_bonus_calibrated.yaml", "sweeps/rl_lr1e-5.yaml", "sweeps/rl_lr2e-5.yaml", "sweeps/rl_lr5e-5.yaml",
-              "sweeps/rl_target_lambda0.1.yaml", "sweeps/rl_target_lambda0.3.yaml", "sweeps/rl_target_lambda1.0.yaml"]
+              "sweeps/rl_target_lambda0.1.yaml", "sweeps/rl_target_lambda0.3.yaml", "sweeps/rl_target_lambda1.0.yaml",
+              "rl_selected.yaml", "rl_target_selected.yaml", "rl_bonus_selected.yaml"]
+
+
+@pytest.mark.parametrize("name,condition,lr,lam,delta", [
+    ("rl_selected.yaml", "rl", 2e-5, 0.0, 0.0),
+    ("rl_target_selected.yaml", "rl_target", 2e-5, 0.3, 0.0),
+    ("rl_bonus_selected.yaml", "rl_bonus", 2e-5, 0.0, 48.52229),
+])
+def test_selected_configs_match_the_sweeps(name, condition, lr, lam, delta):
+    """K6 winners (docs/sweeps.md) and the K5 delta with the KL term."""
+    t = load_config(ROOT / "configs" / name).train
+    assert (t.condition, t.lr, t.target_lambda, t.bonus_delta, t.steps) == (condition, lr, lam, delta, 250)
 
 
 @pytest.mark.parametrize("name", KL_CONFIGS)

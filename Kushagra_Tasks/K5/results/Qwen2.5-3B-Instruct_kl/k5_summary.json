@@ -1,0 +1,104 @@
+{
+ "environment": {
+  "platform": "Google Colab Pro",
+  "gpu": "NVIDIA L4",
+  "gpu_memory": "23034 MiB",
+  "driver": "580.82.07",
+  "ram_gb": 53.0,
+  "free_disk_gb": 229,
+  "python": "3.13.16",
+  "code": "main c144af6 (2026-11-29, KL deviation) + K5 notebook for the KL rerun",
+  "packages": {
+   "vllm": "0.33.0",
+   "torch": "2.14.0",
+   "transformers": "5.20.2",
+   "peft": "0.21.2",
+   "tf": "0.1.0"
+  },
+  "pytest": {
+   "summary": "223 passed, 1 warning in 21.63s",
+   "failed": []
+  }
+ },
+ "settings": {
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "gpu": "L4",
+  "config": "configs/sweeps/calibrate_delta.yaml",
+  "run_name": "calibrate_delta",
+  "condition": "rl_bonus",
+  "steps": 30,
+  "lr": 2e-05,
+  "kl_coef": 0.00125,
+  "kl_exclude_decision_token": false,
+  "delta0": 0.1,
+  "lambda": 0.3,
+  "cosine_log_every": 10,
+  "checkpoint_every": 10,
+  "fresh_start": true,
+  "micro_batch": 4,
+  "gradient_checkpointing": false,
+  "micro_batch_source": "K4 result (L4)",
+  "prior": "R2 base prior {'alpha': 0.1695662375331935, 'beta': 0.2816492083122674, 'n': 8, 'n_questions': 8000, 'model': 'Qwen/Qwen2.5-3B-Instruct', 'graded_by': 'alias'}",
+  "overrides": [
+   "model.name=Qwen/Qwen2.5-3B-Instruct",
+   "train.checkpoint_every=10",
+   "train.micro_batch=4",
+   "train.gradient_checkpointing=false",
+   "train.prior_path=/content/drive/MyDrive/Rohit Tasks/R2/prior/Qwen2.5-3B-Instruct/base_prior.json",
+   "output_root=/content/drive/MyDrive/Kushagra Tasks/K5/results/Qwen2.5-3B-Instruct_kl/runs",
+   "generation.adapter_sync_dir=/content/live_adapters"
+  ]
+ },
+ "calibration": {
+  "lambda": 0.3,
+  "delta0": 0.1,
+  "delta_script": 48.52229,
+  "delta_all_steps": 48.52229,
+  "delta_clean_steps": 48.52229,
+  "clean_vs_all_rel_diff": 0.0,
+  "delta_by_window": {
+   "steps 1-10": 63.01946,
+   "steps 11-20": 48.98469,
+   "steps 21-30": 36.32694
+  },
+  "delta_recommended": 48.52229,
+  "recommended_from": "all steps",
+  "reliable": true,
+  "delta_per_lambda": {
+   "0.1": 16.1741,
+   "0.3": 48.52229,
+   "1.0": 161.74098
+  },
+  "cosines": [
+   [
+    1,
+    0.4875
+   ],
+   [
+    11,
+    0.3179
+   ],
+   [
+    21,
+    0.3942
+   ]
+  ]
+ },
+ "collapse": {
+  "answer_rate_first5": 0.2553,
+  "answer_rate_last5": 0.2846,
+  "min_answer_rate": 0.1396,
+  "min_answer_rate_step": 6,
+  "zero_adv_groups_first5": 0.769,
+  "zero_adv_groups_last5": 0.725,
+  "first_collapsed_step": null,
+  "clean_steps": 30,
+  "isolated_low_steps": []
+ },
+ "timing": {
+  "step_seconds": 118.5,
+  "gen_seconds": 8.78,
+  "sync_seconds": 0.73,
+  "peak_mem_gb": 9.03
+ }
+}

@@ -1,0 +1,6 @@
+# K6 sweep winner (2026-11-30): lowest dev regret after 50 steps, see docs/sweeps.md.
+inherits: rl_target.yaml
+run_name: rl_target_selected
+train:
+  lr: 2.0e-05
+  target_lambda: 0.3

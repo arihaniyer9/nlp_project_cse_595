@@ -139,6 +139,14 @@ Findings:
 - In neither run does the answer rate fall with t, and Base already shows no such trend at step 1. Twenty steps is short, but for the pilot (Gate G1 criterion 3, readout v > 0) this is a warning sign for Qwen2.5-1.5B. In the K1/K2 checks, Qwen2.5-3B's abstention rose with t.
 - How to handle the RL collapse is a design decision for the team (learning rate, a KL term, model choice); any change needs a Deviations entry.
 
+### K5 and K6 results with the KL term, Colab Pro NVIDIA L4 (2026-11-29 to 2026-11-30)
+
+Qwen2.5-3B-Instruct, KL term kl_coef = 0.00125 (Deviation 2026-11-29), micro-batch 4, R2 prior, code `c144af6`.
+
+- **K5 δ calibration** (`configs/sweeps/calibrate_delta.yaml`, 30 steps, λ = 0.3): no collapse (answer rate 0.26 in the first 5 steps, 0.28 in the last 5), so δ comes from all 30 steps: **δ = 48.52229**. Gradient cosine +0.49 / +0.32 / +0.39 at steps 1 / 11 / 21. Results: `Kushagra_Tasks/K5/results/Qwen2.5-3B-Instruct_kl/`.
+- **K6 sweeps** (7 configs × 50 steps): selected lr 2e-5, λ 0.3, and δ 48.52229 for RL+Bonus. No run collapsed. Table and notes in `docs/sweeps.md`; results in `Kushagra_Tasks/K6/results/Qwen2.5-3B-Instruct/`. 121.5 s per step on average.
+- Colab note: Drive uploads from the runtime are asynchronous. When Drive is full, checkpoint files are lost even though the notebook reports them saved, and a resume starts from an older checkpoint. Keep at least 10 GB free on Drive (about 2 GB per run while training) and wait a few minutes after a run ends before deleting the runtime.
+
 ## 2. One-time data and prior
 
 Done 2026-11-12 (A1, A2): `data/splits/*.json` committed (8,000 / 1,000 / 2,000; identical on rerun; no ID or normalized-text overlap between splits; the `rc.nocontext` source has 76,523 train and 9,960 validation questions). `check_tokens.py` passes for all four tokenizers (`UNKNOWN` = id 51378, also in context after the chat template, Qwen3 in non-thinking mode).
@@ -164,19 +172,19 @@ All templates live in `slurm/` (on Colab, use the commands under "Colab Pro (cur
 | Base evaluation | `sbatch slurm/eval.sbatch configs/base.yaml --base --condition Base` (add `--split dev` for dev) |
 | Probe states | `sbatch slurm/probes.sbatch configs/rl_target.yaml --set train.seed=1 run_name=rl_target-s1` |
 
-Seeds: core conditions use `train.seed=0,1,2` with `run_name=<condition>-s<seed>`, e.g.
+Core runs use the K6 selected configs (`docs/sweeps.md`): `configs/rl_selected.yaml`, `configs/rl_target_selected.yaml` and `configs/rl_bonus_selected.yaml` (`rl_bonus.yaml` still has the placeholder δ). Seeds: `train.seed=0,1` with `run_name=<condition>-s<seed>` (2 seeds per core condition for Qwen2.5-3B, PREREGISTRATION §11), e.g.
 
 ```bash
-for s in 0 1 2; do
+for s in 0 1; do
   for c in rl rl_target rl_bonus; do
-    sbatch slurm/train.sbatch configs/$c.yaml train.seed=$s run_name=$c-s$s
+    sbatch slurm/train.sbatch configs/${c}_selected.yaml train.seed=$s run_name=$c-s$s
   done
 done
-sbatch slurm/train.sbatch configs/taps_accuracy.yaml run_name=taps-s0
-sbatch slurm/train.sbatch configs/rl_2epoch.yaml run_name=rl_2epoch-s0
+sbatch slurm/train.sbatch configs/rl_2epoch.yaml run_name=rl_2epoch-s0   # inherits lr 2e-5 from rl.yaml, the selected lr
+sbatch slurm/train.sbatch configs/taps_accuracy.yaml run_name=taps-s0    # done by J3 (2026-11-23)
 ```
 
-Add each submitted job to `docs/compute_log.md`.
+Seven training runs remain (6 core + 2-epoch RL), 2,000 steps: about 67 GPU h on an L4 with the KL term (~120 s per step), about 115 Colab units. Add each submitted job to `docs/compute_log.md`.
 
 ## 4. Resuming
 

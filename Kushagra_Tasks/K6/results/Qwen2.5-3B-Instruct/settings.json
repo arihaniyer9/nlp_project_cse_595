@@ -1,0 +1,53 @@
+{
+ "model": "Qwen/Qwen2.5-3B-Instruct",
+ "gpu": "L4",
+ "checkpoint_every": 10,
+ "micro_batch": 4,
+ "gradient_checkpointing": false,
+ "micro_batch_source": "K4 result (L4)",
+ "prior": "R2 base prior {'alpha': 0.1695662375331935, 'beta': 0.2816492083122674, 'n': 8, 'n_questions': 8000, 'model': 'Qwen/Qwen2.5-3B-Instruct', 'graded_by': 'alias'}",
+ "stage1": {
+  "rl_lr1e-5": [
+   "RL lr=1e-5",
+   "configs/sweeps/rl_lr1e-5.yaml"
+  ],
+  "rl_lr2e-5": [
+   "RL lr=2e-5",
+   "configs/sweeps/rl_lr2e-5.yaml"
+  ],
+  "rl_lr5e-5": [
+   "RL lr=5e-5",
+   "configs/sweeps/rl_lr5e-5.yaml"
+  ]
+ },
+ "stage2": {
+  "rl_target_lambda0.1": [
+   "RL+Target lambda=0.1",
+   "configs/sweeps/rl_target_lambda0.1.yaml"
+  ],
+  "rl_target_lambda0.3": [
+   "RL+Target lambda=0.3",
+   "configs/sweeps/rl_target_lambda0.3.yaml"
+  ],
+  "rl_target_lambda1.0": [
+   "RL+Target lambda=1.0",
+   "configs/sweeps/rl_target_lambda1.0.yaml"
+  ],
+  "rl_bonus_calibrated": [
+   "RL+Bonus",
+   "configs/sweeps/rl_bonus_calibrated.yaml"
+  ]
+ },
+ "bonus_delta": 48.52229,
+ "bonus_delta_lambda": 0.3,
+ "delta_follows_lambda": true,
+ "overrides": [
+  "model.name=Qwen/Qwen2.5-3B-Instruct",
+  "train.checkpoint_every=10",
+  "train.micro_batch=4",
+  "train.gradient_checkpointing=false",
+  "train.prior_path=/content/drive/MyDrive/Rohit Tasks/R2/prior/Qwen2.5-3B-Instruct/base_prior.json",
+  "output_root=/content/drive/MyDrive/Kushagra Tasks/K6/results/Qwen2.5-3B-Instruct/runs",
+  "generation.adapter_sync_dir=/content/live_adapters"
+ ]
+}

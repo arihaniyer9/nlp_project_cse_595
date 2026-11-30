@@ -1,0 +1,7 @@
+# K6 sweep winner (2026-11-30): lowest dev regret after 50 steps, see docs/sweeps.md.
+# delta from the K5 calibration with KL (lambda = 0.3), scaled to the selected lambda: 48.52229 * 0.3 / 0.3.
+inherits: rl_bonus.yaml
+run_name: rl_bonus_selected
+train:
+  lr: 2.0e-05
+  bonus_delta: 48.52229
