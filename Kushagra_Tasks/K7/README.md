@@ -32,8 +32,9 @@ The 7 core training runs, split between three Colab accounts so they run in para
    - `base_prior.json` from this folder (a copy of R2's prior for Qwen2.5-3B)
    - `nlp_project_cse_595.zip`: the code snapshot, which I share on Drive (built from main `c87bc1a` with `git archive --format=zip`; later commits only add docs and these notebooks)
 3. Open the notebook from that folder in Colab and select an L4.
-4. Running order: Part 0 → 1.1 → 1.2 → 1.3 (restarts the session) → Part 0 → 1.4 → Part 2 → Part 3 → Part 4.
-5. After a disconnect: Part 0 → 1.1 → 1.2 → 1.3 → Part 0 → 1.4 → Part 2, then rerun Part 3.
+4. Running order: Part 0 → 1.1 → 1.2 → 1.3 (restarts the session) → Part 0 → 1.4 → Part 2. Then click on cell 3.1 and choose **Runtime → Run cell and below**, so Parts 3 and 4 run by themselves.
+5. After a disconnect: Part 0 → 1.1 → 1.2 → 1.3 → Part 0 → 1.4 → Part 2, then again **Run cell and below** from 3.1.
+6. Don't interrupt cell 3.1 while it trains: the training process keeps running in the background. To stop, use Runtime → Disconnect and delete runtime; the run resumes from its last checkpoint next time.
 
 At the end, the notebook waits until Drive has finished uploading and then disconnects the runtime, so no units are wasted and no files are lost.
 
