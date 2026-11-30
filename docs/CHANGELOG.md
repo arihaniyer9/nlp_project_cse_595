@@ -9,6 +9,7 @@ Dated log of every change to the repository: who, what, and where. Method change
   - The training code keeps every checkpoint (~360 MB each, ~9 GB per 250-step run), so the notebooks delete all but the newest two while training and keep the final one.
   - At the end the notebooks flush Drive before disconnecting the runtime (in K6, files were lost when Drive was full and the runtime was deleted).
   - `Kushagra_Tasks/K7/base_prior.json`: copy of R2's prior for Qwen2.5-3B (α 0.1696, β 0.2816) for the notebooks.
+  - `Kushagra_Tasks/K7/nlp_project_cse_595.zip`: the code snapshot the notebooks install (`git archive` of main `c87bc1a`, 1.7 MB), so all three files for the Drive folder come from one place.
   - Tested on CPU with a stand-in trainer (queue, resume, pruning, the hour limit, share zips, report).
 - Docs: `Kushagra_Tasks/README.md` (K7 division of tasks and warnings: 24-hour Colab sessions, Drive space), RUNBOOK, TASKS (K7 status), README.
 - **K7 notebook fixes after a review** (not yet run on a GPU): Part 0 stops when the Drive folder or a file is missing; a warning when Drive has under 3 GB free and a check that the final checkpoint exists; training does not start while the GPU is in use (an interrupted cell leaves the trainer running); the share zip is copied to Drive under a temporary name; the instructions start cell 3.1 with "Run cell and below" so the report, Drive flush and disconnect follow unattended.
