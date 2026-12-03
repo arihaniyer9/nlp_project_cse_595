@@ -11,9 +11,17 @@
 | **A2 review** Prompts | Done | Three issues fixed (see `prompts/README.md`), recorded as Deviations |
 | **K5** RL+Bonus δ calibration | Done | Rerun with the KL term: no collapse, **δ = 48.52229** from all 30 steps (λ = 0.3); gradient cosine +0.49 / +0.32 / +0.39 |
 | **K6** Sweeps | Done | Selected lr **2e-5**, λ **0.3**, RL+Bonus δ **48.52229**; table in `docs/sweeps.md`, configs `configs/*_selected.yaml` |
-| **K7** Queue core runs | Notebooks ready | 7 runs split between Kushagra, Rohit and Jatin (`K7/`); starts once `v-prereg` is tagged |
+| **K7** Queue core runs | My run done | 7 runs split between Kushagra, Rohit and Jatin (`K7/`). My share, RL+Bonus s0, finished on 2026-12-03: 250/250 steps, no collapse (`K7/results/`) |
 
-## Current status (2026-11-30): K5 and K6 done, K7 notebooks ready
+## Current status (2026-12-03): K5 and K6 done, my K7 run done
+
+**K7: my run, RL+Bonus seed 0 (`K7/results/`)**
+- 250/250 steps on the group account (L4), run ID `rl_bonus-s0-3a9edc9cf702`, code main `c87bc1a` (`v-prereg`). 8.3 GPU hours, 8.65 runtime hours over two sessions (the run resumed once from the step 80 checkpoint).
+- No collapse. In the training batches the answer rate separates by threshold: t = 0.2 goes 0.37 → 0.55, t = 0.8 goes 0.29 → 0.23 (means of the first and last 25 steps). Mean reward 18 → 26. The KL to the base model rises to about 2.2.
+- The evaluation is R6: the checkpoint is in `share/K7_rl_bonus-s0.zip` on the group account's Drive, with the evaluation command. My Drive folder was `My Drive/Kushagra Tasks/K7_Core_Runs/`, so the zip has to be unzipped into that path (`K7/results/README.md`).
+- My row is in `docs/compute_log.md` (K8).
+
+## Status on 2026-11-30: K5 and K6 done, K7 notebooks ready
 
 **K5 (rerun with the KL term, `K5/results/Qwen2.5-3B-Instruct_kl/`)**
 - `configs/sweeps/calibrate_delta.yaml`: RL+Bonus, δ₀ = 0.1, λ = 0.3, lr 2e-5, KL 0.00125, 30 steps, Qwen2.5-3B on an L4.
@@ -157,7 +165,7 @@ All 27 issues, grouped as open, fixed or documented, are in [Issues_in_Repo.md](
 
 | Next step | Waiting on |
 |---|---|
-| K7: run the core runs (split in `K7/README.md`) | `v-prereg` tag (R5); Rohit and Jatin need ~43 and ~59 units on their own accounts |
+| K7: the other six core runs (split in `K7/README.md`) | Rohit and Jatin (~43 and ~59 units on their own accounts); my run is done |
 | Optional speed-up test (smaller vLLM share, gradient checkpointing with larger micro-batches) | Compute units |
 
 ## Running the notebooks
