@@ -2,6 +2,17 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-03 (Kushagra, K7 run)
+
+- **K7 RL+Bonus seed 0 finished** (my share of the core runs, group Colab account, L4): 250/250 steps, no collapse, 8.3 GPU hours, run ID `rl_bonus-s0-3a9edc9cf702`, code main `c87bc1a` (`v-prereg`). The run resumed once from the step 80 checkpoint after a disconnect.
+  - Results in `Kushagra_Tasks/K7/results/`: README, report, summary, curves, settings, environment, compute log row, and the run's config, metrics, samples and training log. The checkpoint (360 MB) stays on Drive in `share/K7_rl_bonus-s0.zip` for R6.
+  - Training batches: the answer rate separates by threshold (t = 0.2: 0.37 → 0.55; t = 0.8: 0.29 → 0.23), mean reward 18 → 26, KL to the base model up to about 2.2.
+  - My Drive folder was `My Drive/Kushagra Tasks/K7_Core_Runs/`, so the share zip has to be unzipped into that path (`K7/results/README.md`).
+- `docs/compute_log.md`: first row (this run).
+- `Kushagra_Tasks/K7/README.md`: status section and notes from the first GPU run. The notebooks, the code zip, `base_prior.json` and the configs are unchanged, so Rohit's and Jatin's runs keep their run IDs.
+- `Kushagra_Tasks/Issues_in_Repo.md`: issue 26 updated; new 28 (`metrics.jsonl` keeps redone steps after a resume) and 29 (run ID depends on the Drive folder path).
+- `Kushagra_Tasks/README.md`, TASKS (K7 status).
+
 ## 2026-11-30 (Kushagra, K7)
 
 - **K7 notebooks for the core runs:** `Kushagra_Tasks/K7/K7_Core_Runs_{Kushagra,Rohit,Jatin}.ipynb`, one per person, and `Kushagra_Tasks/K7/README.md` with the division of tasks and warnings. Kushagra (group account): RL+Bonus s0 (~8.4 h, stops at 9.75 runtime hours); Rohit: RL s0, RL+Target s0, RL+Bonus s1 (~25.5 h); Jatin: RL s1, RL+Target s1, 2-epoch RL s0 (~34.5 h). About 116 Colab units in total.
