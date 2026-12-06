@@ -1,0 +1,3 @@
+# Unzip this file into My Drive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/ (so the run is in runs/),
+# then run from the repo root (same code snapshot):
+python scripts/evaluate.py --config configs/rl_2epoch.yaml --set model.name=Qwen/Qwen2.5-3B-Instruct train.checkpoint_every=10 train.micro_batch=4 train.gradient_checkpointing=false train.prior_path=/content/drive/MyDrive/K7_Core_Runs/base_prior.json output_root=/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs generation.adapter_sync_dir=/content/live_adapters train.seed=0 run_name=rl_2epoch-s0 --condition "RL 2-epoch" --seed 0
