@@ -30,3 +30,6 @@ report/*.out
 # Rohit_Tasks/R2 run outputs (large; kept in Drive)
 Rohit_Tasks/R2/base-*/
 Rohit_Tasks/R2/prior/
+
+# Kushagra_Tasks/K7 share zips (360 MB each; the originals are in Drive)
+Kushagra_Tasks/K7/results/share/
