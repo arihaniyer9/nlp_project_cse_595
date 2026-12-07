@@ -2,6 +2,10 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-07 (Arihan)
+
+- **Presentation slides (A6):** `presentation/25-slides.pptx`, on the course template, 8 slides for the 5-minute talk (title, introduction, relation to previous work, methods, two results slides, plan, thanks), with speaker notes naming a suggested speaker and timing per slide. Numbers come from `Rohit_Tasks/R6/results.json` (eval, judged grading): regret Base 0.141, Base-recal 0.140, RL 0.100, RL+Target 0.102, RL+Bonus 0.065, RL 2-epoch 0.087; H1 not testable (its precondition fails: RL+Target − RL regret +0.002 [−0.006, 0.009]), H2 not supported (RL+Bonus shifts b, RL+Target not closer to v/w = 1), H3 not supported. The answer-rate chart shows RL+Target seed 1 against seed 0 (per-seed utility answer rates in `results.json`); that seed's training answer rate fell from 0.28 to 0.11 from step 45 (`Kushagra_Tasks/K7/results/Qwen2.5-3B-Instruct/k7_jatin_report.md`).
+
 ## 2026-12-07 (Rohit, R6)
 
 - **R6 done: every core run evaluated** (Colab L4, judge Qwen2.5-7B-Instruct): RL, RL+Target and RL+Bonus seeds 0 and 1, plus RL 2-epoch seed 0, each at its final checkpoint (step 250), on eval (2,000 questions) and dev (1,000 questions, `--skip-utility`).
