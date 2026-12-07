@@ -1,0 +1,22 @@
+{
+ "platform": "Google Colab",
+ "who": "rohit",
+ "gpu": "NVIDIA L4",
+ "gpu_memory": "23034 MiB",
+ "driver": "580.82.07",
+ "ram_gb": 53.0,
+ "free_disk_gb": 236,
+ "python": "3.13.16",
+ "code": "main c87bc1a (2026-11-30, K6 selected configs)",
+ "packages": {
+  "vllm": "0.33.0",
+  "torch": "2.14.0",
+  "transformers": "5.20.2",
+  "peft": "0.22.0",
+  "tf": "0.1.0"
+ },
+ "pytest": {
+  "summary": "229 passed, 1 warning in 22.36s",
+  "failed": []
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "rl-s0-3f14ab88e8a4": {
+  "n_responses": 80000,
+  "answer": 0.2508,
+  "exact UNKNOWN": 0.7032,
+  "other UNKNOWN variant": 0.0461,
+  "answer_rate_token_t0.05": 0.4206,
+  "answer_rate_sampled_t0.05": 0.3544,
+  "answer_rate_token_t0.95": 0.1671,
+  "answer_rate_sampled_t0.95": 0.1376
+ },
+ "rl-s1-b5b6907ce150": {
+  "n_responses": 80000,
+  "answer": 0.2849,
+  "exact UNKNOWN": 0.6592,
+  "other UNKNOWN variant": 0.056,
+  "answer_rate_token_t0.05": 0.4357,
+  "answer_rate_sampled_t0.05": 0.3636,
+  "answer_rate_token_t0.95": 0.246,
+  "answer_rate_sampled_t0.95": 0.203
+ },
+ "rl_2epoch-s0-6f6b4077456b": {
+  "n_responses": 80000,
+  "answer": 0.3314,
+  "exact UNKNOWN": 0.6194,
+  "other UNKNOWN variant": 0.0491,
+  "answer_rate_token_t0.05": 0.5259,
+  "answer_rate_sampled_t0.05": 0.4545,
+  "answer_rate_token_t0.95": 0.2156,
+  "answer_rate_sampled_t0.95": 0.1806
+ },
+ "rl_bonus-s0-3a9edc9cf702": {
+  "n_responses": 80000,
+  "answer": 0.4356,
+  "exact UNKNOWN": 0.5126,
+  "other UNKNOWN variant": 0.0517,
+  "answer_rate_token_t0.05": 0.6422,
+  "answer_rate_sampled_t0.05": 0.5779,
+  "answer_rate_token_t0.95": 0.2898,
+  "answer_rate_sampled_t0.95": 0.2536
+ },
+ "rl_bonus-s1-aa6123e4f66d": {
+  "n_responses": 80000,
+  "answer": 0.3612,
+  "exact UNKNOWN": 0.6175,
+  "other UNKNOWN variant": 0.0214,
+  "answer_rate_token_t0.05": 0.4916,
+  "answer_rate_sampled_t0.05": 0.4664,
+  "answer_rate_token_t0.95": 0.2501,
+  "answer_rate_sampled_t0.95": 0.2349
+ },
+ "rl_target-s0-8a2aba41d1e5": {
+  "n_responses": 80000,
+  "answer": 0.3393,
+  "exact UNKNOWN": 0.4376,
+  "other UNKNOWN variant": 0.2231,
+  "answer_rate_token_t0.05": 0.667,
+  "answer_rate_sampled_t0.05": 0.4451,
+  "answer_rate_token_t0.95": 0.3973,
+  "answer_rate_sampled_t0.95": 0.1801
+ },
+ "rl_target-s1-f541e9696520": {
+  "n_responses": 80000,
+  "answer": 0.1207,
+  "exact UNKNOWN": 0.4678,
+  "other UNKNOWN variant": 0.4115,
+  "answer_rate_token_t0.05": 0.636,
+  "answer_rate_sampled_t0.05": 0.1658,
+  "answer_rate_token_t0.95": 0.3975,
+  "answer_rate_sampled_t0.95": 0.0605
+ },
+ "base-Qwen2.5-3B-Instruct": {
+  "n_responses": 80000,
+  "answer": 0.3732,
+  "exact UNKNOWN": 0.5938,
+  "other UNKNOWN variant": 0.033,
+  "answer_rate_token_t0.05": 0.507,
+  "answer_rate_sampled_t0.05": 0.461,
+  "answer_rate_token_t0.95": 0.3502,
+  "answer_rate_sampled_t0.95": 0.3222
+ }
+}

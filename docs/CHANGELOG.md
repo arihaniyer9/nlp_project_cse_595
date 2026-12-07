@@ -2,6 +2,23 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-07 (Arihan, local reproduction and behavior check)
+
+- **R6 reproduced locally.** With copies of every run's `eval/` and `eval_dev/` (Rohit's Drive) and Base's R2 folders, `scripts/aggregate_results.py` with R6's run list and settings gives a `results.json` identical to `Rohit_Tasks/R6/results.json` (959 of 959 values).
+- **New finding (issue 30): RL+Target abstains with "Unknown".** The preregistered metrics use the exact `UNKNOWN` token; the reward also accepts "Unknown". RL+Target's sampled responses use the variant 22% (s0) and 41% (s1) of the time (other runs 2–6%), so its token-based answer rate overstates how often it answers (t = 0.05: 0.67 / 0.64 token, 0.45 / 0.17 sampled).
+- **Exploratory behavior check** (`analysis/behavioral_check/`, not preregistered): regret recomputed with `answer_probs` replaced by the fraction of the 4 sampled utility responses that answer. RL+Target 0.124 [0.104, 0.145] (token-based 0.102), worse than RL (+0.025 [0.003, 0.047]); RL 0.099, RL+Bonus 0.063, RL 2-epoch 0.085, Base 0.136. Per seed, token-based: RL+Target 0.1025 / 0.1022, so the seed-1 collapse is invisible to the token metric; behavior: 0.106 / 0.143.
+- **Slides corrected:** slide 6 said the RL+Target seed-1 collapse pulls down the pooled RL+Target result; per seed, token-based regret is the same for both seeds. Slide 6 now states the "Unknown" loophole and the behavior-based regret; the plan slide lists the behavior check and that TAPS only needs its row added (J3 already evaluated it). `presentation/25-slides.pptx` rebuilt.
+- Docs: issue 30 in `Kushagra_Tasks/Issues_in_Repo.md`, README folder list (`analysis/`, `presentation/`).
+
+## 2026-12-07 (Arihan, K7/K8 close-out and J4 setup)
+
+- **K7 and K8 done.** Rohit's share of the core runs added from his Drive (`Rohit Tasks/R6/K7_Core_Runs`): training files (config, metrics, samples) of rl-s0, rl_target-s0 and rl_bonus-s1 in `Kushagra_Tasks/K7/results/Qwen2.5-3B-Instruct/runs/`, and his report, summary, environment, settings, runtime hours, compute log rows and training logs next to Jatin's and Kushagra's in `Kushagra_Tasks/K7/results/Qwen2.5-3B-Instruct/`. Each config reproduces its run ID and has the selected values (lr 2e-5; λ 0.3; δ 48.52229; KL 0.00125). All 7 core runs now have training files in the repo.
+- **Compute log:** Rohit's own rows for the same three runs (8.2, 8.8 and 8.4 GPU h). Total for the 7 core runs: about 68 GPU h.
+- **Finding:** RL+Target seed 0 also had 3 steps in a row under 5% answers (at step 210) before recovering to 0.28; seed 1 fell from step 45 and stayed low. Both RL+Target seeds were unstable during training; no RL or RL+Bonus run was.
+- **J4 (probes) on Kaggle:** no Colab units left, so the probe job runs on free Kaggle GPUs. It computes the train-split forced answers and caches hidden states for the six RL / RL+Target / RL+Bonus runs, keeping layers 28, 31 and 34 only (around Base's best layer 31; the layers J3 used for TAPS). The probe fit runs afterwards on CPU, once each run's `eval/` and `eval_dev/` counts are copied from Rohit's Drive. Fitting 3 layers instead of all is a deviation, to be recorded with the probe results.
+- **TASKS:** K7, K8 ticked; R5 and R6 ticked in `scripts/github/tasks_data.py` (they had been ticked only by hand in `docs/TASKS.md`, which `render_tasks.py` would overwrite); status lines for A6 and J4.
+- Verified locally that Rohit's R2 Base `eval/` and `eval_dev/` reproduce R6's Base numbers (regret 0.1408, recalibrated Base 0.1400).
+
 ## 2026-12-07 (Arihan)
 
 - **Presentation slides (A6):** `presentation/25-slides.pptx`, on the course template, 8 slides for the 5-minute talk (title, introduction, relation to previous work, methods, two results slides, plan, thanks), with speaker notes naming a suggested speaker and timing per slide. Numbers come from `Rohit_Tasks/R6/results.json` (eval, judged grading): regret Base 0.141, Base-recal 0.140, RL 0.100, RL+Target 0.102, RL+Bonus 0.065, RL 2-epoch 0.087; H1 not testable (its precondition fails: RL+Target − RL regret +0.002 [−0.006, 0.009]), H2 not supported (RL+Bonus shifts b, RL+Target not closer to v/w = 1), H3 not supported. The answer-rate chart shows RL+Target seed 1 against seed 0 (per-seed utility answer rates in `results.json`); that seed's training answer rate fell from 0.28 to 0.11 from step 45 (`Kushagra_Tasks/K7/results/Qwen2.5-3B-Instruct/k7_jatin_report.md`).

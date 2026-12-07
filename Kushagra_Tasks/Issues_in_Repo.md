@@ -2,7 +2,7 @@
 
 Issues found while working on K1–K6 and the A2 prompt review, starting from commit `1067d8b`. Fixes are on the branch `Kushagra_Task`; prompt and grading changes are also recorded as Deviations in [PREREGISTRATION.md](../PREREGISTRATION.md), and results are in [docs/RUNBOOK.md](../docs/RUNBOOK.md).
 
-Last updated: 2026-12-03. 5 open, 14 fixed, 10 documented or handled.
+Last updated: 2026-12-07. 6 open, 14 fixed, 10 documented or handled.
 
 ## Open (need a decision or a fix)
 
@@ -13,6 +13,7 @@ Last updated: 2026-12-03. 5 open, 14 fixed, 10 documented or handled.
 | 21 | Qwen2.5-1.5B Base shows no decrease in answer rate with t at step 1 of either K3 run (13–23% across t), and 20 steps of RL+Target don't create one | pilot (Gate G1 criterion 3) | **Open, pilot finding**: R3's readout fit (v > 0) is the real test |
 | 22 | A4 audit (2026-11-22): grading agrees with hand labels on 97.5% of 200 answers but overstates accuracy by ~1.5 points. Alias "contains" match accepts multi-answer responses that include the gold answer (2/200), and the judge accepted 2 related-but-wrong answers. | grading (`alias.py`, judge prompt) | **Open, for discussion** (Arihan): option to send alias matches that list several answers (" and ", "&", " or ", "/") to the judge instead; a change is a Deviation and must be checked on fresh answers |
 | 25 | **RL+Bonus varies a lot between runs of the same config.** The K6 RL+Bonus sweep run was trained twice with the same config and seed (the first run's files were lost when Drive was full): dev regret 0.0859 [0.0787, 0.0931] and then 0.0989 [0.0907, 0.1074]; dev answer rate 0.335 and 0.204; forced accuracy the same (0.371, 0.373). The other six sweep runs reproduced exactly. vLLM sampling on the GPU is not bit-reproducible, and RL+Bonus amplifies small differences: its reward is about 10–30 per step (δ ≈ 48.5) against about 0.05 for RL+Target, and its training answer rate moved between 0.09 and 0.62 within one run. | training dynamics (RL+Bonus) | **Open, for discussion**: with 2 seeds per condition, between-seed variance will be large for RL+Bonus and the H2 comparison; selection is unaffected (one config). Reported in `docs/sweeps.md` |
+| 30 | **RL+Target abstains with "Unknown", which the token-based metrics count as answering.** P(abstain) in every preregistered metric (regret, decomposition, readout) is the probability of the exact `UNKNOWN` token (PREREGISTRATION §4), while the reward and utility grading count any case or markdown variant as an abstention (Deviation 2026-11-19). The RL+Target loss only constrains the exact token, and RL+Target learned to abstain with "Unknown": 22% (s0) and 41% (s1) of its sampled eval responses, against 2–6% for every other run. Its token-based answer rate at t = 0.05 is 0.67 / 0.64, the sampled one 0.45 / 0.17. On sampled behavior RL+Target's regret is 0.124 [0.104, 0.145] (worse than RL, +0.025 [0.003, 0.047]); token-based 0.102. RL+Bonus stays best either way (0.063 vs 0.065). | metric definition vs reward (`tf.grading.alias.is_abstention`, PREREGISTRATION §4), RL+Target loss | **Open, for the report**: found 2026-12-07 by Arihan; exploratory check in `analysis/behavioral_check/`. The preregistered results stay primary; the report states the loophole and gives the behavior-based numbers as exploratory. |
 
 ## Fixed
 

@@ -1,0 +1,28 @@
+{
+ "who": "rohit",
+ "runs": [
+  "rl-s0",
+  "rl_target-s0",
+  "rl_bonus-s1"
+ ],
+ "overrides": [
+  "model.name=Qwen/Qwen2.5-3B-Instruct",
+  "train.checkpoint_every=10",
+  "train.micro_batch=4",
+  "train.gradient_checkpointing=false",
+  "train.prior_path=/content/drive/MyDrive/K7_Core_Runs/base_prior.json",
+  "output_root=/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs",
+  "generation.adapter_sync_dir=/content/live_adapters"
+ ],
+ "micro_batch": 4,
+ "prior": {
+  "alpha": 0.1695662375331935,
+  "beta": 0.2816492083122674,
+  "n": 8,
+  "n_questions": 8000,
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "graded_by": "alias"
+ },
+ "stop_after_hours": null,
+ "code": "main c87bc1a (2026-11-30, K6 selected configs)"
+}
