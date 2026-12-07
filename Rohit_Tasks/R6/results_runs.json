@@ -1,0 +1,57 @@
+{
+ "time": "Mon Dec  7 13:00:54 2026",
+ "runs": {
+  "rl_target-s0": {
+   "condition": "RL+Target",
+   "seed": 0,
+   "run_id": "rl_target-s0-8a2aba41d1e5",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s0-8a2aba41d1e5",
+   "config": "configs/rl_target_selected.yaml"
+  },
+  "rl-s0": {
+   "condition": "RL",
+   "seed": 0,
+   "run_id": "rl-s0-3f14ab88e8a4",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s0-3f14ab88e8a4",
+   "config": "configs/rl_selected.yaml"
+  },
+  "rl_bonus-s0": {
+   "condition": "RL+Bonus",
+   "seed": 0,
+   "run_id": "rl_bonus-s0-3a9edc9cf702",
+   "run_dir": "/content/drive/MyDrive/Kushagra Tasks/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s0-3a9edc9cf702",
+   "config": "configs/rl_bonus_selected.yaml"
+  },
+  "rl_target-s1": {
+   "condition": "RL+Target",
+   "seed": 1,
+   "run_id": "rl_target-s1-f541e9696520",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s1-f541e9696520",
+   "config": "configs/rl_target_selected.yaml"
+  },
+  "rl-s1": {
+   "condition": "RL",
+   "seed": 1,
+   "run_id": "rl-s1-b5b6907ce150",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s1-b5b6907ce150",
+   "config": "configs/rl_selected.yaml"
+  },
+  "rl_bonus-s1": {
+   "condition": "RL+Bonus",
+   "seed": 1,
+   "run_id": "rl_bonus-s1-aa6123e4f66d",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s1-aa6123e4f66d",
+   "config": "configs/rl_bonus_selected.yaml"
+  },
+  "rl_2epoch-s0": {
+   "condition": "RL 2-epoch",
+   "seed": 0,
+   "run_id": "rl_2epoch-s0-6f6b4077456b",
+   "run_dir": "/content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_2epoch-s0-6f6b4077456b",
+   "config": "configs/rl_2epoch.yaml"
+  }
+ },
+ "base": "/content/drive/MyDrive/Rohit Tasks/R2/base-Qwen2.5-3B-Instruct",
+ "prior": "/content/drive/MyDrive/Rohit Tasks/R6/K7_Core_Runs/base_prior.json",
+ "judge": "Qwen/Qwen2.5-7B-Instruct"
+}

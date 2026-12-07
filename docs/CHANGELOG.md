@@ -2,6 +2,15 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-07 (Rohit, R6)
+
+- **R6 done: every core run evaluated** (Colab L4, judge Qwen2.5-7B-Instruct): RL, RL+Target and RL+Bonus seeds 0 and 1, plus RL 2-epoch seed 0, each at its final checkpoint (step 250), on eval (2,000 questions) and dev (1,000 questions, `--skip-utility`).
+  - `Rohit_Tasks/R6/results.json` (eval, the file A5 and R7 read), `results_dev.json` (dev), `results_runs.json` (run IDs, Drive run folders, prior, judge), the evaluation and aggregation logs, and the notebook that ran (`R6_Evaluate.ipynb`, with outputs).
+  - Eval regret: Base 0.141, Base-recal 0.140, RL 0.100, RL+Target 0.102, RL+Bonus 0.065, RL 2-epoch 0.087. Dev agrees.
+  - H2 not supported, H3 not supported. H1 not testable until J4's `probes/eval_scores.npy` are in the run folders (then rerun Part 5); H4 not testable (no Conf runs).
+  - The per-run `eval/` and `eval_dev/` folders (forced counts that J4 needs) stay on Drive in the run folders listed in `results_runs.json`.
+- TASKS: R5 (tag `v-prereg` exists) and R6 ticked.
+
 ## 2026-12-03 (Kushagra, K7 run)
 
 - **K7 RL+Bonus seed 0 finished** (my share of the core runs, group Colab account, L4): 250/250 steps, no collapse, 8.3 GPU hours, run ID `rl_bonus-s0-3a9edc9cf702`, code main `c87bc1a` (`v-prereg`). The run resumed once from the step 80 checkpoint after a disconnect.

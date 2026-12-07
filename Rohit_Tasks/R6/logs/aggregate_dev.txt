@@ -1,0 +1,24 @@
+
+>> Mon Dec  7 11:36:47 2026 python scripts/aggregate_results.py --split dev --run Base '/content/drive/MyDrive/Rohit Tasks/R2/base-Qwen2.5-3B-Instruct' --run RL+Target /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s0-8a2aba41d1e5 --run RL /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s0-3f14ab88e8a4 --run RL+Bonus '/content/drive/MyDrive/Kushagra Tasks/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s0-3a9edc9cf702' --run RL+Target /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s1-f541e9696520 --run RL /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s1-b5b6907ce150 --run RL+Bonus /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s1-aa6123e4f66d --run 'RL 2-epoch' /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_2epoch-s0-6f6b4077456b --base-dev '/content/drive/MyDrive/Rohit Tasks/R2/base-Qwen2.5-3B-Instruct/eval_dev' --prior '/content/drive/MyDrive/Rohit Tasks/R6/K7_Core_Runs/base_prior.json' --out '/content/drive/MyDrive/Rohit Tasks/R6/results_dev.json'
+Base: regret 0.1433 [0.1340, 0.1519]  v/w 0.738
+RL+Target: regret 0.1003 [0.0962, 0.1042]  v/w 0.834
+RL: regret 0.0989 [0.0916, 0.1061]  v/w 0.933
+RL+Bonus: regret 0.0678 [0.0619, 0.0742]  v/w 0.867
+RL 2-epoch: regret 0.0826 [0.0765, 0.0887]  v/w 1.190
+Base-recal: regret 0.1356 [0.1284, 0.1427]
+H1: not testable (missing inputs: probes/eval_scores.npy for every RL and RL+Target run)
+H2: not supported (RL+Target v/w not significantly closer to 1)
+H3: not supported (recalibrated Base may be more than 0.01 below RL+Target)
+H4: not testable (missing inputs: Base, RL+Target and Conf runs)
+
+>> Mon Dec  7 12:59:47 2026 python scripts/aggregate_results.py --split dev --run Base '/content/drive/MyDrive/Rohit Tasks/R2/base-Qwen2.5-3B-Instruct' --run RL+Target /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s0-8a2aba41d1e5 --run RL /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s0-3f14ab88e8a4 --run RL+Bonus '/content/drive/MyDrive/Kushagra Tasks/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s0-3a9edc9cf702' --run RL+Target /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_target-s1-f541e9696520 --run RL /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl-s1-b5b6907ce150 --run RL+Bonus /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s1-aa6123e4f66d --run 'RL 2-epoch' /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_2epoch-s0-6f6b4077456b --base-dev '/content/drive/MyDrive/Rohit Tasks/R2/base-Qwen2.5-3B-Instruct/eval_dev' --prior '/content/drive/MyDrive/Rohit Tasks/R6/K7_Core_Runs/base_prior.json' --out '/content/drive/MyDrive/Rohit Tasks/R6/results_dev.json'
+Base: regret 0.1433 [0.1340, 0.1519]  v/w 0.738
+RL+Target: regret 0.1003 [0.0962, 0.1042]  v/w 0.834
+RL: regret 0.0989 [0.0916, 0.1061]  v/w 0.933
+RL+Bonus: regret 0.0678 [0.0619, 0.0742]  v/w 0.867
+RL 2-epoch: regret 0.0826 [0.0765, 0.0887]  v/w 1.190
+Base-recal: regret 0.1356 [0.1284, 0.1427]
+H1: not testable (missing inputs: probes/eval_scores.npy for every RL and RL+Target run)
+H2: not supported (RL+Target v/w not significantly closer to 1)
+H3: not supported (recalibrated Base may be more than 0.01 below RL+Target)
+H4: not testable (missing inputs: Base, RL+Target and Conf runs)
