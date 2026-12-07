@@ -57,7 +57,7 @@ TASKS = [
     dict(id="A6", owner="all", title="Presentation slides from final figures and hypothesis outcomes", dates="Dec 2–6", due="2026-12-06", ms="M5",
          labels=["area:report"], desc="Build the presentation for 2026-12-07 / 2026-12-09.",
          acc=["Draft by Dec 4", "Team dry run Dec 5", "Final by Dec 6"], deps=["A5", "R7"],
-         status="2026-12-07: slides in `presentation/25-slides.pptx` (course template, 8 slides, speaker notes) from `Rohit_Tasks/R6/results.json`"),
+         status="2026-12-07: slides in `presentation/25-slides.pptx` (course template, 9 slides with references, speaker notes) from `Rohit_Tasks/R6/results.json`; revised after team feedback"),
     dict(id="A7", owner="all", title="Final report: LaTeX setup, related work, figure integration, formatting", dates="Dec 9–16", due="2026-12-16", ms="M6",
          labels=["area:report"], desc="ACL template, bibliography, related work, figure and table integration, final formatting.",
          acc=["Report compiles", "All figures and tables generated from `outputs/`"], deps=["A6"]),

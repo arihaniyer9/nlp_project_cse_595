@@ -2,6 +2,10 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-07 (Arihan, slides revised)
+
+- **`presentation/25-slides.pptx` revised after team feedback** (9 slides): title is the proposal's title; related work is a neutral summary of the proposal's references in three groups (why models guess, training models to abstain, inside the model) with an "Our contributions" box; the methods slide defines regret and the decision readout with their formulas (rendered as images in TeX style); the regret chart and the token-vs-sampled answer-rate chart are matplotlib figures (no percentage callouts); the second results slide is framed by the research question instead of H1–H3; the plan slide is a status table of the remaining work (probes, TAPS row, "Unknown" write-up) plus what is not being done; new references slide with the proposal's 15 references. The earlier related-work slide cited Kadavath et al. (2022), which is not in the proposal; removed.
+
 ## 2026-12-07 (Arihan, local reproduction and behavior check)
 
 - **R6 reproduced locally.** With copies of every run's `eval/` and `eval_dev/` (Rohit's Drive) and Base's R2 folders, `scripts/aggregate_results.py` with R6's run list and settings gives a `results.json` identical to `Rohit_Tasks/R6/results.json` (959 of 959 values).
