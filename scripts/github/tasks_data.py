@@ -109,7 +109,7 @@ TASKS = [
     dict(id="J4", owner="jatin", title="Probes for every trained condition", dates="Nov 26–Dec 2", due="2026-12-02", ms="M4",
          labels=["area:probes"], desc="Cache states, fit probes, pick best dev layer, eval AUROC, transfer check.",
          acc=["Results table in `outputs/probes/`", "Per-layer CSVs in `outputs/probes/`"], deps=["K8"],
-         status="2026-12-07: no Colab units left; running on free Kaggle GPUs (Arihan): layers 28, 31, 34 only, RL / RL+Target / RL+Bonus × 2 seeds; probe fits wait for the runs' eval/ and eval_dev/ folders from Rohit's Drive"),
+         status="2026-12-07 (Arihan): probes fitted for RL, RL+Target, RL+Bonus × 2 seeds on layers 28, 31, 34 (Kaggle T4 hidden states; Deviation); eval AUROC 0.826–0.846; `analysis/probes/`. Base probe on the same layers pending (Kaggle)"),
     dict(id="J5", owner="jatin", title="Steering experiments and slope CIs", dates="Nov 30–Dec 4", due="2026-12-04", ms="M5",
          labels=["area:probes"], desc="`scripts/steer.py` at best layer ±1 for RL+Target and RL.",
          acc=["Steering results with slope CIs for RL+Target and RL"], deps=["J4"]),

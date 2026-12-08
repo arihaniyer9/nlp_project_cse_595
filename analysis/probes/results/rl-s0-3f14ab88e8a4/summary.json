@@ -1,0 +1,18 @@
+{
+ "best_layer": 31,
+ "dev_auroc": 0.8345711453227944,
+ "eval_auroc": 0.8272091122941352,
+ "C": 0.0001,
+ "transfer_auroc": {
+  "0.25": 0.7698328498924496,
+  "0.55": 0.7675422755721877,
+  "0.85": 0.7608293981760331
+ },
+ "layers_fitted": [
+  28,
+  31,
+  34
+ ],
+ "train_targets": "alias-graded counts, 8 forced answers per train question (Kaggle J4)",
+ "dev_eval_targets": "alias + judge graded counts, 32 forced answers per question (R6)"
+}

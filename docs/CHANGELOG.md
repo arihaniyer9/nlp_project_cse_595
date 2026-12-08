@@ -2,6 +2,13 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-07 (Arihan, J4 probes)
+
+- **J4 probes for the six core runs** (RL, RL+Target, RL+Bonus × 2 seeds), layers 28, 31 and 34 only (Deviation 2026-12-07). Train-split forced answers and hidden states computed on free Kaggle T4 GPUs (`v-prereg` code, about 40 min per run); probes fitted locally with `analysis/probes/fit_probes_sliced.py` (same objective and CV as `scripts/fit_probes.py`, layer numbers kept). Best layer 31 for RL and RL+Bonus, 28 for RL+Target; eval AUROC 0.826–0.846 per run. Per-run results in `analysis/probes/results/`, summary in `analysis/probes/README.md`.
+- **Aggregation with probe scores** (`analysis/probes/results_with_probes.json`): condition eval AUROC RL 0.826 [0.815, 0.837], RL+Target 0.842 [0.831, 0.852], RL+Bonus 0.838 [0.823, 0.852]. H1 stays "not testable" (precondition: RL+Target does not beat RL on regret); its probe input AUROC(RL+Target) − AUROC(RL) = +0.015 [0.008, 0.023]. Every trained model's dev AUROC is within about +0.02 of Base's (J1, 0.833).
+- **Base probe pending:** Base's train counts (`base_train_k.npy`, R2) obtained; Base hidden states on layers 28, 31, 34 are being cached on Kaggle for a paired AUROC comparison with Base on the eval questions.
+- Deviation row (probes on 3 layers; steering, Conf/H4 and patching not run); TASKS J4 status; README folder list.
+
 ## 2026-12-07 (Arihan, slides revised)
 
 - **`presentation/25-slides.pptx` revised after team feedback** (9 slides): title is the proposal's title; related work is a neutral summary of the proposal's references in three groups (why models guess, training models to abstain, inside the model) with an "Our contributions" box; the methods slide defines regret and the decision readout with their formulas (rendered as images in TeX style); the regret chart and the token-vs-sampled answer-rate chart are matplotlib figures (no percentage callouts); the second results slide is framed by the research question instead of H1–H3; the plan slide is a status table of the remaining work (probes, TAPS row, "Unknown" write-up) plus what is not being done; new references slide with the proposal's 15 references. The earlier related-work slide cited Kadavath et al. (2022), which is not in the proposal; removed.
