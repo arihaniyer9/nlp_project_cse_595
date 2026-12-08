@@ -15,17 +15,29 @@ Added 2026-12-07 (Arihan). Protocol as in PREREGISTRATION §16 and `scripts/fit_
 | RL s0 / s1 | 31 / 31 | 0.835 / 0.833 | 0.827 / 0.826 | 0.77 / 0.77 / 0.76 · 0.76 / 0.76 / 0.76 |
 | RL+Target s0 / s1 | 28 / 28 | 0.850 / 0.842 | 0.842 / 0.842 | 0.84 / 0.84 / 0.84 · 0.84 / 0.84 / 0.84 |
 | RL+Bonus s0 / s1 | 31 / 31 | 0.837 / 0.846 | 0.829 / 0.846 | 0.78 / 0.77 / 0.76 · 0.81 / 0.81 / 0.81 |
+| Base (same pipeline) | 31 | 0.833 | 0.819 | 0.75 / 0.75 / 0.74 |
 
-Reference: Base (J1, dev only) best layer 31, dev AUROC 0.833 (layers 28 / 31 / 34: 0.827 / 0.833 / 0.817); TAPS (J3) best layer 28, dev 0.847, eval 0.838.
+Base was cached on Kaggle with the same code (no adapter) and fitted with R2's train counts (`base_train_k.npy`); its dev AUROCs (0.8266 / 0.8330 / 0.8170 at layers 28 / 31 / 34) reproduce J1's, which checks the Kaggle pipeline. TAPS (J3): best layer 28, dev 0.847, eval 0.838.
 
 Condition-level eval AUROC (mean over seeds, 90% bootstrap CI over seeds and questions; `results_with_probes.json`): RL 0.826 [0.815, 0.837], RL+Target 0.842 [0.831, 0.852], RL+Bonus 0.838 [0.823, 0.852].
 
 - **H1 stays "not testable"**: its precondition (RL+Target has lower regret than RL) fails, 0.002 [−0.006, 0.009]. Its probe input is reported anyway: AUROC(RL+Target) − AUROC(RL) = +0.015 [0.008, 0.023], which would be "inconclusive" under the H1 rule (the CI is neither inside nor outside ±0.02).
-- Descriptively, every trained model's dev AUROC is within about +0.02 of Base's (0.833), while the readout's v and w roughly double with training (`Rohit_Tasks/R6/results.json`). A paired comparison with Base on the eval questions needs Base's probe on the same layers (Base hidden states being cached on Kaggle; Base train counts from R2 `base_train_k.npy`).
+- **Paired comparison with Base** (descriptive, `compare_to_base.py` → `auroc_vs_base.json`; two-level bootstrap, B = 2,000, 90% CIs, the proposal's ±0.02 margin):
+
+  | Condition | Eval AUROC | Minus Base | vs ±0.02 |
+  |---|---|---|---|
+  | Base | 0.820 [0.807, 0.831] | – | – |
+  | RL | 0.827 [0.815, 0.837] | +0.007 [+0.003, +0.011] | within (unchanged) |
+  | RL+Target | 0.842 [0.831, 0.852] | +0.022 [+0.013, +0.032] | inconclusive |
+  | RL+Bonus | 0.838 [0.823, 0.852] | +0.018 [+0.006, +0.032] | inconclusive |
+
+  The aggregation's preregistered secondary result, AUROC(RL+Target) − AUROC(Base), gives the same +0.022 [0.013, 0.032]. Training changes probe AUROC by at most about +0.02–0.03, while the readout's v and w roughly double (`Rohit_Tasks/R6/results.json`). See also `analysis/probe_policy/` (what a probe-readout policy on each model's own states achieves).
 - Transfer: probes trained on threshold-free states keep their AUROC on threshold-prompt states for RL+Target (0.84) but lose 0.04–0.07 for RL and RL+Bonus.
 
 ## Files
 
 - `fit_probes_sliced.py`: the fitting script (inputs: Kaggle output and R6 eval counts).
 - `results/<run_id>/auroc_by_layer.csv`, `results/<run_id>/summary.json`: per-run probe results.
-- `results_with_probes.json`: aggregation with probe scores (secondary readout, probe AUROC per condition, H1 inputs).
+- `results_with_probes.json`: aggregation with probe scores, including Base's (secondary readout, probe AUROC per condition, H1 inputs).
+- `compare_to_base.py`, `auroc_vs_base.json`: paired AUROC differences to Base.
+- `results/base-Qwen2.5-3B-Instruct/`: Base's probe on the same layers.

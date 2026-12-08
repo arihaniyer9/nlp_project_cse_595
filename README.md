@@ -36,7 +36,7 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 ├── PREREGISTRATION.md        frozen specification and hypotheses (2026-11-12; deviations listed at the end)
 ├── Work_Distribution_and_Dependency.md   work per member, task order and dependencies
 ├── Kushagra_Tasks/           Kushagra's task notebooks (K1, K3–K7), results summaries, notes and change log
-├── analysis/                 behavioral_check/ (exploratory: regret from sampled behavior), probes/ (J4 probe fits on layers 28, 31, 34)
+├── analysis/                 final_results.json (all conditions incl. TAPS), probes/ (J4), probe_policy/ and behavioral_check/ (exploratory)
 ├── presentation/             25-slides.pptx (course presentation)
 ├── configs/                  base.yaml, one YAML per condition, *_selected.yaml (K6 winners), sweeps/, pilot/, checks/
 ├── data/splits/              question IDs per split (IDs only)
