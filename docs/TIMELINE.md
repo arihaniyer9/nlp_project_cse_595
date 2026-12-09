@@ -2,7 +2,7 @@
 
 Project dates: 2026-11-12 to 2026-12-16. Presentations: 2026-12-07 (Mon) and 2026-12-09 (Wed); the slot is not yet known, so everything is ready by 2026-12-07. Final report: 2026-12-16. Thanksgiving is 2026-11-26: all core training runs are queued by 2026-11-25.
 
-## Status (updated 2026-11-29)
+## Status (updated 2026-12-09)
 
 | Item | Planned | Status |
 |---|---|---|
@@ -12,6 +12,11 @@ Project dates: 2026-11-12 to 2026-12-16. Presentations: 2026-12-07 (Mon) and 202
 | K3 / J2 training loop | Nov 21 | J2 done Nov 23: 20-step sanity runs on Qwen2.5-3B; plain RL collapses to always-abstain on 3B as on 1.5B, RL+Target does not (team decision needed before K6). J3 (TAPS run) done Nov 23. **Decided Nov 29:** a KL term in all RL conditions (Deviation; in a 30-step check on 3B it kept the answer rate at 0.33 where the same run without it fell to 0.08). |
 | G2 core runs queued | Nov 25 | **Missed** (Nov 25 and Nov 27). Proposed new target **Dec 1**: K5 rerun with the KL term (~1 GPU h), then K6 sweeps (~11 GPU h), then `v-prereg` and the first core run. **Nov 30:** K5 and K6 done (δ 48.52229; selected lr 2e-5, λ 0.3; `docs/sweeps.md`). Still needed before the first core run: the `v-prereg` tag and compute (below). |
 | Compute for M4 | Dec 2 | **At risk.** With the KL term a 3B step takes ~116–122 s on an L4. Still to run: K5 30 + K6 350 + core 3 × 2 seeds × 250 + 2-epoch RL 500 = 2,380 steps ≈ 77 GPU h ≈ 130 units (an L4 costs ~1.7 units/h; the account has ~100 per month), before evaluation. On one GPU, runs started Dec 1 finish ~Dec 4–5 at the earliest. Needs a team decision: more units or a second account, and/or dropping or shortening the 2-epoch RL check (16 h). **Nov 30:** K5 and K6 used ~12 GPU h; 2,000 steps remain (≈ 67 GPU h ≈ 115 units) and the shared account has 17 units left, enough for about one run. |
+
+| G2 core runs and M4 | Nov 25 / Dec 2 | **Done late.** `v-prereg` tagged on `c87bc1a` (Nov 30); the 7 core runs trained Dec 3–5 on three Colab accounts (~68 GPU h); R6 evaluated all of them Dec 7 (`Rohit_Tasks/R6/results.json`); the shared account ran out of units. |
+| J4 probes | Dec 2 | **Done Dec 7** on free Kaggle T4 GPUs, layers 28, 31, 34 only (Deviation 2026-12-07), for Base and the six RL / RL+Target / RL+Bonus runs (`analysis/probes/`). TAPS (J3) added to the results (`analysis/final_results.json`). |
+| M5 hypotheses and presentation | Dec 6 | H1 not testable (precondition fails), H2 and H3 not supported, H4 not run. Exploratory: probe AUROC changes little vs Base while the readout's v and w roughly double; a probe-readout policy on Base's hidden states reaches regret 0.050; RL+Target abstains with "Unknown" (issue 30); per-seed check done Dec 9. Slides final (`presentation/25-slides.pdf`). Steering (J5), patching (J6) and Conf/H4 (R8) not run: no compute. |
+| M6 final report | Dec 16 | In progress. |
 
 Compute moved from the cluster to one shared Colab Pro account (L4, about 100 units per month); see RUNBOOK section 1.
 

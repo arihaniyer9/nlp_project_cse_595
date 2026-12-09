@@ -226,6 +226,14 @@ python scripts/aggregate_results.py --run Base outputs/base-<model> --run RL out
 python scripts/make_figures.py --results outputs/results.json
 ```
 
+### J4 probes as run (Kaggle, 2026-12-07)
+
+No Colab units were left, so the probe states were computed on free Kaggle T4 GPUs (30 GPU h per week):
+
+1. Kaggle dataset (private): the code snapshot (`Kushagra_Tasks/K7/nlp_project_cse_595.zip`, `v-prereg`), `base_prior.json`, and per run `config.json` and `checkpoints/step_00250/adapter/`.
+2. Notebook (cell 1: unpack and install with the K7 package versions; cell 2: per run `evaluate.py --split train --k-forced 8 --skip-utility` and `cache_probes.py`, keeping layers 28, 31, 34). Each run's `config.json` is written back as a YAML config so the run ID reproduces, and the Drive paths in it are recreated as symlinks. About 40 min per run on a T4; Base (`cache_probes.py --base`) about 15 min.
+3. Locally (CPU): `analysis/probes/fit_probes_sliced.py` (needs each run's `eval/` and `eval_dev/` from R6 and the Kaggle output), then `scripts/aggregate_results.py` as in R6 with `--run TAPS <taps run dir>` added, `analysis/probes/compare_to_base.py`, `analysis/probes/per_seed.py`, `analysis/probe_policy/probe_policy.py`, `analysis/behavioral_check/behavioral_check.py`.
+
 ## 7. Pilot gate report (R3) and grading audit (A4)
 
 Both run on CPU from the R2 Base outputs (Rohit's Drive: `base-<model>/eval_dev/` and `prior/<model>/`).

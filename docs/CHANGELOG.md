@@ -2,6 +2,12 @@
 
 Dated log of every change to the repository: who, what, and where. Method changes are also recorded in the Deviations table of PREREGISTRATION.md; task status is in docs/TASKS.md.
 
+## 2026-12-09 (Arihan, per-seed check and final docs)
+
+- **Per-seed check** (`analysis/probes/per_seed.py` → `per_seed.json`): readout and regret per seed (from the per-seed aggregations in `analysis/behavioral_check/`) and probe AUROC minus Base per run (paired bootstrap). Holds in both seeds: v and w rise above Base in every run; probe AUROC gains over Base are +0.006 to +0.027 (RL within ±0.02 in both seeds); RL+Bonus has the lowest regret (0.068 / 0.063); RL leans toward abstaining. Does not hold per seed: v/w near 1 (seed 0: 0.94–1.18, seed 1: 0.77–0.80) and RL+Bonus having no bias (b = −0.40 / +0.40). Table in `analysis/probes/README.md`.
+- **Final slides:** `presentation/25-slides.pdf`, the team's edited version of the generated deck (title with full names, simplified research-question, methods and results slides, "Unknown" caveat, Base probe-policy line, remaining and future work). `presentation/25-slides.pptx` stays as the earlier generated draft.
+- **Docs brought up to date:** TIMELINE status (G2/M4 done late, J4 done, M5 outcomes, M6 in progress); README results summary, layout and documentation list; DESIGN (probes as run: layers 28, 31, 34; steering not run); RUNBOOK (J4 on Kaggle and the local analysis scripts); issues 25 (RL+Bonus b flips sign across seeds) and 30 (the fix: sum the three abstain tokens or make the reward strict); TASKS (A6 done; status lines for A5, R7, J5, J6, R8).
+
 ## 2026-12-07 (Arihan, Base probe, TAPS row, probe-readout policies)
 
 - **Base probe on layers 28, 31, 34** (Kaggle, same code, no adapter; R2 `base_train_k.npy`): dev AUROC 0.8266 / 0.8330 / 0.8170, reproducing J1; eval AUROC 0.819. **Paired AUROC difference to Base** (`analysis/probes/compare_to_base.py`, two-level bootstrap): RL +0.007 [0.003, 0.011] (within ±0.02), RL+Target +0.022 [0.013, 0.032], RL+Bonus +0.018 [0.006, 0.032] (both inconclusive against ±0.02). The aggregation's preregistered secondary AUROC(RL+Target) − AUROC(Base) agrees.

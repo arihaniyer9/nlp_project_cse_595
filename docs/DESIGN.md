@@ -150,6 +150,7 @@ Reported: $v/w$ (primary), $w$, $b$, held-out NLL, answer rates.
 - **Metric:** weighted AUROC on eval; best layer by dev AUROC (`fit_all_layers`).
 - **Transfer:** the best probe applied to threshold-prompt states (`tf.probes.transfer`).
 - **TAPS selector:** Platt scaling of best-layer probe scores on dev; $a_q(t) = \mathbb{1}[\hat P(\text{correct}) \ge t]$ (`scripts/taps_select.py`).
+- **As run (Deviation 2026-12-07):** for the core runs and Base, states were cached for layers 28, 31 and 34 only (Kaggle T4) and fitted with `analysis/probes/fit_probes_sliced.py` (same objective and CV); the best layer is chosen among these. Steering (section 7) was not run.
 
 ## 7. Steering
 

@@ -37,7 +37,7 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 ├── Work_Distribution_and_Dependency.md   work per member, task order and dependencies
 ├── Kushagra_Tasks/           Kushagra's task notebooks (K1, K3–K7), results summaries, notes and change log
 ├── analysis/                 final_results.json (all conditions incl. TAPS), probes/ (J4), probe_policy/ and behavioral_check/ (exploratory)
-├── presentation/             25-slides.pptx (course presentation)
+├── presentation/             25-slides.pdf (final presented deck), 25-slides.pptx (earlier generated draft)
 ├── configs/                  base.yaml, one YAML per condition, *_selected.yaml (K6 winners), sweeps/, pilot/, checks/
 ├── data/splits/              question IDs per split (IDs only)
 ├── docs/                     DESIGN, TASKS, TIMELINE, CONTRIBUTING, RUNBOOK, CHANGELOG, pilot_report, grading_audit/, meetings/
@@ -59,6 +59,14 @@ Environment setup (Slurm cluster or Google Colab Pro) and job submission: [docs/
 │   └── pilot/                Gate G1 criteria, Base readout CI, report
 └── tests/                    CPU unit tests (no model downloads)
 ```
+
+## Results (December 2026)
+
+- All core runs evaluated: `Rohit_Tasks/R6/results.json`; with every condition (incl. TAPS) and probe scores: `analysis/final_results.json`.
+- Eval regret: Base 0.141, recalibrated Base 0.140, RL 0.100, RL+Target 0.102, RL 2-epoch 0.087, RL+Bonus 0.065, TAPS 0.051.
+- Hypotheses (preregistered rules): H1 not testable, H2 not supported, H3 not supported, H4 not run.
+- Knowing vs acting (descriptive): probe AUROC changes little from Base (+0.007 to +0.022) while the readout's v and w roughly double; a probe-readout policy on Base's own hidden states reaches regret 0.050 (`analysis/probes/`, `analysis/probe_policy/`).
+- RL+Target abstains with "Unknown", which the token-based metrics count as answering (issue 30, `analysis/behavioral_check/`).
 
 ## Team
 
@@ -92,5 +100,7 @@ Details: [docs/TIMELINE.md](docs/TIMELINE.md). Per-member tasks: [docs/TASKS.md]
 - [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md): branches, reviews, configs, logging rules
 - [docs/RUNBOOK.md](docs/RUNBOOK.md): environment, jobs, resuming, outputs, gate report and grading audit
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): dated log of every change
-- [docs/pilot_report.md](docs/pilot_report.md): Gate G1 report (draft)
+- [docs/pilot_report.md](docs/pilot_report.md): Gate G1 report
+- [docs/compute_log.md](docs/compute_log.md): one row per training job
+- [analysis/](analysis/): final aggregation, probes and exploratory analyses (each folder has a README)
 - [docs/grading_audit/](docs/grading_audit/): A4 sample and labelling guide

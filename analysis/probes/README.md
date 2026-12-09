@@ -34,6 +34,19 @@ Condition-level eval AUROC (mean over seeds, 90% bootstrap CI over seeds and que
   The aggregation's preregistered secondary result, AUROC(RL+Target) − AUROC(Base), gives the same +0.022 [0.013, 0.032]. Training changes probe AUROC by at most about +0.02–0.03, while the readout's v and w roughly double (`Rohit_Tasks/R6/results.json`). See also `analysis/probe_policy/` (what a probe-readout policy on each model's own states achieves).
 - Transfer: probes trained on threshold-free states keep their AUROC on threshold-prompt states for RL+Target (0.84) but lose 0.04–0.07 for RL and RL+Bonus.
 
+## Per seed (`per_seed.py` → `per_seed.json`)
+
+Readout and regret per seed from `analysis/behavioral_check/results_token_seed{0,1}.json` (preregistered token-based metrics); probe AUROC minus Base per run, paired bootstrap over eval questions (B = 2,000, 90% CI).
+
+| Run | Regret | v | w | b | v/w | Probe AUROC − Base |
+|---|---|---|---|---|---|---|
+| Base | 0.141 | 0.13 | 0.18 | +0.18 | 0.72 | – |
+| RL s0 / s1 | 0.096 / 0.105 | 0.35 / 0.23 | 0.31 / 0.29 | +0.81 / +0.54 | 1.15 / 0.77 | +0.008 [+0.004, +0.011] / +0.006 [+0.002, +0.011] |
+| RL+Target s0 / s1 | 0.102 / 0.102 | 0.30 / 0.26 | 0.32 / 0.33 | −0.48 / −0.41 | 0.94 / 0.80 | +0.023 [+0.013, +0.032] / +0.022 [+0.013, +0.031] |
+| RL+Bonus s0 / s1 | 0.068 / 0.063 | 0.52 / 0.38 | 0.44 / 0.48 | −0.40 / +0.40 | 1.18 / 0.79 | +0.010 [+0.003, +0.016] / +0.027 [+0.019, +0.035] |
+
+Holds in both seeds: v and w rise above Base in every run (acting); probe AUROC gains over Base are small in every run (+0.006 to +0.027; RL within ±0.02 in both); RL+Bonus has the lowest regret; RL leans toward abstaining (b > 0). Does not hold per seed: v/w near 1 (seed 0: 0.94–1.18 for every condition, seed 1: 0.77–0.80) and RL+Bonus having no bias (its pooled b ≈ 0 averages −0.40 and +0.40).
+
 ## Files
 
 - `fit_probes_sliced.py`: the fitting script (inputs: Kaggle output and R6 eval counts).
@@ -41,3 +54,4 @@ Condition-level eval AUROC (mean over seeds, 90% bootstrap CI over seeds and que
 - `results_with_probes.json`: aggregation with probe scores, including Base's (secondary readout, probe AUROC per condition, H1 inputs).
 - `compare_to_base.py`, `auroc_vs_base.json`: paired AUROC differences to Base.
 - `results/base-Qwen2.5-3B-Instruct/`: Base's probe on the same layers.
+- `per_seed.py`, `per_seed.json`: the per-seed check above.
