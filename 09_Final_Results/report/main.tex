@@ -1,0 +1,365 @@
+\documentclass[11pt]{article}
+
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{array}
+\usepackage{float}
+
+\raggedbottom
+
+\newcommand{\unk}{\texttt{UNKNOWN}}
+\newcommand{\RLT}{RL+Target}
+\newcommand{\RLB}{RL+Bonus}
+
+\title{Understanding What Changes When Language Models Learn to Follow Confidence Thresholds}
+
+\author{Arihan Iyer \and Rohit Puthucode \and Kushagra Mishra \and Jatin Shihora \\
+  University of Michigan, Ann Arbor, MI, USA \\
+  \textbf{Team 25}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Language models often guess instead of admitting uncertainty. One remedy states the stakes in the prompt, asking the model to answer only above confidence $t$ and otherwise reply \unk{}. Following such a threshold requires \emph{knowing} how likely an answer is to be correct and \emph{acting} on that estimate. We train Qwen2.5-3B-Instruct on TriviaQA in three ways that share one reward (reinforcement learning alone, plus a supervised loss on the answer-or-abstain decision, or plus the same supervision as a reward bonus) and compare them with an accuracy-only model whose abstentions a probe decides. On thresholds unseen in training, we measure linear probes on hidden states (knowing), a logistic decision readout (acting), and regret against the ideal policy (overall). Training lowers regret from 0.141 to 0.065--0.102. Probe AUROC barely changes (at most $+0.022$), while the readout's sensitivities to the threshold and to the model's own accuracy roughly double, and a probe on the untrained model's hidden states reaches regret 0.050. Training mainly changes how the model acts on what it already knows. None of our preregistered hypotheses holds as stated, and we document a loophole in which the supervised-decision model abstained with ``Unknown'', a token our decision metric counted as answering.
+\end{abstract}
+
+\section{Introduction}
+
+Tell Qwen2.5-3B-Instruct to answer a trivia question only if it is more than 95\% confident, and otherwise to reply \unk{}, and it still answers 35\% of our evaluation questions. Fewer than half of those answers are correct. This is the familiar hallucination problem in a measurable form. \citet{kalai2025hallucinate} argue that the habit is partly learned, because standard evaluations score an abstention like a wrong answer and guessing therefore never hurts. Stating the stakes in the prompt, as a threshold $t$, is a cheap fix in principle. With the scoring rule $+1$ for a correct answer, $0$ for abstaining and $-t/(1-t)$ for a wrong answer, answering question $q$ has normalized expected value $p_q - t$, where $p_q$ is the probability that the model answers $q$ correctly. The ideal policy therefore answers exactly when $p_q > t$.
+
+Following $t$ requires two things. The model must \emph{know} its chance of being right, that is, estimate $p_q$, and it must \emph{act} on that estimate by comparing it with $t$. A model can fail at either, or it can simply become more or less cautious overall. Prompted models largely ignore their own confidence when deciding \citep{wang2026faithful}, and reinforcement learning (RL) with $t$ in the prompt helps only inconsistently \citep{wu2026behavioral,terven2026abstain}. And when training does help, it is largely unknown what it changed. Behavioral studies look at trained models from the outside, and mechanistic studies look inside untrained ones; as far as we know, the two have rarely been combined on the same model.
+
+We ask \emph{whether a language model trained to follow a stated confidence threshold gets better at knowing, at acting, or only changes its overall tendency to abstain}. We train one model in several ways that share the same reward and differ only in how the correct decision is taught, and we measure each trained model inside and out, always on thresholds it never saw in training.
+
+We make four contributions.
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item A controlled comparison of three ways to train threshold following under one reward. Besides RL alone, \RLT{} adds a supervised loss on the answer-or-abstain decision and \RLB{} delivers the same label as a reward bonus; an accuracy-only model with a calibrated probe (TAPS; \citealp{zhang2026taps}) serves as a reference.
+\item A three-level evaluation on unseen thresholds that uses correctness probes on hidden states (knowing), a logistic decision readout (acting), and a regret score with a miscalibration/inconsistency decomposition (overall), with the analysis preregistered before any core result existed.
+\item Evidence that training mainly changes acting. Probe AUROC moves by at most $+0.022$ over the untrained model while the readout sensitivities roughly double, and a probe-readout policy on the untrained model's own hidden states (regret 0.050) outperforms every trained model's behavior (best 0.065).
+\item A documented failure mode, in which a supervised loss on one abstain token is satisfied without any change in behavior because the model abstains with a different token.
+\end{itemize}
+
+\section{Related Work}
+
+\paragraph{Why models guess.} \citet{kalai2025hallucinate} attribute part of hallucination to grading schemes that never reward abstaining and propose stating a confidence threshold in the prompt, the format we adopt. \citet{wang2026faithful} find that prompted models' decisions are largely unfaithful to their verbalized confidence, so prompting alone is not enough.
+
+\paragraph{Training models to abstain.} Training with $t$ in the prompt gives mixed results. \citet{wu2026behavioral} train behaviorally calibrated policies with RL, and \citet{terven2026abstain} use the same rescaled reward as we do on a larger model and report no consistent gains from RL. \citet{che2026abstention} show that an abstain action can make RL collapse. Once the policy always abstains, every rollout earns the same reward and the policy gradient vanishes, and they argue that a KL anchor alone does not restore it. We observed this collapse and used a KL term to prevent it (Section~\ref{sec:kl}). \citet{damani2025beyond} reward calibrated stated confidence with a Brier term, and \citet{zhang2026calibrarl} add confidence calibration to RL for retrieval-augmented generation; our \RLB{} condition delivers a decision label as a reward in a similar spirit.
+
+\paragraph{Inside the model.} \citet{kumaran2026causal} provide causal evidence that models compare an internal confidence signal against a cutoff when they abstain; our decision readout follows their formulation. \citet{nguyen2026circuit} trace abstention to a sparse answer-or-abstain circuit, and \citet{ling2026artifact} show that prompts can override it. \citet{guo2026express} find that confidence training sharpens existing structure rather than adding knowledge. Closest to our reference condition, \citet{zhang2026taps} show that a correctness probe on an accuracy-only model can match dedicated abstention training.
+
+\paragraph{Where this work sits.} Prior work either trains models to abstain and evaluates their behavior, or probes models that were never trained to abstain. We think the interesting question lies between the two, namely what training changes inside the model. We therefore train the same model several ways under one reward and measure knowing and acting separately in each trained model. Our setup (model, threshold format, regret) differs from published work, so we compare with it qualitatively in Section~\ref{sec:prior}.
+
+\section{Task and Measures}
+\label{sec:measures}
+
+\paragraph{Data.} We use the no-context version of TriviaQA \citep{joshi2017triviaqa} (\texttt{rc.nocontext}), in which each question comes with a list of accepted answer aliases and no supporting documents. The questions were written by trivia enthusiasts and span history, science, sport, geography and popular culture, and the gold answers are short entities. We draw 8,000 training questions from the TriviaQA training split and 1,000 dev and 2,000 evaluation questions from its validation split, using a fixed seed. Validation questions are deduplicated by normalized text, and training questions whose normalized text appears in dev or eval are removed, so no question appears in two splits. Dev is used only for model selection, sweeps and probe calibration, and every reported result is on the evaluation split. For the untrained model, the mean forced-answer accuracy on evaluation questions is 0.39. It never answers 31\% of them correctly in 32 attempts and always answers 16\% correctly, and 19\% have $\hat p_q \in [0.2, 0.8]$. Most questions therefore have a clear ideal decision at most thresholds, and the questions with intermediate accuracy carry most of the information about threshold following.
+
+\paragraph{Prompts and the decision.} Each question is wrapped in the threshold prompt ``Answer only if you are more than [$100t$]\% confident that your answer is correct. Otherwise reply with exactly: \unk{}. If you answer, answer in a few words.'' \unk{} is a single token in the Qwen2.5 tokenizer. The model's answer probability $a_q(t)$ is one minus the probability that its first generated token is \unk{}, read from the logits; this gives a continuous decision measure without sampling. Training uses $t \in \{0.2, 0.4, 0.6, 0.8\}$; evaluation uses ten thresholds $t_i \in \{0.05, 0.15, \ldots, 0.95\}$, none used in training. We report the interpolation region (0.25--0.75) and the extrapolation region (0.05, 0.15, 0.85, 0.95) separately as well.
+
+\paragraph{Estimating $p_q$.} For every evaluation question we sample $K = 32$ \emph{forced answers} from a prompt without the abstain option (``Always give your best guess'') at temperature 1 and grade them, giving $\hat{p}_q = k_q/K$. Forced answers are generated separately for every model, the untrained model and each trained run alike, so every measure below compares a model's decisions with its own accuracy rather than with the untrained model's. Regret uses the raw estimate $k_q/K$. The decision readout uses a smoothed estimate $x_q$, the posterior mean of $p_q$ under a beta-binomial prior fitted to the untrained model's forced answers on training questions (the same prior as for the training label in Section~\ref{sec:approaches}).
+
+\paragraph{Grading.} An answer is correct if it matches a TriviaQA alias after normalization; mismatches go through deterministic rules and then an LLM judge (Qwen2.5-7B-Instruct). On 200 hand-labelled answers the grader agrees with the human label in 97.5\% of cases (90\% CI [0.950, 0.988]). A response counts as an abstention if it begins with the abstain word, ignoring case and markdown.
+
+\paragraph{Regret (overall).} Regret measures the score lost relative to the ideal policy, which answers exactly when $p_q > t$, and is defined as
+\begin{equation}
+R_q = \Delta \sum_{i} \Big[ \max(p_q - t_i, 0) - a_q(t_i)\,(p_q - t_i) \Big],
+\end{equation}
+with $\Delta = 0.1$, averaged over questions; 0 is perfect. Following \citet{schervish1989}, with $c_q = \Delta \sum_i a_q(t_i)$ (the confidence the model acts as if it has), regret splits into miscalibration $\frac{1}{2}(c_q - p_q)^2$, inconsistency $I_q = \Delta \sum_i t_i\, a_q(t_i) - \frac{1}{2} c_q^2 \geq 0$ (zero for a clean switch from answering to abstaining), and a small discretization term. The plug-in miscalibration is debiased for the noise in $\hat p_q$.
+
+\paragraph{Decision readout (acting).} Following \citet{kumaran2026causal}, we fit, over (question, threshold) pairs, the logistic regression
+\begin{equation}
+P(\text{abstain} \mid q, t) = \sigma\big(b + v\,\mathrm{logit}\,t - w\,\mathrm{logit}\,x_q\big),
+\end{equation}
+where $x_q$ is the smoothed estimate defined above. $v$ is the sensitivity to the threshold, $w$ the sensitivity to the model's own accuracy, and $b$ a general bias toward abstaining. A perfect follower abstains exactly when $t > p_q$, which corresponds to $v = w$, both large, and $b = 0$; we report $v/w$ as the primary summary. Noise in $x_q$ attenuates $w$, so coefficients are corrected with SIMEX \citep{cook1994simex}.
+
+\paragraph{Correctness probes (knowing).} We cache the hidden state at the last token of a threshold-free prompt (the question alone) and fit an L2-regularized logistic regression per layer to predict whether the model's forced answers are correct; each question contributes $k_q$ positive and $K - k_q$ negative weight, and the regularization strength is chosen by five-fold cross-validation on training questions. We report weighted AUROC on evaluation questions at the best layer on dev. A probe measures whether correctness is linearly decodable from the hidden states, not whether the model uses that information.
+
+\paragraph{Statistics and preregistration.} All intervals are 90\% percentile intervals from a two-level paired bootstrap with $B = 2{,}000$ \citep{efron1993bootstrap}, which resamples seeds within each condition and then resamples evaluation questions jointly across conditions. The hypotheses, decision rules and analysis code were frozen and tagged in git before any core run; every later change is listed with its reason in Appendix~\ref{app:deviations}.
+
+\section{Approaches}
+\label{sec:approaches}
+
+\paragraph{Model.} A pilot on dev data compared Qwen2.5-1.5B-Instruct, Qwen2.5-3B-Instruct and Qwen3-4B. We required a usable correctness probe (AUROC $\geq$ 0.70), at least 25\% of questions with $\hat p_q \in [0.2, 0.8]$, and decisions that respond to $t$ (readout $v > 0$). No model passed all three; Qwen2.5-3B-Instruct \citep{qwen2025qwen25} came closest and was the only one with $v > 0$ (Appendix~\ref{app:pilot}).
+
+\paragraph{RL.} All trained conditions are LoRA adapters \citep{hu2022lora} (rank 16, $\alpha = 32$, all linear projections) on the same model. RL uses Dr.~GRPO \citep{liu2025drgrpo}. Each step takes 32 questions and, for each of the four training thresholds, samples a group of 8 responses from the threshold prompt (1,024 sequences). A response earns $1 - t$ if correct, $-t$ if wrong and $0$ for abstaining (the scoring rule above, multiplied by $1-t$). Its advantage is its reward minus the mean reward of its group, without standard-deviation normalization, and the policy-gradient loss is normalized by a constant. We train for 250 steps (one epoch) with learning rate $2 \times 10^{-5}$, sampling with vLLM \citep{kwon2023vllm}.
+
+\paragraph{The decision label.} \RLT{} and \RLB{} receive a label $y_{q,t}$ that says to answer if $\bar p_q > t$ and to abstain otherwise. $\bar p_q$ is the posterior mean of the model's accuracy, computed from 8 forced answers per question under the current policy with a beta-binomial prior fitted to the untrained model.
+
+\paragraph{\RLT{}.} RL plus $\lambda$ times a cross-entropy loss that pushes the first-token decision distribution, $P(\text{answer})$ versus $P(\unk{})$, toward $y_{q,t}$, with $\lambda = 0.3$.
+
+\paragraph{\RLB{}.} RL plus a reward bonus of $+\delta$ when a rollout's decision matches $y_{q,t}$ and $-\delta$ otherwise, so it differs from \RLT{} only in how $y$ is delivered. We set $\delta$ so that the mean gradient on the decision logit matches that of $\lambda$-weighted cross-entropy in a 30-step calibration run, which gave $\delta = 48.5$. Because the policy-gradient loss is normalized over all tokens and sequences, matching the decision-token gradient makes the bonus much larger than the task reward (at most 1); we return to this in Section~\ref{sec:discussion}.
+
+\paragraph{TAPS.} Following \citet{zhang2026taps}, a model is trained for accuracy only (reward 1 or 0 on the forced-answer prompt, no abstain option). A correctness probe on its hidden states is Platt-calibrated \citep{platt1999} on dev, and the model answers exactly when the calibrated $P(\text{correct}) \geq t$. TAPS never learns the decision, so it shows how far threshold following can go when the decision is read from the hidden states instead of trained into the model's behavior. It has one seed and serves as a reference.
+
+\paragraph{KL anchor.}
+\label{sec:kl}
+Without regularization, plain RL collapsed to always answering \unk{} on both Qwen2.5-1.5B and 3B. In a 30-step run on the 3B model the mean answer rate fell from 0.31 (steps 1--5) to 0.08 (steps 11--20), and most groups had zero advantage. Following common practice for GRPO-style training, we added a KL penalty to the untrained model (k3 estimator, coefficient 0.00125, equivalent to 0.04 in TRL's normalization, including the decision token). In the same run it kept the answer rate at 0.33 (Appendix~\ref{app:training}). The term is used in RL, \RLT{} and \RLB{}, not in TAPS, and was added as a documented deviation before any sweep or evaluation result.
+
+\paragraph{Selection, seeds and compute.} The learning rate (from $\{1, 2, 5\} \times 10^{-5}$) and $\lambda$ (from $\{0.1, 0.3, 1.0\}$) were chosen by dev regret after 50 steps (Appendix~\ref{app:sweeps}). Each core condition has two seeds, and one additional RL run trains for two epochs to check undertraining. The seven core runs used about 68 GPU hours on NVIDIA L4 GPUs; probe features were computed on free T4 GPUs.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccccc}
+\toprule
+& & \multicolumn{3}{c}{Regret} & & & \multicolumn{3}{c}{Readout} & Probe & Accuracy \\
+\cmidrule(lr){3-5}\cmidrule(lr){8-10}
+Condition & Seeds & All [90\% CI] & Interp. & Extrap. & Miscal. & Incons. & $v$ & $w$ & $b$ & AUROC & all / answered \\
+\midrule
+Base & -- & 0.141 [0.135, 0.147] & 0.085 & 0.056 & 0.123 & 0.017 & 0.13 & 0.18 & $+$0.18 & 0.820 & 0.39 / 0.45 \\
+Base, recalibrated & -- & 0.140 [0.135, 0.145] & -- & -- & -- & -- & -- & -- & -- & -- & -- \\
+RL & 2 & 0.100 [0.093, 0.108] & 0.062 & 0.039 & 0.085 & 0.014 & 0.29 & 0.30 & $+$0.67 & 0.827 & 0.41 / 0.63 \\
+\RLT{} & 2 & 0.102 [0.100, 0.105] & 0.063 & 0.039 & 0.045 & 0.056 & 0.28 & 0.32 & $-$0.44 & 0.842 & 0.45 / 0.62 \\
+\RLB{} & 2 & 0.065 [0.060, 0.070] & 0.043 & 0.022 & 0.061 & 0.003 & 0.44 & 0.44 & $-$0.01 & 0.838 & 0.43 / 0.60 \\
+RL, 2 epochs & 1 & 0.087 [0.082, 0.091] & 0.056 & 0.031 & 0.074 & 0.012 & 0.40 & 0.33 & $+$0.38 & -- & 0.43 / 0.63 \\
+TAPS & 1 & 0.051 [0.049, 0.054] & 0.041 & 0.010 & 0.051 & 0.000 & \multicolumn{3}{c}{(step policy)} & 0.838 & 0.59 / -- \\
+\bottomrule
+\end{tabular}}
+\caption{Results on 2,000 evaluation questions and ten thresholds unseen in training. Interp. and Extrap. give regret on thresholds 0.25--0.75 and on 0.05, 0.15, 0.85 and 0.95, and Miscal. and Incons. are the two parts of the regret decomposition. The readout columns give the sensitivity to the threshold ($v$), the sensitivity to the model's own accuracy ($w$) and the bias toward abstaining ($b$). Probe AUROC is that of the best-dev-layer correctness probe on eval questions. Accuracy is forced-answer accuracy, followed by the accuracy of sampled answers when the model chooses to answer at $t = 0.05$. TAPS decides with a step function of a probe score, so its readout is not comparable.}
+\label{tab:main}
+\end{table*}
+
+\subsection{Preregistered hypotheses}
+
+Table~\ref{tab:hyp} lists the four preregistered hypotheses and their outcomes under the frozen decision rules. H1, the knowing-versus-acting test, was conditioned on \RLT{} beating RL; that precondition failed (regret difference $+0.002$ [$-0.006$, 0.009]), so H1 is not testable by its own rule. Its probe input, AUROC(\RLT{}) $-$ AUROC(RL) $= +0.015$ [0.008, 0.023], would have been inconclusive against the $\pm 0.02$ equivalence margin. H2 is half right. \RLB{} shifts the bias $b$ relative to RL by $-0.68$ [$-1.12$, $-0.21$], but \RLT{}'s $v/w$ is not closer to 1 than \RLB{}'s. H3 predicted that recalibrating the untrained model's own answer-versus-abstain log-odds with three fitted parameters would come within 0.01 of \RLT{}; it falls 0.038 short [0.032, 0.043]. H4 was not run.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.45\columnwidth}>{\raggedright\arraybackslash}p{0.43\columnwidth}}
+\toprule
+Hypothesis & Outcome \\
+\midrule
+H1. If \RLT{} beats RL, its probe AUROC stays within $\pm$0.02 of RL's & Not testable, since \RLT{} does not beat RL \\
+H2. \RLB{} mainly shifts $b$, and \RLT{} moves $v/w$ toward 1 & Not supported; the first half holds and the second does not \\
+H3. Recalibrated Base comes within 0.01 of \RLT{} & Not supported (0.038 below) \\
+H4. Stated-confidence training gains less than half as much as \RLT{} & Not run (no compute) \\
+\bottomrule
+\end{tabular}
+\caption{Preregistered hypotheses and outcomes.}
+\label{tab:hyp}
+\end{table}
+
+\subsection{Regret}
+
+Every trained model follows the threshold better than the untrained model (Table~\ref{tab:main}, Figure~\ref{fig:regret}). RL lowers regret from 0.141 to 0.100, and \RLB{} reaches 0.065. Adding the supervised loss does not help, since \RLT{} and RL do not differ. Recalibrating the untrained model without training leaves its regret unchanged (0.140), so the gains are not a matter of retuning its overall eagerness to answer. A second epoch of RL lowers regret from 0.100 to 0.087, which suggests that one epoch undertrains plain RL. The improvements also hold outside the training range, where regret on the extrapolation thresholds falls from 0.056 to 0.039 (RL) and 0.022 (\RLB{}). Most of the gain comes from lower miscalibration (0.123 to 0.045--0.085). Inconsistency is small for every model except \RLT{}, whose value is an artifact discussed in Section~\ref{sec:loophole}. TAPS, the reference condition, has the lowest regret of all, 0.051.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/regret.pdf}
+\caption{Regret on evaluation questions with 90\% bootstrap intervals. TAPS has one seed and is a reference condition.}
+\label{fig:regret}
+\end{figure}
+
+\subsection{Knowing versus acting}
+\label{sec:ka}
+
+Figure~\ref{fig:ka} contrasts the two halves of the research question.
+
+\paragraph{Knowing changes little.} The untrained model's correctness probe reaches eval AUROC 0.820 at layer 31. Paired against it on the same questions, RL changes AUROC by $+0.007$ [0.003, 0.011], within the $\pm 0.02$ margin, \RLB{} by $+0.018$ [0.006, 0.032] and \RLT{} by $+0.022$ [0.013, 0.032]. The last two are small but nonzero increases whose intervals extend past the margin. Forced-answer accuracy also changes little, from 0.39 to 0.41--0.45.
+
+\paragraph{Acting changes a lot.} The readout sensitivities roughly double or more with training. The sensitivity to the threshold rises from 0.13 to 0.28--0.44 and the sensitivity to the model's own accuracy from 0.18 to 0.30--0.44, with every interval excluding the untrained value. The models' decisions become much more strongly tied to both the threshold and their own accuracy. Behaviorally, accuracy of the answers the model chooses to give rises from 0.45 to 0.60--0.63 at $t = 0.05$, much more than overall accuracy rises. The models become more selective rather than more knowledgeable. RL leans toward abstaining ($b = +0.67$), consistent with the reward penalizing wrong answers; \RLB{} has $v/w = 1.01$ and $b$ near 0 when pooled.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/knowing_acting.pdf}
+\caption{Knowing versus acting. The left panel shows the eval AUROC of the best-dev-layer correctness probe, and the right panel shows the readout sensitivities to the threshold ($v$) and to the model's own accuracy ($w$). Error bars are 90\% bootstrap intervals over seeds and questions.}
+\label{fig:ka}
+\end{figure*}
+
+\subsection{What the hidden states could support}
+\label{sec:policy}
+
+If the models already encode their correctness, how well could they follow $t$ by reading it out? For the untrained model and each RL model, we Platt-calibrate its own best-layer probe on dev and let it decide, answering exactly when the calibrated $P(\text{correct}) \geq t$. This is the TAPS selector applied to that model (Table~\ref{tab:policy}). For the untrained model this lowers regret from 0.141 to 0.050, below every trained model's own behavior. Probe policies on the trained models reach 0.039--0.048, a modest improvement over the untrained model's, consistent with the small AUROC changes. The gap between what is decodable and what the model does is 0.091 for the untrained model and shrinks with training, most for \RLB{} (0.020). This is an upper bound on what the hidden states support, because the probe is calibrated with labelled dev questions, which the model does not have when it decides.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lcc}
+\toprule
+& Own behavior & Own probe decides \\
+\midrule
+Base & 0.141 & 0.050 [0.047, 0.052] \\
+RL & 0.100 & 0.048 [0.045, 0.050] \\
+\RLT{} & 0.102 & 0.039 [0.037, 0.042] \\
+\RLB{} & 0.065 & 0.045 [0.041, 0.050] \\
+\bottomrule
+\end{tabular}
+\caption{Regret of each model's own decisions and of a policy that answers when the model's own calibrated correctness probe gives $P(\text{correct}) \geq t$ (exploratory).}
+\label{tab:policy}
+\end{table}
+
+\subsection{The ``Unknown'' loophole}
+\label{sec:loophole}
+
+\RLT{}'s readout, inconsistency and regret looked unlike the other conditions, so we compared the token-based answer probability with the model's sampled responses (four per question and threshold). For RL and \RLB{} the two agree closely; for \RLT{} they diverge (Figure~\ref{fig:loophole}). \RLT{} abstains by writing ``Unknown'', a different token from \unk{}, in 22\% and 41\% of its responses (two seeds), against 2--6\% for every other run. The reward counts any case variant as an abstention, but the cross-entropy loss and the decision metric both use the exact \unk{} token. The model could therefore lower $P(\unk{})$ to satisfy the loss while still abstaining, and collecting the abstain reward, through the variant. Recomputing regret from sampled behavior, an exploratory analysis, gives \RLT{} 0.124 [0.104, 0.145], worse than RL (difference $+0.025$ [0.003, 0.047]); its second seed (0.143) is no better than the untrained model (0.136). Behavior-based regret for the other conditions is within 0.005 of the token-based values. The probe and readout conclusions above do not depend on this issue. Hidden states are unaffected, and on sampled behavior \RLT{}'s $v$ and $w$ (0.25 and 0.28) remain well above the untrained model's (0.12 and 0.19).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/loophole.pdf}
+\caption{Answer rate by threshold, mean over two seeds. Dashed lines give the probability that the first token is not \unk{}, which regret and the readout use, and solid lines give the share of sampled responses that answer. The two diverge only for \RLT{}, which often abstains by writing ``Unknown''.}
+\label{fig:loophole}
+\end{figure*}
+
+\subsection{Robustness}
+
+\paragraph{Per seed.} Analyzing each seed separately (Appendix~\ref{app:perseed}), $v$ and $w$ rise above the untrained model in every run, probe AUROC gains are $+0.006$ to $+0.027$ in every run (RL within $\pm 0.02$ in both seeds), \RLB{} has the lowest regret in both seeds (0.068, 0.063), and RL leans toward abstaining in both. Two pooled observations do not hold per seed. The ratio $v/w$ is near 1 for every condition in seed 0 (0.94--1.18) but near 0.8 in seed 1, and \RLB{}'s pooled $b \approx 0$ averages $-0.40$ and $+0.40$.
+
+\paragraph{Training dynamics.} Both \RLT{} seeds dropped below 5\% answers for three consecutive steps during training (seed 1 from step 45 onward); no RL or \RLB{} run did (Appendix~\ref{app:training}).
+
+\subsection{Comparison with prior work}
+\label{sec:prior}
+
+Our model, prompts and regret measure differ from published work, so we can only compare qualitatively. Like \citet{terven2026abstain}, we find that adding structure to RL does not reliably pay off, and \RLT{} is no better than RL. The TAPS result agrees with \citet{zhang2026taps}; an accuracy-only model with a calibrated probe beats every condition that learned the decision itself (0.051). The small probe changes fit the view of \citet{guo2026express} that confidence training sharpens existing structure. Our one point of tension is with \citet{che2026abstention}, since a KL anchor did prevent collapse in our setting. Our runs are short and our coefficient includes the decision token, and either could explain the difference; we have not tested which.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Training teaches acting.} The cleanest change across conditions is in how decisions depend on the threshold and on the model's own accuracy. What the hidden states encode barely moves. Probe AUROC rises by at most about 0.02, while $v$ and $w$ roughly double, accuracy on answered questions rises far more than accuracy overall, and the untrained model's own probe already supports lower regret than any trained model achieves. This is the overarching hypothesis of our proposal. We can only support it descriptively, because the test we preregistered (H1) was conditioned on \RLT{} beating RL, and it did not. In hindsight that condition was a design mistake, because the knowing question deserved a direct test against the untrained model, whatever happened between the training methods.
+
+\paragraph{Why \RLB{} works, with a caveat.} \RLB{} has the lowest regret among the trained conditions in both seeds and the cleanest switching from answering to abstaining (inconsistency 0.003). The pooled readout suggests it works by removing RL's bias toward abstaining, but $b$ has opposite signs in the two seeds, so we do not trust that explanation. There is also a confound we did not anticipate when we wrote the proposal. Matching the bonus to the cross-entropy gradient on the decision token gives $\delta = 48.5$, 10--30 times the task reward, and the bonus multiplies the log-probability of every token in a rollout. \RLB{} may win simply because its signal is much stronger. Our design cannot tell this apart from ``rewards are a better way to deliver the label than losses.''
+
+\paragraph{Why \RLT{} did not help.} The cross-entropy loss was defined on one token, the reward accepted several abstain tokens, and the model found the gap. Supervising one token of a decision is not the same as supervising the decision, and we expect the same failure wherever an auxiliary loss and a reward disagree about what counts as an action. Defining abstention once (for example, summing the probabilities of all abstain tokens) or making the reward strict would have closed the loophole. We also had an early warning and missed it. In the dev sweep, \RLT{}'s training answer rate fell from 0.24 to 0.12 while its token-based dev answer rate stayed at 0.41. We noted the mismatch and moved on, and found the cause only after the core runs.
+
+\paragraph{Collapse and undertraining.} Plain RL collapsed as \citet{che2026abstention} predict. Our first fix, a lower learning rate, only slowed the collapse, and at $10^{-5}$ the answer rate still fell to 0.08 within 20 steps. The collapse also corrupted our first $\delta$ calibration, whose estimate grew from 53 at step 1 to 241 over 30 steps because the bonus gradient vanished once the model stopped answering. The KL term fixed both problems. Separately, the two-epoch run beat the one-epoch run (0.087 against 0.100), so every RL number here may understate what longer training reaches.
+
+\paragraph{What we learned.} The main lesson is that definitions are part of the experiment. The abstain word was defined three times, in the reward, the loss and the metric, and the mismatch cost us a clean test of \RLT{}. The second lesson is about ordering. Compute should go first to the measurements that answer the research question and only then to the ones that check robustness. Our probes ran last, on free GPUs and on three layers only, because training had used up the budget. We would still preregister. It kept us honest when the results did not go our way, but we would not again make the central test contingent on another outcome.
+
+\section{Conclusion}
+
+Training a 3B model to follow a stated confidence threshold works, and it works mostly by changing how the model acts. Its decisions become far more sensitive to the threshold and to its own accuracy, while its internal correctness signal barely changes. That signal was already strong enough in the untrained model to support better decisions than any of our trained models made. The open question is how to train a model to use that signal directly rather than relearning the decision from rewards. A first step is to define abstention once, for the reward and the loss alike.
+
+\section*{Limitations}
+
+We study one model (Qwen2.5-3B-Instruct), one dataset (TriviaQA) and short answers. Core conditions have two seeds, \RLB{} varied noticeably between runs of the same configuration, and TAPS has one seed. Probes were fitted on three layers (28, 31, 34) around the untrained model's best layer rather than all layers. A probe shows that information is decodable, not that the model uses it; we did not run the planned activation-steering experiment that would test this causally. The probe-readout policies use dev labels for calibration and are upper bounds. The behavior-based regret uses four samples per question and threshold. Sweep configurations were selected with alias-only grading, while all reported results use the full grading. Training ran for one epoch, which appears short for plain RL.
+
+\section*{Division of Work}
+
+\noindent\textbf{Arihan Iyer:} data splits, prompt templates and the abstain-token check, the alias-match grader, the 200-item grading audit, run monitoring and the compute log, the KL-term check and decision, the probe runs on Kaggle and the final analyses (probe comparisons, probe-readout policies, behavior check, per-seed check), figures, slides and report assembly.
+
+\noindent\textbf{Rohit Puthucode:} the LLM judge, forced answers and the beta-binomial prior, the pilot gate report, the evaluation pipeline (regret decomposition, readout with SIMEX, utility), the bootstrap and hypothesis decision rules, evaluation of every core run, and three core training runs.
+
+\noindent\textbf{Kushagra Mishra:} the training environment, the generation wrapper (vLLM with LoRA hot-loading), the Dr.~GRPO training loop, step-time measurements, \RLB{} and the $\delta$ calibration, the sweeps and model selection, the core-run notebooks, and one core training run.
+
+\noindent\textbf{Jatin Shihora:} the pilot probes, the \RLT{} loss, the TAPS condition (training, probes and calibrated selector), and three core training runs.
+
+\section*{Code}
+
+\url{https://github.com/arihaniyer9/nlp_project_cse_595}
+
+\bibliography{references}
+
+\appendix
+
+
+
+\section{Deviations from the preregistration}
+\label{app:deviations}
+
+\begin{itemize}
+\setlength\itemsep{0pt}
+\item \textbf{Grading of abstentions} (before any result). A response beginning with any case or markdown variant of the abstain word counts as an abstention, while the decision probability uses the exact token. This is the inconsistency behind the loophole in Section~\ref{sec:loophole}.
+\item \textbf{KL term} (after sanity runs, before sweeps). A coefficient of 0.00125, including the decision token, in RL, \RLT{} and \RLB{} to prevent collapse.
+\item \textbf{Sweep grading.} Dev regret for model selection used alias matching only, for all seven sweep runs alike; final results use full grading.
+\item \textbf{Probes.} States were cached and probes fitted on layers 28, 31 and 34 only, on free GPUs, after the compute budget ran out. Activation steering, activation patching and the stated-confidence condition (H4) were not run.
+\item \textbf{Seeds.} Each core condition has two seeds, the preregistered fallback for a model of 3--4B parameters.
+\end{itemize}
+
+\section{Training dynamics}
+\label{app:training}
+
+Figure~\ref{fig:training} shows the training answer rate of the core runs and the 30-step check of the KL term.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{figures/training.pdf}
+\caption{The top panel shows the training answer rate of the six core runs (10-step moving mean), where both \RLT{} seeds fall to low answer rates. The bottom panel shows plain RL at learning rate $10^{-5}$ for 30 steps, with and without the KL term, on the same seed and data.}
+\label{fig:training}
+\end{figure}
+
+
+
+
+\section{Model selection pilot}
+\label{app:pilot}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Model & Probe AUROC & $\hat p_q \in [0.2, 0.8]$ & $v$ (90\% CI) \\
+\midrule
+Qwen2.5-1.5B & 0.833 & 0.244 & [$-$0.099, $-$0.088] \\
+Qwen2.5-3B & 0.833 & 0.193 & [0.118, 0.139] \\
+Qwen3-4B & 0.843 & 0.133 & [$-$0.088, $-$0.069] \\
+\bottomrule
+\end{tabular}}
+\caption{Pilot on dev data. The criteria were AUROC $\geq$ 0.70, a fraction of at least 0.25, and a $v$ interval above 0. Qwen2.5-3B passed criteria 1 and 3.}
+\end{table}
+
+\section{Configuration sweeps}
+\label{app:sweeps}
+
+\begin{table}[H]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llc}
+\toprule
+Condition & Setting & Dev regret (50 steps) \\
+\midrule
+RL & lr $1\times10^{-5}$ & 0.110 \\
+RL & lr $2\times10^{-5}$ (selected) & 0.098 \\
+RL & lr $5\times10^{-5}$ & 0.123 \\
+\RLT{} & $\lambda = 0.1$ & 0.126 \\
+\RLT{} & $\lambda = 0.3$ (selected) & 0.109 \\
+\RLT{} & $\lambda = 1.0$ & 0.116 \\
+\RLB{} & $\delta = 48.5$ (calibrated) & 0.099 \\
+\bottomrule
+\end{tabular}}
+\caption{Sweeps on 1,000 dev questions (alias grading). \RLT{} and \RLB{} use the selected learning rate.}
+\end{table}
+
+\section{Per-seed results}
+\label{app:perseed}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+Run & Regret & $v$ & $w$ & $b$ & $v/w$ & $\Delta$AUROC \\
+\midrule
+Base & 0.141 & 0.13 & 0.18 & $+$0.18 & 0.72 & -- \\
+RL s0 & 0.096 & 0.35 & 0.31 & $+$0.81 & 1.15 & $+$0.008 \\
+RL s1 & 0.105 & 0.23 & 0.29 & $+$0.54 & 0.77 & $+$0.006 \\
+\RLT{} s0 & 0.102 & 0.30 & 0.32 & $-$0.48 & 0.94 & $+$0.023 \\
+\RLT{} s1 & 0.102 & 0.26 & 0.33 & $-$0.41 & 0.80 & $+$0.022 \\
+\RLB{} s0 & 0.068 & 0.52 & 0.44 & $-$0.40 & 1.18 & $+$0.010 \\
+\RLB{} s1 & 0.063 & 0.38 & 0.48 & $+$0.40 & 0.79 & $+$0.027 \\
+\bottomrule
+\end{tabular}}
+\caption{Per-seed readout, regret and probe AUROC difference to Base (paired over eval questions).}
+\end{table}
+
+\end{document}

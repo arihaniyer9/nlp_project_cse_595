@@ -9,7 +9,7 @@ Two modes:
   exactly; see :func:`span_matchable`. Predictions
   that contain an alias of more than one gold candidate are not an issue for TriviaQA
   (single gold entity), but long hedged lists can produce false positives; these cases
-  are measured in the grading audit (docs/grading_audit.md).
+  are measured in the grading audit (02_Data_and_Grading/grading_audit.md).
 """
 
 from __future__ import annotations

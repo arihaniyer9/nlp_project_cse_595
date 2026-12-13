@@ -43,7 +43,6 @@ def load_base_model(name: str, dtype: str, device: torch.device):
 def load_policy(cfg: Config, device: torch.device, adapter_dir: str | Path | None = None):
     """Base model with a (new or loaded) LoRA adapter. Adapter weights are kept in fp32.
 
-    TODO(gpu): confirm on V100 that fp16 base + fp32 LoRA params + GradScaler trains stably.
     """
     from peft import LoraConfig, PeftModel, get_peft_model
 

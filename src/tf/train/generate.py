@@ -104,8 +104,8 @@ def _strip_after_eos(ids: list[int], tok) -> list[int]:
 class VLLMGenerator:  # pragma: no cover - requires GPU + vllm
     """vLLM engine with the base model; the current LoRA adapter is hot-loaded per step.
 
-    TODO(gpu): verify on V100 (compute capability 7.0): vLLM needs ``dtype="half"``, and
-    recent vLLM releases may require ``enforce_eager=True`` on Volta. If vLLM fails, set
+    GPUs without bf16 (V100, T4) need ``dtype="half"``. All reported runs used vLLM on NVIDIA L4 GPUs.
+    Where vLLM is not available, set
     ``generation.backend: hf`` and ``train.rollouts_per_group: 4`` (see RUNBOOK.md).
     """
 
@@ -120,7 +120,7 @@ class VLLMGenerator:  # pragma: no cover - requires GPU + vllm
             gpu_memory_utilization=gpu_memory_utilization,
             dtype=dtype,
             max_model_len=max_model_len,
-            enforce_eager=True,  # TODO(gpu): try without on V100 once verified
+            enforce_eager=True,
             seed=seed,
         )
         self.tok = self.llm.get_tokenizer()

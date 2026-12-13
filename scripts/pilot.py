@@ -28,7 +28,7 @@ from tf.pilot.readout_ci import base_readout_ci
 
 from _common import ROOT
 
-K4_SUMMARY = ROOT / "Kushagra_Tasks" / "K4" / "results" / "k4_summary.json"
+K4_SUMMARY = ROOT / "04_Training_Checks" / "step_time" / "results" / "k4_summary.json"
 
 
 def step_times(path: Path = K4_SUMMARY) -> dict[str, float]:
@@ -61,7 +61,7 @@ def main() -> None:
     ap.add_argument("--candidate", nargs=3, action="append", metavar=("MODEL", "BASE_DIR", "PRIOR_JSON"), required=True)
     ap.add_argument("--B", type=int, default=2000)
     ap.add_argument("--simex-reps", type=int, default=50)
-    ap.add_argument("--out", type=Path, default=ROOT / "docs" / "pilot_report.md")
+    ap.add_argument("--out", type=Path, default=ROOT / "03_Model_Selection_Pilot" / "pilot_report.md")
     ap.add_argument("--print-only", action="store_true")
     args = ap.parse_args()
     sps = step_times()

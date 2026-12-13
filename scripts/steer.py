@@ -1,4 +1,7 @@
-"""Steering along the probe direction at best layer +-1; observed vs predicted change in abstention log-odds."""
+"""Steering along the probe direction at best layer +-1; observed vs predicted change in abstention log-odds.
+
+Implemented and unit-tested, but not run for the report (see the report's Limitations).
+"""
 
 import json
 import pickle
@@ -39,7 +42,7 @@ def main() -> None:
     prompts = [build_prompt(tok, "threshold", q["question"], t=t, abstain_word=cfg.prompt.abstain_word) for q in qs for t in EVAL_THRESHOLDS]
     aid = abstain_token_id(tok, cfg.prompt.abstain_word)
     results = {}
-    for layer in (best - 1, best, best + 1):  # TODO(gpu)
+    for layer in (best - 1, best, best + 1):
         H_dev = np.load(pr / "states_probe_dev.npy")[:, layer].astype(np.float32)
         u = probe.direction()
         sd = float(np.std(H_dev @ u))

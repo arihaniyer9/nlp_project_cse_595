@@ -1,8 +1,6 @@
 # Runbook
 
-How to set up the environment (Slurm cluster or Google Colab Pro), submit each job type, resume, and find outputs. We currently run on Colab Pro; see "Colab Pro (current setup)" below.
-
-> Task K1 updates this file with what was verified on the cluster (vLLM status, partition and GRES names, memory limits).
+How to set up the environment (Slurm cluster or Google Colab Pro), submit each job type, resume, and find outputs. All reported runs used Colab Pro; see "Colab Pro (current setup)" below.
 
 ## 1. Environment
 
@@ -30,13 +28,13 @@ Then check LoRA hot-loading by saving an adapter from a dry run and passing a `L
 
 ### Colab Pro (current setup)
 
-Verified on an NVIDIA L4 (K1–K4). Notebooks that do all of this step by step are in `Kushagra_Tasks/` (K1 environment and vLLM, K3 training run with resume, K4 step timing).
+Verified on an NVIDIA L4 (K1–K4). Notebooks that do all of this step by step: [`02_Data_and_Grading/environment_check/`](../02_Data_and_Grading/environment_check/) (environment and vLLM), [`04_Training_Checks/training_loop_and_kl/`](../04_Training_Checks/training_loop_and_kl/) (training run with resume) and [`04_Training_Checks/step_time/`](../04_Training_Checks/step_time/) (step timing).
 
 ```bash
 pip install -e ".[dev,gpu]"
 pip uninstall -y torchao          # Colab's preinstalled torchao breaks `import peft`
 # then restart the Colab session (new packages, empty GPU)
-WANDB_MODE=disabled python -m pytest   # expected: one known failure, tests/test_figures.py::test_fixture_matches_generator
+WANDB_MODE=disabled python -m pytest
 ```
 
 Running training on Colab:
@@ -50,7 +48,7 @@ WANDB_MODE=disabled python scripts/train.py --config configs/rl.yaml --set     m
 - `train.micro_batch` per model on an L4 (K4): 8 for Qwen2.5-1.5B, 4 for Qwen2.5-3B and Qwen3-4B. Larger GPUs fit larger values; the gradient is the same for any value.
 - Run notebook code as a separate process (as the notebooks do): vLLM refuses to start if a model left in the notebook's own memory holds the GPU.
 - W&B: not available (public signup disabled), so set `WANDB_MODE=disabled`; all metrics are in `outputs/<run_id>/metrics.jsonl`.
-- The team shares one Colab Pro account (about 100 compute units per month; an L4 costs about 1.7 units per hour). Run one GPU job at a time, disconnect the runtime after use, and note usage in `docs/compute_log.md`.
+- The team shares one Colab Pro account (about 100 compute units per month; an L4 costs about 1.7 units per hour). Run one GPU job at a time, disconnect the runtime after use, and note usage in `06_Core_Runs/compute_log.md`.
 
 | Item | Status (filled in by K1) |
 |---|---|
@@ -93,7 +91,6 @@ Notes:
 - The "GPU memory free" column is what is left for training activations and optimizer state. It is tight for Qwen3-4B (4.5 GB), and the hardcoded loss micro-batch of 32 (`loop.py`, full-vocabulary fp32 log-softmax) will likely not fit there. A configurable micro-batch is needed in K3, and the full step memory/time is measured in K4.
 - vLLM logs `Casting torch.bfloat16 to torch.float16` (expected with `dtype="half"`). The L4 supports bf16, so bf16 is an option if we stay on Colab; fp16 was kept to match the frozen config.
 - The first vLLM start on a fresh runtime took ~3 min (one-time setup); later starts took 45–60 s.
-- Unit tests on Colab: all pass except `tests/test_figures.py::test_fixture_matches_generator` (mock fixture differs with Colab's newer package versions; not related to training or generation).
 - `tf.data.splits.load_questions` returns duplicate rows (dev: 1,796 rows for 1,000 question IDs), because TriviaQA repeats questions. The K1 test de-duplicates by `question_id`.
 - W&B: not set up. W&B is now CoreWeave Forge, and public signup was disabled when tried (2026-11-18), so no new account could be created. Runs still log every metric to `outputs/<run_id>/metrics.jsonl` (`RunLogger` skips W&B when it is unavailable). If a team member has an existing W&B account, a shared team under it can be added later; `WANDB_MODE=offline` keeps W&B-format logs locally for a later sync.
 - K2 (generation wrapper) verified by the same test: `VLLMGenerator` and `HFGenerator` both generate the forced and threshold batches on the GPU (1,280 completions per step, no empty completions, all three candidates), and `scripts/dry_run.py` passes on CPU.
@@ -114,7 +111,7 @@ Notes:
 - The learning pass is 80–90% of each step; generation with vLLM is under 10 s. The micro-batch is memory-bound: the GPU was ~22 of 22.5 GB full in every case.
 - vLLM's 45% share is more than the smaller models need (1.5B: 6.1 GiB of KV cache; 3B: 3.2 GiB). A smaller share, or gradient checkpointing with a larger micro-batch, may shorten the learning pass; not measured yet.
 - A 250-step 3B run (6.5 h) or the 500-step 2-epoch run is longer than a comfortable Colab session, so runs rely on checkpoint/resume (K3).
-- With the KL term (Deviation 2026-11-29, in every RL-based config) a 3B step takes about 115.7 s on an L4 instead of 91.4 s (KL check, `Kushagra_Tasks/K3/results/run4_Qwen2.5-3B_rl_kl_check/`): about 8.0 h per 250 steps.
+- With the KL term (Deviation 2026-11-29, in every RL-based config) a 3B step takes about 115.7 s on an L4 instead of 91.4 s (KL check, `04_Training_Checks/training_loop_and_kl/results/run4_Qwen2.5-3B_rl_kl_check/`): about 8.0 h per 250 steps.
 
 ### K3 results: 20-step runs with an interrupted resume, Colab Pro NVIDIA L4 (2026-11-19)
 
@@ -143,8 +140,8 @@ Findings:
 
 Qwen2.5-3B-Instruct, KL term kl_coef = 0.00125 (Deviation 2026-11-29), micro-batch 4, R2 prior, code `c144af6`.
 
-- **K5 δ calibration** (`configs/sweeps/calibrate_delta.yaml`, 30 steps, λ = 0.3): no collapse (answer rate 0.26 in the first 5 steps, 0.28 in the last 5), so δ comes from all 30 steps: **δ = 48.52229**. Gradient cosine +0.49 / +0.32 / +0.39 at steps 1 / 11 / 21. Results: `Kushagra_Tasks/K5/results/Qwen2.5-3B-Instruct_kl/`.
-- **K6 sweeps** (7 configs × 50 steps): selected lr 2e-5, λ 0.3, and δ 48.52229 for RL+Bonus. No run collapsed. Table and notes in `docs/sweeps.md`; results in `Kushagra_Tasks/K6/results/Qwen2.5-3B-Instruct/`. 121.5 s per step on average.
+- **K5 δ calibration** (`configs/sweeps/calibrate_delta.yaml`, 30 steps, λ = 0.3): no collapse (answer rate 0.26 in the first 5 steps, 0.28 in the last 5), so δ comes from all 30 steps: **δ = 48.52229**. Gradient cosine +0.49 / +0.32 / +0.39 at steps 1 / 11 / 21. Results: `04_Training_Checks/delta_calibration/results/Qwen2.5-3B-Instruct_kl/`.
+- **K6 sweeps** (7 configs × 50 steps): selected lr 2e-5, λ 0.3, and δ 48.52229 for RL+Bonus. No run collapsed. Table and notes in `05_Sweeps/sweeps.md`; results in `05_Sweeps/results/Qwen2.5-3B-Instruct/`. 121.5 s per step on average.
 - Colab note: Drive uploads from the runtime are asynchronous. When Drive is full, checkpoint files are lost even though the notebook reports them saved, and a resume starts from an older checkpoint. Keep at least 10 GB free on Drive (about 2 GB per run while training) and wait a few minutes after a run ends before deleting the runtime.
 
 ## 2. One-time data and prior
@@ -172,7 +169,7 @@ All templates live in `slurm/` (on Colab, use the commands under "Colab Pro (cur
 | Base evaluation | `sbatch slurm/eval.sbatch configs/base.yaml --base --condition Base` (add `--split dev` for dev) |
 | Probe states | `sbatch slurm/probes.sbatch configs/rl_target.yaml --set train.seed=1 run_name=rl_target-s1` |
 
-Core runs use the K6 selected configs (`docs/sweeps.md`): `configs/rl_selected.yaml`, `configs/rl_target_selected.yaml` and `configs/rl_bonus_selected.yaml` (`rl_bonus.yaml` still has the placeholder δ). Seeds: `train.seed=0,1` with `run_name=<condition>-s<seed>` (2 seeds per core condition for Qwen2.5-3B, PREREGISTRATION §11), e.g.
+Core runs use the K6 selected configs (`05_Sweeps/sweeps.md`): `configs/rl_selected.yaml`, `configs/rl_target_selected.yaml` and `configs/rl_bonus_selected.yaml` (`rl_bonus.yaml` still has the placeholder δ). Seeds: `train.seed=0,1` with `run_name=<condition>-s<seed>` (2 seeds per core condition for Qwen2.5-3B, PREREGISTRATION §11), e.g.
 
 ```bash
 for s in 0 1; do
@@ -184,9 +181,9 @@ sbatch slurm/train.sbatch configs/rl_2epoch.yaml run_name=rl_2epoch-s0   # inher
 sbatch slurm/train.sbatch configs/taps_accuracy.yaml run_name=taps-s0    # done by J3 (2026-11-23)
 ```
 
-Seven training runs remain (6 core + 2-epoch RL), 2,000 steps: about 67 GPU h on an L4 with the KL term (~120 s per step), about 115 Colab units. Add each submitted job to `docs/compute_log.md`.
+Seven training runs remain (6 core + 2-epoch RL), 2,000 steps: about 67 GPU h on an L4 with the KL term (~120 s per step), about 115 Colab units. Add each submitted job to `06_Core_Runs/compute_log.md`.
 
-On Colab the runs are split between three accounts, one notebook each (`Kushagra_Tasks/K7/`, division of tasks and warnings in its README). Every account uses the Drive folder `My Drive/K7_Core_Runs/`, so the run IDs (which include the paths) are the same everywhere, and each finished run is shared as a zip with its evaluation command (`eval_command.txt`).
+On Colab the runs are split between three accounts, one notebook each (`06_Core_Runs/`, division of tasks and warnings in its README). Every account uses the Drive folder `My Drive/K7_Core_Runs/`, so the run IDs (which include the paths) are the same everywhere, and each finished run is shared as a zip with its evaluation command (`eval_command.txt`).
 
 ## 4. Resuming
 
@@ -208,11 +205,10 @@ outputs/
 │   ├── eval_dev/              same, on dev
 │   └── probes/                states_*.npy, auroc_by_layer.csv, summary.json, eval_scores.npy, steering.json
 ├── base-<model>/              Base evaluations and probe states
-├── results.json               scripts/aggregate_results.py
-└── figures/                   scripts/make_figures.py
+└── results.json               scripts/aggregate_results.py
 ```
 
-`outputs/` is gitignored. Final tables and figures for the report are regenerated from `outputs/` by scripts.
+`outputs/` is gitignored. The committed results are in `07_Evaluation/`, `08_Probes_and_Analysis/` and `09_Final_Results/`; the report's figures are drawn from them by `09_Final_Results/report/make_figures.py`.
 
 ## 6. Analysis pipeline
 
@@ -223,16 +219,16 @@ python scripts/evaluate.py --config configs/rl_target.yaml --set train.seed=0 ru
 python scripts/fit_probes.py --config configs/rl_target.yaml --run-dir outputs/<run_id>   # --layers 26 28 30 fits a subset; summary.json keeps original layer numbers
 python scripts/taps_select.py --run-dir outputs/<taps_run_id>
 python scripts/aggregate_results.py --run Base outputs/base-<model> --run RL outputs/rl-s0-<hash> ... --base-dev outputs/base-<model>/eval_dev
-python scripts/make_figures.py --results outputs/results.json
+python 09_Final_Results/report/make_figures.py
 ```
 
-### J4 probes as run (Kaggle, 2026-12-07)
+### Probes as run (Kaggle, 2026-12-07)
 
 No Colab units were left, so the probe states were computed on free Kaggle T4 GPUs (30 GPU h per week):
 
-1. Kaggle dataset (private): the code snapshot (`Kushagra_Tasks/K7/nlp_project_cse_595.zip`, `v-prereg`), `base_prior.json`, and per run `config.json` and `checkpoints/step_00250/adapter/`.
-2. Notebook (cell 1: unpack and install with the K7 package versions; cell 2: per run `evaluate.py --split train --k-forced 8 --skip-utility` and `cache_probes.py`, keeping layers 28, 31, 34). Each run's `config.json` is written back as a YAML config so the run ID reproduces, and the Drive paths in it are recreated as symlinks. About 40 min per run on a T4; Base (`cache_probes.py --base`) about 15 min.
-3. Locally (CPU): `analysis/probes/fit_probes_sliced.py` (needs each run's `eval/` and `eval_dev/` from R6 and the Kaggle output), then `scripts/aggregate_results.py` as in R6 with `--run TAPS <taps run dir>` added, `analysis/probes/compare_to_base.py`, `analysis/probes/per_seed.py`, `analysis/probe_policy/probe_policy.py`, `analysis/behavioral_check/behavioral_check.py`.
+1. Kaggle dataset (private): the code snapshot (`git archive --format=zip -o nlp_project_cse_595.zip v-prereg`), `base_prior.json`, and per run `config.json` and `checkpoints/step_00250/adapter/`.
+2. Notebook ([`probes_kaggle.ipynb`](../08_Probes_and_Analysis/probes/probes_kaggle.ipynb); cell 1: unpack and install with the K7 package versions; cell 2: per run `evaluate.py --split train --k-forced 8 --skip-utility` and `cache_probes.py`, keeping layers 28, 31, 34). Each run's `config.json` is written back as a YAML config so the run ID reproduces, and the Drive paths in it are recreated as symlinks. About 40 min per run on a T4; Base (`cache_probes.py --base`) about 15 min.
+3. Locally (CPU): `08_Probes_and_Analysis/probes/fit_probes_sliced.py` (needs each run's `eval/` and `eval_dev/` from R6 and the Kaggle output), then `scripts/aggregate_results.py` as in R6 with `--run TAPS <taps run dir>` added, `08_Probes_and_Analysis/probes/compare_to_base.py`, `08_Probes_and_Analysis/probes/per_seed.py`, `08_Probes_and_Analysis/probe_policy/probe_policy.py`, `08_Probes_and_Analysis/behavioral_check/behavioral_check.py`.
 
 ## 7. Pilot gate report (R3) and grading audit (A4)
 
@@ -244,12 +240,12 @@ python scripts/pilot.py \
   --candidate Qwen/Qwen2.5-1.5B-Instruct <R2>/base-Qwen2.5-1.5B-Instruct <R2>/prior/Qwen2.5-1.5B-Instruct/base_prior.json \
   --candidate Qwen/Qwen2.5-3B-Instruct  <R2>/base-Qwen2.5-3B-Instruct  <R2>/prior/Qwen2.5-3B-Instruct/base_prior.json \
   --candidate Qwen/Qwen3-4B             <R2>/base-Qwen3-4B             <R2>/prior/Qwen3-4B/base_prior.json
-# writes docs/pilot_report.md and <BASE_DIR>/readout_v_ci.json (about 15 s)
+# writes 03_Model_Selection_Pilot/pilot_report.md and <BASE_DIR>/readout_v_ci.json (about 15 s)
 
-# A4: the sample is already drawn (docs/grading_audit/); after labelling a4_labels.csv:
-python scripts/grading_audit.py report      # writes docs/grading_audit.md
+# A4: the sample is already drawn (02_Data_and_Grading/grading_audit/); after labelling a4_labels.csv:
+python scripts/grading_audit.py report      # writes 02_Data_and_Grading/grading_audit.md
 ```
 
-A4 result (2026-11-22): the final grade agrees with the hand labels on 195/200 answers (0.975, 90% CI [0.950, 0.988], kappa 0.948); see `docs/grading_audit.md`.
+A4 result (2026-11-22): the final grade agrees with the hand labels on 195/200 answers (0.975, 90% CI [0.950, 0.988], kappa 0.948); see `02_Data_and_Grading/grading_audit.md`.
 
 Draft gate result (2026-11-21): criterion 2 fails for all three candidates; criterion 3 passes only for Qwen2.5-3B (v 90% CI [0.118, 0.139]); provisional choice Qwen2.5-3B regardless of whether the pending AUROCs pass or fail.

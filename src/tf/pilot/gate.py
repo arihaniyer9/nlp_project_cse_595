@@ -114,7 +114,7 @@ def report_markdown(results: list[CandidateResult]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_report(results: list[CandidateResult], path: str | Path = "docs/pilot_report.md") -> Path:
+def write_report(results: list[CandidateResult], path: str | Path = "03_Model_Selection_Pilot/pilot_report.md") -> Path:
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(report_markdown(results))

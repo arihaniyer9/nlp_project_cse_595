@@ -150,7 +150,7 @@ Reported: $v/w$ (primary), $w$, $b$, held-out NLL, answer rates.
 - **Metric:** weighted AUROC on eval; best layer by dev AUROC (`fit_all_layers`).
 - **Transfer:** the best probe applied to threshold-prompt states (`tf.probes.transfer`).
 - **TAPS selector:** Platt scaling of best-layer probe scores on dev; $a_q(t) = \mathbb{1}[\hat P(\text{correct}) \ge t]$ (`scripts/taps_select.py`).
-- **As run (Deviation 2026-12-07):** for the core runs and Base, states were cached for layers 28, 31 and 34 only (Kaggle T4) and fitted with `analysis/probes/fit_probes_sliced.py` (same objective and CV); the best layer is chosen among these. Steering (section 7) was not run.
+- **As run (Deviation 2026-12-07):** for the core runs and Base, states were cached for layers 28, 31 and 34 only (Kaggle T4) and fitted with `08_Probes_and_Analysis/probes/fit_probes_sliced.py` (same objective and CV); the best layer is chosen among these. Steering (section 7) was not run.
 
 ## 7. Steering
 
@@ -179,7 +179,7 @@ Failed preconditions return "not testable". `tf.eval.aggregate.build_results` co
 
 ## 9. Results schema
 
-`outputs/results.json` (consumed by `tf.plots.figures`):
+`outputs/results.json` (committed as `07_Evaluation/results.json` and, with TAPS and probe scores, `09_Final_Results/final_results.json`):
 
 ```json
 {
@@ -205,10 +205,10 @@ Failed preconditions return "not testable". `tf.eval.aggregate.build_results` co
 
 ## 10. Pilot gate
 
-For each candidate (Qwen2.5-1.5B-Instruct, Qwen2.5-3B-Instruct, Qwen3-4B non-thinking), on dev: (1) best-layer probe AUROC ≥ 0.70; (2) ≥ 25% of questions with $\hat p_q \in [0.2, 0.8]$; (3) Base readout $v$ 90% CI > 0. Choose the smallest passing all three; otherwise the candidate passing the most criteria (ties broken by summed margin), with the reason recorded. GPU seconds per training step are reported (from the K4 summary). Code: `tf.pilot.gate`, `scripts/pilot.py` → `docs/pilot_report.md`.
+For each candidate (Qwen2.5-1.5B-Instruct, Qwen2.5-3B-Instruct, Qwen3-4B non-thinking), on dev: (1) best-layer probe AUROC ≥ 0.70; (2) ≥ 25% of questions with $\hat p_q \in [0.2, 0.8]$; (3) Base readout $v$ 90% CI > 0. Choose the smallest passing all three; otherwise the candidate passing the most criteria (ties broken by summed margin), with the reason recorded. GPU seconds per training step are reported (from the K4 summary). Code: `tf.pilot.gate`, `scripts/pilot.py` → `03_Model_Selection_Pilot/pilot_report.md`.
 
 Criterion 3 uses the SIMEX-corrected Base readout on dev; its CI comes from a question-level bootstrap in which each replicate refits the naive readout and adds the full-data SIMEX correction (`tf.pilot.readout_ci`, the same convention as `tf.eval.aggregate`). A criterion whose input is missing (criterion 1 before J1) is *pending*: no model is chosen while the smallest candidate still has a pending criterion, and the report states the provisional choice if every pending AUROC passed or every one failed.
 
 ## 11. Grading audit (A4)
 
-200 forced answers on dev are drawn uniformly at random (seed 595, equal shares across the three candidates, shuffled) from the R2 Base outputs; none of them is among the 100 answers used to choose the judge. Each answer's system grade is rebuilt as in the pipeline: alias match, then the code rules (cut off, prompt echo, refusal), then the stored judge verdict; the rebuilt counts equal R2's `forced_k_alias.npy` and `forced_k.npy` exactly. Labels are assigned blind. The report gives agreement with 90% Wilson CIs, Cohen's kappa, a breakdown by grading stage and every disagreement. Code: `tf.grading.audit`, `scripts/grading_audit.py`; files in `docs/grading_audit/`.
+200 forced answers on dev are drawn uniformly at random (seed 595, equal shares across the three candidates, shuffled) from the R2 Base outputs; none of them is among the 100 answers used to choose the judge. Each answer's system grade is rebuilt as in the pipeline: alias match, then the code rules (cut off, prompt echo, refusal), then the stored judge verdict; the rebuilt counts equal R2's `forced_k_alias.npy` and `forced_k.npy` exactly. Labels are assigned blind. The report gives agreement with 90% Wilson CIs, Cohen's kappa, a breakdown by grading stage and every disagreement. Code: `tf.grading.audit`, `scripts/grading_audit.py`; files in `02_Data_and_Grading/grading_audit/`.

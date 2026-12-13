@@ -21,15 +21,19 @@ __pycache__/
 .ipynb_checkpoints/
 
 # LaTeX build files
-report/*.aux
-report/*.log
-report/*.bbl
-report/*.blg
-report/*.out
+09_Final_Results/report/*.aux
+09_Final_Results/report/*.log
+09_Final_Results/report/*.bbl
+09_Final_Results/report/*.blg
+09_Final_Results/report/*.out
 
-# Rohit_Tasks/R2 run outputs (large; kept in Drive)
-Rohit_Tasks/R2/base-*/
-Rohit_Tasks/R2/prior/
+# 02_Data_and_Grading/forced_answers_and_prior run outputs (large; kept in Drive)
+02_Data_and_Grading/forced_answers_and_prior/base-*/
+02_Data_and_Grading/forced_answers_and_prior/prior/
 
-# Kushagra_Tasks/K7 share zips (360 MB each; the originals are in Drive)
-Kushagra_Tasks/K7/results/share/
+# 06_Core_Runs share zips (360 MB each; the originals are in Drive)
+06_Core_Runs/results/share/
+
+# Committed evaluation logs (exceptions to logs/ above)
+!07_Evaluation/logs/
+!06_Core_Runs/results/Qwen2.5-3B-Instruct/logs/

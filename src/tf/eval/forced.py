@@ -43,7 +43,7 @@ def forced_answers(generator, tok, questions: list[dict], K: int = 32, max_new_t
                    match_mode: str = "contains", enable_thinking: bool = False, seed: int = 0, judge=None) -> ForcedResult:
     """Sample K forced answers per question and grade them (alias match, then optional judge on mismatches).
 
-    TODO(gpu): run with the vLLM backend for K = 32 on 1,000-2,000 questions.
+    All reported results use the vLLM backend with K = 32.
     """
     prompts = [build_prompt(tok, "forced", q["question"], enable_thinking=enable_thinking) for q in questions]
     groups = generator.generate(prompts, K, max_new_tokens, temperature, seed)

@@ -31,7 +31,7 @@ def main() -> None:
             from tf.data.splits import load_dryrun_questions
 
             qs = load_dryrun_questions()
-        else:  # TODO(gpu)
+        else:
             from tf.data.splits import load_questions
 
             qs = load_questions(split, cfg.data.splits_dir, cfg.data.dataset, cfg.data.subset)

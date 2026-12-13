@@ -28,7 +28,7 @@ def steering_vector(direction: np.ndarray, dev_states: np.ndarray, alpha: float)
 @torch.no_grad()
 def observed_effects(model, tok, prompts: list[str], abstain_id: int, layer: int, direction: np.ndarray, dev_states: np.ndarray,
                      alphas: list[float], batch_size: int = 32) -> dict[float, np.ndarray]:
-    """Change in abstention log-odds per prompt for each alpha. TODO(gpu): run on eval questions."""
+    """Change in abstention log-odds per prompt for each alpha. Implemented and unit-tested, but not run for the report."""
     lpa0, lpn0 = abstain_logprobs(model, tok, prompts, abstain_id, batch_size)
     base = lpa0 - lpn0
     out = {}

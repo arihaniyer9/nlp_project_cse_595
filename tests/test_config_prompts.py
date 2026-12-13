@@ -55,7 +55,7 @@ KL_CONFIGS = ["rl.yaml", "rl_target.yaml", "rl_bonus.yaml", "rl_2epoch.yaml", "s
     ("rl_bonus_selected.yaml", "rl_bonus", 2e-5, 0.0, 48.52229),
 ])
 def test_selected_configs_match_the_sweeps(name, condition, lr, lam, delta):
-    """K6 winners (docs/sweeps.md) and the K5 delta with the KL term."""
+    """K6 winners (05_Sweeps/sweeps.md) and the K5 delta with the KL term."""
     t = load_config(ROOT / "configs" / name).train
     assert (t.condition, t.lr, t.target_lambda, t.bonus_delta, t.steps) == (condition, lr, lam, delta, 250)
 

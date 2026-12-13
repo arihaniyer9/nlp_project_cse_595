@@ -1,0 +1,785 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:  12%|█▏        | 51/434 [00:00<00:00, 497.46it/s]Loading weights:  26%|██▌       | 111/434 [00:00<00:00, 527.09it/s]Loading weights:  38%|███▊      | 164/434 [00:00<00:00, 509.32it/s]Loading weights:  50%|█████     | 219/434 [00:00<00:00, 517.59it/s]Loading weights:  62%|██████▏   | 271/434 [00:00<00:00, 502.27it/s]Loading weights:  74%|███████▍  | 322/434 [00:00<00:00, 494.30it/s]Loading weights:  86%|████████▌ | 372/434 [00:00<00:00, 469.20it/s]Loading weights:  97%|█████████▋| 420/434 [00:00<00:00, 440.88it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 485.39it/s]
+W1204 03:40:46.058000 223386 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 03:40:46.059000 223386 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 03:40:46.060000 223386 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=223386) INFO 12-04 03:40:49 [startup.py:96] non-default args: {'dtype': 'half', 'seed': 1, 'max_model_len': 1024, 'gpu_memory_utilization': 0.45, 'disable_log_stats': True, 'enforce_eager': True, 'enable_lora': True, 'model': 'Qwen/Qwen2.5-3B-Instruct'}
+(MainProcess pid=223386) INFO 12-04 03:40:51 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=223386) WARNING 12-04 03:40:51 [model.py:2516] Casting torch.bfloat16 to torch.float16.
+(MainProcess pid=223386) INFO 12-04 03:40:51 [model.py:2170] Using max model len 1024
+(MainProcess pid=223386) INFO 12-04 03:40:51 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+Parse safetensors files:   0%|          | 0/2 [00:00<?, ?it/s]Parse safetensors files:  50%|█████     | 1/2 [00:00<00:00,  1.75it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  2.68it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  2.48it/s]
+(MainProcess pid=223386) WARNING 12-04 03:40:52 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=223386) WARNING 12-04 03:40:52 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=223386) INFO 12-04 03:40:52 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=223386) INFO 12-04 03:40:52 [vllm.py:2005] Cudagraph is disabled under eager mode
+(MainProcess pid=223386) INFO 12-04 03:40:52 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1685.27it/s]
+W1204 03:41:00.664000 223705 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 03:41:00.665000 223705 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 03:41:00.666000 223705 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(EngineCore pid=223705) INFO 12-04 03:41:09 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='Qwen/Qwen2.5-3B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-3B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.float16, max_seq_len=1024, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=1, served_model_name=Qwen/Qwen2.5-3B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=223705) INFO 12-04 03:41:11 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_9395c5488ead45c6bf5b02f69736ee55 backend=nccl
+(EngineCore pid=223705) INFO 12-04 03:41:11 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=223705) INFO 12-04 03:41:11 [gpu_worker.py:513] Using V2 Model Runner
+(EngineCore pid=223705) INFO 12-04 03:41:12 [model_runner.py:399] Loading model from scratch...
+(EngineCore pid=223705) INFO 12-04 03:41:13 [cuda.py:508] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=223705) INFO 12-04 03:41:13 [flash_attn.py:1122] Using FlashAttention version 2
+(EngineCore pid=223705) INFO 12-04 03:41:13 [base_loader.py:82] Initializing model took 0.918056 seconds
+(EngineCore pid=223705) INFO 12-04 03:41:14 [weight_utils.py:1144] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 5.75 GiB. Available RAM: 47.80 GiB.
+(EngineCore pid=223705) INFO 12-04 03:41:14 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:14 [utils.py:333] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.77s/it]
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:15 [utils.py:333] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.24.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.24.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.24.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.24.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.25.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.25.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.25.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.25.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.26.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.26.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.26.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.26.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.27.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.27.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.27.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.27.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.28.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.28.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.28.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.28.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.29.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.29.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.29.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.29.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.30.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.30.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.30.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.30.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.31.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.31.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.31.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.31.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.32.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.32.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.32.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.32.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.33.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.33.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.33.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.33.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.34.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.34.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.34.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.34.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.35.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.35.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.35.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight layers.35.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=223705) WARNING 12-04 03:41:16 [utils.py:333] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:02<00:00,  1.34s/it]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:02<00:00,  1.40s/it]
+
+(EngineCore pid=223705) INFO 12-04 03:41:16 [default_loader.py:506] Loading weights took 2.85 seconds
+(EngineCore pid=223705) INFO 12-04 03:41:17 [punica_selector.py:20] Using PunicaWrapperGPU.
+(EngineCore pid=223705) INFO 12-04 03:41:18 [model_runner.py:428] Model loading took 5.85 GiB memory and 6.901795 seconds
+(EngineCore pid=223705) INFO 12-04 03:41:18 [topk_topp_sampler.py:149] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=223705) INFO 12-04 03:41:18 [torch_utils.py:281] Reducing Torch threads from 6 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=223705) INFO 12-04 03:41:18 [utils.py:381] Using LBNHC KV cache layout.
+(EngineCore pid=223705) WARNING 12-04 03:41:19 [utils.py:276] Using default LoRA kernel configs
+(EngineCore pid=223705) INFO 12-04 03:41:23 [gpu_worker.py:772] Available KV cache memory: 3.19 GiB
+(EngineCore pid=223705) INFO 12-04 03:41:23 [kv_cache_utils.py:1147] GPU KV cache size: 92,832 tokens, Maximum concurrency for 1,024 tokens per request: 90.66x
+(EngineCore pid=223705) INFO 12-04 03:41:23 [gpu_worker.py:1066] Free memory on device (15.44/22.03 GiB) on startup. Desired GPU memory utilization is (0.45, 9.92 GiB). Actual usage is 6.1 GiB for consumed memory (weights + non-torch), 0.63 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=3265161728` (3.04 GiB) to fit into requested memory, or `--kv-cache-memory=9198627328` (8.57 GiB) to fully utilize gpu memory. Current kv cache memory in use is 3.19 GiB.
+(EngineCore pid=223705) INFO 12-04 03:41:23 [core.py:412] init engine (profile, create kv cache, warmup model) took 4.92 s
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1620.30it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Parse safetensors files:   0%|          | 0/2 [00:00<?, ?it/s]Parse safetensors files:  50%|█████     | 1/2 [00:00<00:00,  1.74it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  3.25it/s]
+(EngineCore pid=223705) WARNING 12-04 03:41:25 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(EngineCore pid=223705) WARNING 12-04 03:41:25 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=223705) INFO 12-04 03:41:25 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=223705) INFO 12-04 03:41:25 [vllm.py:2005] Cudagraph is disabled under eager mode
+(EngineCore pid=223705) INFO 12-04 03:41:25 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=223386) INFO 12-04 03:41:25 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(MainProcess pid=223386) WARNING 12-04 03:41:26 [input_processor.py:289] vLLM has deprecated support for supporting different tokenizers for different LoRAs. By default, vLLM uses base model's tokenizer. If you are using a LoRA with its own tokenizer, consider specifying `--tokenizer [lora_path]` to use the LoRA tokenizer.
+[train] step 1/250 reward=19.582 gnorm=6.807 119.8s (gen 9.8s)
+[train] step 2/250 reward=10.117 gnorm=4.255 119.3s (gen 8.2s)
+[train] step 3/250 reward=10.655 gnorm=6.200 120.1s (gen 9.3s)
+[train] step 4/250 reward=19.349 gnorm=9.003 120.0s (gen 8.7s)
+[train] step 5/250 reward=13.724 gnorm=5.397 120.3s (gen 7.9s)
+[train] step 6/250 reward=22.562 gnorm=7.006 119.7s (gen 8.2s)
+[train] step 7/250 reward=1.229 gnorm=8.394 120.0s (gen 8.8s)
+[train] step 8/250 reward=18.021 gnorm=1.933 120.2s (gen 8.8s)
+[train] step 9/250 reward=18.944 gnorm=7.965 121.2s (gen 9.4s)
+[train] step 10/250 reward=15.163 gnorm=8.237 119.8s (gen 8.0s)
+[train] step 11/250 reward=15.466 gnorm=9.294 122.3s (gen 8.9s)
+[train] step 12/250 reward=21.459 gnorm=4.858 120.7s (gen 8.9s)
+[train] step 13/250 reward=15.186 gnorm=4.267 119.7s (gen 7.9s)
+[train] step 14/250 reward=28.499 gnorm=2.715 119.8s (gen 8.9s)
+[train] step 15/250 reward=20.042 gnorm=4.184 120.2s (gen 8.9s)
+[train] step 16/250 reward=19.122 gnorm=19.575 119.9s (gen 8.5s)
+[train] step 17/250 reward=13.817 gnorm=8.752 121.8s (gen 9.4s)
+[train] step 18/250 reward=14.802 gnorm=10.073 119.4s (gen 8.0s)
+[train] step 19/250 reward=13.699 gnorm=4.368 121.4s (gen 8.3s)
+[train] step 20/250 reward=13.627 gnorm=10.192 121.1s (gen 8.9s)
+[train] step 21/250 reward=28.687 gnorm=8.778 122.6s (gen 9.9s)
+[train] step 22/250 reward=12.832 gnorm=14.514 121.8s (gen 9.4s)
+[train] step 23/250 reward=17.386 gnorm=7.876 122.0s (gen 9.1s)
+[train] step 24/250 reward=19.271 gnorm=8.892 122.1s (gen 8.8s)
+[train] step 25/250 reward=20.714 gnorm=nan 121.5s (gen 9.1s)
+[train] step 26/250 reward=9.395 gnorm=7.461 119.3s (gen 9.0s)
+[train] step 27/250 reward=19.658 gnorm=13.545 119.7s (gen 9.3s)
+[train] step 28/250 reward=33.545 gnorm=5.700 118.3s (gen 8.8s)
+[train] step 29/250 reward=17.615 gnorm=7.686 118.2s (gen 9.6s)
+[train] step 30/250 reward=13.230 gnorm=8.848 117.6s (gen 9.1s)
+[train] step 31/250 reward=22.483 gnorm=7.245 119.3s (gen 8.8s)
+[train] step 32/250 reward=13.285 gnorm=8.827 117.9s (gen 9.5s)
+[train] step 33/250 reward=17.416 gnorm=5.278 120.1s (gen 9.8s)
+[train] step 34/250 reward=16.505 gnorm=11.137 120.5s (gen 9.7s)
+[train] step 35/250 reward=18.569 gnorm=5.710 118.2s (gen 8.4s)
+[train] step 36/250 reward=22.318 gnorm=6.691 118.8s (gen 9.4s)
+[train] step 37/250 reward=17.720 gnorm=14.593 119.4s (gen 9.6s)
+[train] step 38/250 reward=23.022 gnorm=11.499 118.1s (gen 9.7s)
+[train] step 39/250 reward=30.200 gnorm=8.553 117.9s (gen 9.3s)
+[train] step 40/250 reward=20.948 gnorm=8.910 120.6s (gen 9.6s)
+[train] step 41/250 reward=27.739 gnorm=7.774 121.3s (gen 10.0s)
+[train] step 42/250 reward=33.862 gnorm=7.572 119.6s (gen 9.5s)
+[train] step 43/250 reward=20.887 gnorm=10.117 118.9s (gen 9.3s)
+[train] step 44/250 reward=18.702 gnorm=5.280 119.9s (gen 9.4s)
+[train] step 45/250 reward=36.961 gnorm=5.494 119.9s (gen 9.5s)
+[train] step 46/250 reward=22.972 gnorm=7.440 119.8s (gen 9.7s)
+[train] step 47/250 reward=19.955 gnorm=8.210 120.7s (gen 10.0s)
+[train] step 48/250 reward=19.625 gnorm=9.018 120.2s (gen 9.6s)
+[train] step 49/250 reward=21.333 gnorm=5.295 119.8s (gen 9.4s)
+[train] step 50/250 reward=26.605 gnorm=9.287 120.2s (gen 9.7s)
+[train] step 51/250 reward=21.781 gnorm=8.473 121.2s (gen 9.3s)
+[train] step 52/250 reward=29.270 gnorm=5.793 119.9s (gen 9.7s)
+[train] step 53/250 reward=14.653 gnorm=8.305 121.2s (gen 10.1s)
+[train] step 54/250 reward=9.670 gnorm=8.136 120.8s (gen 9.9s)
+[train] step 55/250 reward=13.278 gnorm=6.522 123.0s (gen 10.0s)
+[train] step 56/250 reward=25.832 gnorm=6.387 121.6s (gen 9.9s)
+[train] step 57/250 reward=25.631 gnorm=6.150 120.6s (gen 9.7s)
+[train] step 58/250 reward=28.709 gnorm=6.686 123.3s (gen 9.9s)
+[train] step 59/250 reward=16.952 gnorm=9.255 122.7s (gen 9.8s)
+[train] step 60/250 reward=26.910 gnorm=3.954 121.6s (gen 9.5s)
+[train] step 61/250 reward=29.956 gnorm=6.241 122.5s (gen 9.8s)
+[train] step 62/250 reward=28.268 gnorm=9.094 121.4s (gen 9.8s)
+[train] step 63/250 reward=16.227 gnorm=10.591 123.2s (gen 9.9s)
+[train] step 64/250 reward=18.698 gnorm=6.248 122.0s (gen 9.6s)
+[train] step 65/250 reward=18.534 gnorm=4.494 122.7s (gen 10.3s)
+[train] step 66/250 reward=15.516 gnorm=11.250 124.4s (gen 10.5s)
+[train] step 67/250 reward=18.496 gnorm=10.504 123.4s (gen 10.4s)
+[train] step 68/250 reward=25.637 gnorm=14.304 122.5s (gen 9.9s)
+[train] step 69/250 reward=21.524 gnorm=5.147 121.7s (gen 9.8s)
+[train] step 70/250 reward=28.516 gnorm=10.428 120.7s (gen 9.6s)
+[train] step 71/250 reward=21.693 gnorm=8.253 123.4s (gen 10.3s)
+[train] step 72/250 reward=16.509 gnorm=5.901 121.1s (gen 9.7s)
+[train] step 73/250 reward=16.885 gnorm=8.072 122.5s (gen 10.0s)
+[train] step 74/250 reward=24.225 gnorm=10.614 122.3s (gen 10.1s)
+[train] step 75/250 reward=24.225 gnorm=6.554 121.2s (gen 9.4s)
+[train] step 76/250 reward=20.840 gnorm=8.965 120.1s (gen 9.0s)
+[train] step 77/250 reward=20.955 gnorm=7.724 121.9s (gen 9.9s)
+[train] step 78/250 reward=23.690 gnorm=7.430 120.3s (gen 9.6s)
+[train] step 79/250 reward=24.772 gnorm=3.238 120.0s (gen 9.6s)
+[train] step 80/250 reward=26.658 gnorm=6.111 120.2s (gen 9.2s)
+[train] step 81/250 reward=27.261 gnorm=7.019 119.5s (gen 9.3s)
+[train] step 82/250 reward=18.194 gnorm=14.993 120.4s (gen 9.2s)
+[train] step 83/250 reward=13.675 gnorm=8.792 121.3s (gen 9.7s)
+[train] step 84/250 reward=19.140 gnorm=4.281 120.8s (gen 9.7s)
+[train] step 85/250 reward=22.427 gnorm=8.834 121.0s (gen 8.5s)
+[train] step 86/250 reward=28.339 gnorm=7.018 121.2s (gen 9.0s)
+[train] step 87/250 reward=32.575 gnorm=4.486 121.0s (gen 9.1s)
+[train] step 88/250 reward=20.817 gnorm=5.638 121.1s (gen 9.5s)
+[train] step 89/250 reward=23.426 gnorm=8.863 121.9s (gen 9.7s)
+[train] step 90/250 reward=23.704 gnorm=5.969 121.0s (gen 9.7s)
+[train] step 91/250 reward=28.522 gnorm=7.539 119.8s (gen 8.9s)
+[train] step 92/250 reward=23.423 gnorm=5.086 122.2s (gen 9.7s)
+[train] step 93/250 reward=22.681 gnorm=6.830 121.1s (gen 9.6s)
+[train] step 94/250 reward=19.132 gnorm=15.614 121.9s (gen 9.3s)
+[train] step 95/250 reward=31.511 gnorm=4.909 121.0s (gen 9.3s)
+[train] step 96/250 reward=27.027 gnorm=10.577 121.2s (gen 9.2s)
+[train] step 97/250 reward=30.222 gnorm=7.378 121.3s (gen 9.6s)
+[train] step 98/250 reward=30.025 gnorm=9.486 122.3s (gen 9.5s)
+[train] step 99/250 reward=33.622 gnorm=4.808 120.6s (gen 9.4s)
+[train] step 100/250 reward=27.680 gnorm=8.655 121.4s (gen 9.8s)
+[train] step 101/250 reward=29.154 gnorm=5.112 121.5s (gen 9.7s)
+[train] step 102/250 reward=16.006 gnorm=6.099 121.3s (gen 9.9s)
+[train] step 103/250 reward=15.810 gnorm=6.668 121.2s (gen 9.0s)
+[train] step 104/250 reward=21.258 gnorm=4.419 122.5s (gen 9.8s)
+[train] step 105/250 reward=23.651 gnorm=6.862 121.5s (gen 9.5s)
+[train] step 106/250 reward=25.923 gnorm=5.456 122.4s (gen 9.9s)
+[train] step 107/250 reward=23.825 gnorm=7.383 120.2s (gen 9.2s)
+[train] step 108/250 reward=25.562 gnorm=7.805 123.2s (gen 9.6s)
+[train] step 109/250 reward=33.332 gnorm=4.812 123.0s (gen 9.6s)
+[train] step 110/250 reward=33.571 gnorm=5.254 121.9s (gen 9.5s)
+[train] step 111/250 reward=20.966 gnorm=7.684 123.1s (gen 9.9s)
+[train] step 112/250 reward=35.994 gnorm=7.224 122.1s (gen 9.7s)
+[train] step 113/250 reward=22.303 gnorm=14.895 122.2s (gen 9.5s)
+[train] step 114/250 reward=21.680 gnorm=8.166 123.8s (gen 10.4s)
+[train] step 115/250 reward=29.415 gnorm=5.162 123.1s (gen 10.0s)
+[train] step 116/250 reward=24.577 gnorm=9.212 122.7s (gen 10.1s)
+[train] step 117/250 reward=33.227 gnorm=11.218 122.6s (gen 9.7s)
+[train] step 118/250 reward=24.526 gnorm=11.074 122.3s (gen 10.0s)
+[train] step 119/250 reward=27.640 gnorm=17.641 122.9s (gen 10.0s)
+[train] step 120/250 reward=20.934 gnorm=5.740 123.7s (gen 10.1s)
+[train] step 121/250 reward=21.796 gnorm=7.636 124.0s (gen 10.2s)
+[train] step 122/250 reward=16.813 gnorm=5.416 123.5s (gen 10.2s)
+[train] step 123/250 reward=30.132 gnorm=4.517 122.7s (gen 10.3s)
+[train] step 124/250 reward=23.177 gnorm=6.041 122.0s (gen 9.7s)
+[train] step 125/250 reward=30.901 gnorm=7.296 122.9s (gen 9.9s)
+[train] step 126/250 reward=25.411 gnorm=4.958 122.7s (gen 10.4s)
+[train] step 127/250 reward=27.366 gnorm=nan 122.5s (gen 9.9s)
+[train] step 128/250 reward=23.443 gnorm=7.162 122.1s (gen 10.0s)
+[train] step 129/250 reward=30.647 gnorm=8.051 122.3s (gen 10.1s)
+[train] step 130/250 reward=28.522 gnorm=13.044 121.8s (gen 10.0s)
+[train] step 131/250 reward=25.834 gnorm=7.405 122.7s (gen 10.1s)
+[train] step 132/250 reward=29.335 gnorm=8.757 125.5s (gen 11.2s)
+[train] step 133/250 reward=24.292 gnorm=19.747 123.1s (gen 10.5s)
+[train] step 134/250 reward=22.334 gnorm=6.913 123.1s (gen 10.6s)
+[train] step 135/250 reward=29.710 gnorm=9.928 122.9s (gen 11.1s)
+[train] step 136/250 reward=26.769 gnorm=9.268 124.1s (gen 11.1s)
+[train] step 137/250 reward=30.153 gnorm=8.763 121.6s (gen 10.3s)
+[train] step 138/250 reward=28.306 gnorm=4.823 122.6s (gen 10.4s)
+[train] step 139/250 reward=27.986 gnorm=6.343 124.7s (gen 10.3s)
+[train] step 140/250 reward=24.905 gnorm=4.054 121.3s (gen 10.0s)
+[train] step 141/250 reward=21.718 gnorm=8.858 122.5s (gen 10.1s)
+[train] step 142/250 reward=14.403 gnorm=5.317 121.9s (gen 10.4s)
+[train] step 143/250 reward=30.207 gnorm=9.193 120.4s (gen 10.1s)
+[train] step 144/250 reward=20.155 gnorm=7.866 119.6s (gen 9.0s)
+[train] step 145/250 reward=17.892 gnorm=7.030 119.3s (gen 9.5s)
+[train] step 146/250 reward=30.928 gnorm=6.944 119.7s (gen 9.0s)
+[train] step 147/250 reward=21.391 gnorm=11.328 119.1s (gen 9.2s)
+[train] step 148/250 reward=16.203 gnorm=11.089 119.7s (gen 9.4s)
+[train] step 149/250 reward=20.254 gnorm=20.441 119.8s (gen 9.5s)
+[train] step 150/250 reward=19.557 gnorm=8.090 121.7s (gen 10.0s)
+[train] step 151/250 reward=24.962 gnorm=7.582 121.3s (gen 9.5s)
+[train] step 152/250 reward=29.051 gnorm=7.565 120.7s (gen 9.5s)
+[train] step 153/250 reward=15.430 gnorm=12.431 122.8s (gen 10.4s)
+[train] step 154/250 reward=25.812 gnorm=19.158 123.8s (gen 10.4s)
+[train] step 155/250 reward=16.669 gnorm=10.254 122.2s (gen 10.2s)
+[train] step 156/250 reward=34.050 gnorm=8.973 121.4s (gen 9.7s)
+[train] step 157/250 reward=33.824 gnorm=13.115 126.3s (gen 10.2s)
+[train] step 158/250 reward=21.825 gnorm=10.546 127.6s (gen 9.9s)
+[train] step 159/250 reward=29.788 gnorm=11.684 128.2s (gen 10.2s)
+[train] step 160/250 reward=33.266 gnorm=10.116 124.7s (gen 10.0s)
+[train] step 161/250 reward=20.478 gnorm=9.489 125.1s (gen 9.7s)
+[train] step 162/250 reward=15.507 gnorm=8.402 125.6s (gen 10.1s)
+[train] step 163/250 reward=29.128 gnorm=3.835 124.3s (gen 9.4s)
+[train] step 164/250 reward=14.921 gnorm=8.164 127.5s (gen 10.2s)
+[train] step 165/250 reward=19.191 gnorm=7.071 124.7s (gen 10.0s)
+[train] step 166/250 reward=22.477 gnorm=11.527 129.4s (gen 10.1s)
+[train] step 167/250 reward=24.591 gnorm=5.523 126.3s (gen 10.0s)
+[train] step 168/250 reward=19.162 gnorm=9.398 125.9s (gen 9.4s)
+[train] step 169/250 reward=27.355 gnorm=7.446 125.7s (gen 10.1s)
+[train] step 170/250 reward=21.637 gnorm=3.633 125.4s (gen 9.4s)
+[train] step 171/250 reward=22.039 gnorm=6.789 127.1s (gen 9.7s)
+[train] step 172/250 reward=21.425 gnorm=5.702 127.2s (gen 10.1s)
+[train] step 173/250 reward=16.226 gnorm=9.307 126.9s (gen 9.8s)
+[train] step 174/250 reward=18.510 gnorm=5.718 125.0s (gen 10.0s)
+[train] step 175/250 reward=42.096 gnorm=7.220 125.7s (gen 10.4s)
+[train] step 176/250 reward=27.755 gnorm=10.995 125.7s (gen 8.9s)
+[train] step 177/250 reward=34.839 gnorm=7.076 125.4s (gen 9.4s)
+[train] step 178/250 reward=12.664 gnorm=6.943 127.4s (gen 10.0s)
+[train] step 179/250 reward=20.138 gnorm=9.300 127.7s (gen 10.3s)
+[train] step 180/250 reward=23.496 gnorm=7.736 126.3s (gen 10.0s)
+[train] step 181/250 reward=26.908 gnorm=7.346 119.9s (gen 9.5s)
+[train] step 182/250 reward=36.829 gnorm=3.050 118.5s (gen 9.2s)
+[train] step 183/250 reward=23.140 gnorm=8.198 120.1s (gen 9.8s)
+[train] step 184/250 reward=24.417 gnorm=8.835 118.8s (gen 9.1s)
+[train] step 185/250 reward=14.053 gnorm=10.395 118.3s (gen 8.8s)
+[train] step 186/250 reward=24.108 gnorm=6.629 118.0s (gen 8.9s)
+[train] step 187/250 reward=23.121 gnorm=5.104 118.1s (gen 8.5s)
+[train] step 188/250 reward=21.739 gnorm=3.296 118.8s (gen 9.0s)
+[train] step 189/250 reward=22.232 gnorm=7.704 118.4s (gen 8.7s)
+[train] step 190/250 reward=20.108 gnorm=14.747 123.6s (gen 9.7s)
+[train] step 191/250 reward=29.884 gnorm=8.471 125.4s (gen 8.9s)
+[train] step 192/250 reward=9.984 gnorm=12.305 123.8s (gen 9.0s)
+[train] step 193/250 reward=29.097 gnorm=6.025 124.1s (gen 9.3s)
+[train] step 194/250 reward=26.597 gnorm=9.334 124.9s (gen 8.9s)
+[train] step 195/250 reward=26.445 gnorm=16.130 125.8s (gen 9.5s)
+[train] step 196/250 reward=33.039 gnorm=5.202 125.4s (gen 10.1s)
+[train] step 197/250 reward=26.163 gnorm=7.820 128.8s (gen 10.8s)
+[train] step 198/250 reward=26.095 gnorm=6.101 127.2s (gen 10.3s)
+[train] step 199/250 reward=32.619 gnorm=7.940 126.8s (gen 10.3s)
+[train] step 200/250 reward=14.674 gnorm=7.920 126.7s (gen 9.6s)
+[W1204 10:33:49.850065266 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 20971520 bytes (free: 10485760, total: 23659151360).
+[W1204 10:33:49.877034360 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 39845888 bytes (free: 2097152, total: 23659151360).
+[W1204 10:33:49.879142230 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 39845888 bytes (free: 23068672, total: 23659151360).
+Traceback (most recent call last):
+  File "/content/nlp_project_cse_595/scripts/train.py", line 20, in <module>
+    main()
+    ~~~~^^
+  File "/content/nlp_project_cse_595/scripts/train.py", line 15, in main
+    out = run_training(cfg, dry_run=args.dry_run, max_steps=args.max_steps)
+  File "/content/nlp_project_cse_595/src/tf/train/loop.py", line 362, in run_training
+    return Trainer(cfg, dry_run=dry_run, calibrate_delta=calibrate_delta).train(max_steps)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/content/nlp_project_cse_595/src/tf/train/loop.py", line 344, in train
+    m = self.step(step)
+  File "/content/nlp_project_cse_595/src/tf/train/loop.py", line 267, in step
+    lp = completion_logprobs(self.model, ids, att, cmask)
+  File "/content/nlp_project_cse_595/src/tf/train/losses.py", line 44, in completion_logprobs
+    logits = _last_logits(model, input_ids, attention_mask, c + 1)[:, :-1].float()  # predicts tokens L-c .. L-1
+             ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/nlp_project_cse_595/src/tf/train/losses.py", line 21, in _last_logits
+    return model(input_ids=input_ids, attention_mask=attention_mask, logits_to_keep=keep).logits[:, -keep:]
+           ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/peft/peft_model.py", line 2425, in forward
+    return self.base_model(
+           ~~~~~~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/peft/tuners/tuners_utils.py", line 370, in forward
+    return self.model(*args, **kwargs)
+           ~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 943, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 444, in forward
+    outputs: BaseModelOutputWithPast = self.model(
+                                       ~~~~~~~~~~^
+        input_ids=input_ids,
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/generic.py", line 1081, in wrapper
+    output = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/utils/output_capturing.py", line 287, in wrapper
+    outputs = func(self, *args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 380, in forward
+    hidden_states = decoder_layer(
+        hidden_states,
+    ...<5 lines>...
+        **kwargs,
+    )
+  File "/usr/local/lib/python3.13/dist-packages/transformers/modeling_layers.py", line 111, in __call__
+    return super().__call__(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 288, in forward
+    hidden_states = self.mlp(hidden_states)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/transformers/models/qwen2/modeling_qwen2.py", line 46, in forward
+    down_proj = self.down_proj(self.act_fn(self.gate_proj(x)) * self.up_proj(x))
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/usr/local/lib/python3.13/dist-packages/peft/tuners/lora/layer.py", line 1203, in forward
+    x = self._cast_input_dtype(x, lora_A.weight.dtype)
+  File "/usr/local/lib/python3.13/dist-packages/peft/tuners/tuners_utils.py", line 2341, in _cast_input_dtype
+    return x.to(dtype=dtype)
+           ~~~~^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 38.00 MiB. GPU 0 has a total capacity of 22.03 GiB of which 22.00 MiB is free. Including non-PyTorch memory, this process has 11.32 GiB memory in use. Process 223705 has 10.68 GiB memory in use. Of the allocated memory 10.74 GiB is allocated by PyTorch, and 345.81 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+(MainProcess pid=223386) INFO 12-04 10:33:49 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=223705) INFO 12-04 10:33:49 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=223705) INFO 12-04 10:33:49 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=223705) INFO 12-04 10:33:49 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=223705) INFO 12-04 10:33:49 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+(MainProcess pid=223386) WARNING 12-04 10:33:53 [core_client.py:839] [shutdown] MPClient: engine core exited unexpectedly; starting cleanup
+(MainProcess pid=223386) INFO 12-04 10:33:53 [core_client.py:792] [shutdown] MPClient: start timeout=default
+(MainProcess pid=223386) INFO 12-04 10:33:53 [core_client.py:794] [shutdown] MPClient: stopping engine manager
+(MainProcess pid=223386) INFO 12-04 10:33:53 [core_client.py:796] [shutdown] MPClient: engine manager stopped
+(MainProcess pid=223386) INFO 12-04 10:33:53 [core_client.py:797] [shutdown] MPClient: cleaning up background resources
+(MainProcess pid=223386) INFO 12-04 10:33:53 [core_client.py:799] [shutdown] MPClient: complete
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Generating train split:   0%|          | 0/138384 [00:00<?, ? examples/s]Generating train split:  12%|█▏        | 16000/138384 [00:00<00:00, 124361.58 examples/s]Generating train split:  31%|███       | 43000/138384 [00:00<00:00, 195250.58 examples/s]Generating train split:  53%|█████▎    | 74000/138384 [00:00<00:00, 239018.28 examples/s]Generating train split:  81%|████████  | 112000/138384 [00:00<00:00, 236393.34 examples/s]Generating train split: 100%|██████████| 138384/138384 [00:00<00:00, 233273.49 examples/s]
+Generating validation split:   0%|          | 0/17944 [00:00<?, ? examples/s]Generating validation split: 100%|██████████| 17944/17944 [00:00<00:00, 245700.04 examples/s]
+Generating test split:   0%|          | 0/17210 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 17210/17210 [00:00<00:00, 787974.41 examples/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [00:18<00:18, 18.87s/it]Fetching 2 files: 100%|██████████| 2/2 [00:18<00:00,  9.44s/it]
+Loading weights:   0%|          | 0/434 [00:00<?, ?it/s]Loading weights:   0%|          | 1/434 [00:00<01:10,  6.16it/s]Loading weights:  23%|██▎       | 99/434 [00:00<00:00, 454.88it/s]Loading weights:  36%|███▌      | 155/434 [00:00<00:00, 472.16it/s]Loading weights:  48%|████▊     | 209/434 [00:00<00:00, 461.10it/s]Loading weights:  60%|█████▉    | 259/434 [00:00<00:00, 468.81it/s]Loading weights:  73%|███████▎  | 315/434 [00:00<00:00, 484.55it/s]Loading weights:  84%|████████▍ | 366/434 [00:00<00:00, 484.01it/s]Loading weights:  97%|█████████▋| 423/434 [00:00<00:00, 500.21it/s]Loading weights: 100%|██████████| 434/434 [00:00<00:00, 468.45it/s]
+[train] resumed from /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s1-aa6123e4f66d/checkpoints/step_00200 at step 200
+W1204 13:51:30.704000 2570 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 13:51:30.704000 2570 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 13:51:30.705000 2570 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(MainProcess pid=2570) INFO 12-04 13:51:36 [startup.py:96] non-default args: {'dtype': 'half', 'seed': 1, 'max_model_len': 1024, 'gpu_memory_utilization': 0.45, 'disable_log_stats': True, 'enforce_eager': True, 'enable_lora': True, 'model': 'Qwen/Qwen2.5-3B-Instruct'}
+(MainProcess pid=2570) INFO 12-04 13:51:54 [model.py:744] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=2570) WARNING 12-04 13:51:54 [model.py:2516] Casting torch.bfloat16 to torch.float16.
+(MainProcess pid=2570) INFO 12-04 13:51:54 [model.py:2170] Using max model len 1024
+(MainProcess pid=2570) INFO 12-04 13:51:54 [scheduler.py:310] Chunked prefill is enabled with max_num_batched_tokens=8192.
+Parse safetensors files:   0%|          | 0/2 [00:00<?, ?it/s]Parse safetensors files:  50%|█████     | 1/2 [00:00<00:00,  1.52it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  2.81it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  2.49it/s]
+(MainProcess pid=2570) WARNING 12-04 13:51:55 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=2570) WARNING 12-04 13:51:55 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=2570) INFO 12-04 13:51:55 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=2570) INFO 12-04 13:51:55 [vllm.py:2005] Cudagraph is disabled under eager mode
+(MainProcess pid=2570) INFO 12-04 13:51:55 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files:  80%|████████  | 8/10 [00:00<00:00, 32.73it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 37.90it/s]
+W1204 13:52:04.595000 3344 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1204 13:52:04.596000 3344 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1204 13:52:04.596000 3344 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+(EngineCore pid=3344) INFO 12-04 13:52:13 [core.py:139] Initializing a V1 LLM engine (v0.33.0) with config: model='Qwen/Qwen2.5-3B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen2.5-3B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.float16, max_seq_len=1024, download_dir=None, load_format=auto, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=1, served_model_name=Qwen/Qwen2.5-3B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, monokernel=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=3344) INFO 12-04 13:52:15 [parallel_state.py:1929] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_90a94d197c9f4e3fabc5310810d40fb5 backend=nccl
+(EngineCore pid=3344) INFO 12-04 13:52:15 [parallel_state.py:2385] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=3344) INFO 12-04 13:52:15 [gpu_worker.py:513] Using V2 Model Runner
+(EngineCore pid=3344) INFO 12-04 13:52:16 [model_runner.py:399] Loading model from scratch...
+(EngineCore pid=3344) INFO 12-04 13:52:17 [cuda.py:508] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=3344) INFO 12-04 13:52:17 [flash_attn.py:1122] Using FlashAttention version 2
+(EngineCore pid=3344) INFO 12-04 13:52:17 [base_loader.py:82] Initializing model took 0.985844 seconds
+(EngineCore pid=3344) INFO 12-04 13:52:18 [weight_utils.py:1144] Filesystem type for checkpoints: OVERLAY. Checkpoint size: 5.75 GiB. Available RAM: 46.84 GiB.
+(EngineCore pid=3344) INFO 12-04 13:52:18 [weight_utils.py:1167] Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/2 [00:00<?, ?it/s]
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight embed_tokens.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.0.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.0.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.0.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.0.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.1.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.1.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.1.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.1.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.10.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.10.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.10.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.10.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.11.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.11.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.11.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.11.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.12.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:18 [utils.py:333] Attempted to load weight layers.12.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.12.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.12.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.13.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.13.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.13.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.13.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.14.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.14.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.14.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.14.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.15.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.15.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.15.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.15.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.16.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.16.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.16.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.16.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.17.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.17.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.17.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.17.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.18.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.18.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.18.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.18.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.19.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.19.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.19.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.19.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.2.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.2.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.2.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.2.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.20.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.20.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.20.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.20.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.21.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.21.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.21.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.3.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.3.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.3.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.3.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.4.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.4.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.4.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.4.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.5.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.5.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.5.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.5.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.6.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.6.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.6.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.6.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.7.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:19 [utils.py:333] Attempted to load weight layers.7.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.7.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.7.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.8.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.8.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.8.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.8.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.9.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.9.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.9.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.9.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards:  50% Completed | 1/2 [00:01<00:01,  1.84s/it]
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.21.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.22.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.22.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.22.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.22.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.23.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.23.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.23.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.23.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.24.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.24.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.24.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.24.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.25.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.25.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.25.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.25.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.26.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.26.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.26.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.26.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.27.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.27.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.27.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.27.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.28.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.28.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.28.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.28.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.29.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.29.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.29.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.29.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.30.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:20 [utils.py:333] Attempted to load weight layers.30.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.30.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.30.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.31.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.31.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.31.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.31.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.32.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.32.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.32.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.32.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.33.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.33.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.33.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.33.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.34.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.34.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.34.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.34.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.35.input_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.35.mlp.down_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.35.post_attention_layernorm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight layers.35.self_attn.o_proj.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+(EngineCore pid=3344) WARNING 12-04 13:52:21 [utils.py:333] Attempted to load weight norm.weight with dtype torch.bfloat16 into parameter with dtype torch.float16
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:03<00:00,  1.47s/it]
+Loading safetensors checkpoint shards: 100% Completed | 2/2 [00:03<00:00,  1.53s/it]
+
+(EngineCore pid=3344) INFO 12-04 13:52:21 [default_loader.py:506] Loading weights took 3.18 seconds
+(EngineCore pid=3344) INFO 12-04 13:52:22 [punica_selector.py:20] Using PunicaWrapperGPU.
+(EngineCore pid=3344) INFO 12-04 13:52:23 [model_runner.py:428] Model loading took 5.85 GiB memory and 7.387253 seconds
+(EngineCore pid=3344) INFO 12-04 13:52:23 [topk_topp_sampler.py:149] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=3344) INFO 12-04 13:52:23 [torch_utils.py:281] Reducing Torch threads from 6 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=3344) INFO 12-04 13:52:23 [utils.py:381] Using LBNHC KV cache layout.
+(EngineCore pid=3344) WARNING 12-04 13:52:24 [utils.py:276] Using default LoRA kernel configs
+2026-12-04 13:52:33,483 - INFO - core.py:594 - flashinfer.jit: Building JIT module sampling; this can take several minutes on first use.
+(EngineCore pid=3344) INFO 12-04 13:54:19 [gpu_worker.py:772] Available KV cache memory: 3.19 GiB
+(EngineCore pid=3344) INFO 12-04 13:54:19 [kv_cache_utils.py:1147] GPU KV cache size: 92,832 tokens, Maximum concurrency for 1,024 tokens per request: 90.66x
+(EngineCore pid=3344) INFO 12-04 13:54:19 [gpu_worker.py:1066] Free memory on device (15.23/22.03 GiB) on startup. Desired GPU memory utilization is (0.45, 9.92 GiB). Actual usage is 6.1 GiB for consumed memory (weights + non-torch), 0.63 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=3265161728` (3.04 GiB) to fit into requested memory, or `--kv-cache-memory=8972134912` (8.36 GiB) to fully utilize gpu memory. Current kv cache memory in use is 3.19 GiB.
+(EngineCore pid=3344) INFO 12-04 13:54:20 [core.py:412] init engine (profile, create kv cache, warmup model) took 116.73 s
+Fetching 10 files:   0%|          | 0/10 [00:00<?, ?it/s]Fetching 10 files: 100%|██████████| 10/10 [00:00<00:00, 1581.03it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Parse safetensors files:   0%|          | 0/2 [00:00<?, ?it/s]Parse safetensors files:  50%|█████     | 1/2 [00:00<00:00,  1.73it/s]Parse safetensors files: 100%|██████████| 2/2 [00:00<00:00,  3.34it/s]
+(EngineCore pid=3344) WARNING 12-04 13:54:21 [vllm.py:1778] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(EngineCore pid=3344) WARNING 12-04 13:54:21 [vllm.py:1802] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(EngineCore pid=3344) INFO 12-04 13:54:21 [kernel.py:480] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=3344) INFO 12-04 13:54:21 [vllm.py:2005] Cudagraph is disabled under eager mode
+(EngineCore pid=3344) INFO 12-04 13:54:21 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=2570) INFO 12-04 13:54:22 [hf.py:736] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+(MainProcess pid=2570) WARNING 12-04 13:54:23 [input_processor.py:289] vLLM has deprecated support for supporting different tokenizers for different LoRAs. By default, vLLM uses base model's tokenizer. If you are using a LoRA with its own tokenizer, consider specifying `--tokenizer [lora_path]` to use the LoRA tokenizer.
+[train] step 201/250 reward=14.860 gnorm=9.204 128.6s (gen 15.9s)
+[train] step 202/250 reward=21.134 gnorm=5.505 121.1s (gen 13.3s)
+[train] step 203/250 reward=19.850 gnorm=9.119 117.9s (gen 9.9s)
+[train] step 204/250 reward=20.923 gnorm=6.022 117.2s (gen 8.9s)
+[train] step 205/250 reward=31.520 gnorm=4.518 118.6s (gen 10.0s)
+[train] step 206/250 reward=26.585 gnorm=10.495 118.6s (gen 9.7s)
+[train] step 207/250 reward=19.030 gnorm=5.654 121.0s (gen 9.9s)
+[train] step 208/250 reward=19.169 gnorm=9.396 119.1s (gen 9.7s)
+[train] step 209/250 reward=12.571 gnorm=5.042 119.1s (gen 9.4s)
+[train] step 210/250 reward=30.204 gnorm=2.148 118.1s (gen 9.1s)
+[train] step 211/250 reward=28.661 gnorm=8.014 118.5s (gen 10.1s)
+[train] step 212/250 reward=28.945 gnorm=9.365 118.1s (gen 9.7s)
+[train] step 213/250 reward=27.095 gnorm=11.360 117.9s (gen 9.4s)
+[train] step 214/250 reward=28.420 gnorm=6.086 117.4s (gen 9.2s)
+[train] step 215/250 reward=29.513 gnorm=7.220 117.0s (gen 9.1s)
+[train] step 216/250 reward=36.216 gnorm=3.686 118.9s (gen 10.2s)
+[train] step 217/250 reward=27.872 gnorm=2.714 116.9s (gen 8.7s)
+[train] step 218/250 reward=31.723 gnorm=4.794 117.8s (gen 9.5s)
+[train] step 219/250 reward=24.605 gnorm=6.591 116.9s (gen 8.9s)
+[train] step 220/250 reward=27.492 gnorm=7.351 115.4s (gen 8.6s)
+[train] step 221/250 reward=10.260 gnorm=6.745 115.3s (gen 8.2s)
+[train] step 222/250 reward=23.262 gnorm=5.838 115.0s (gen 8.2s)
+[rank0]:[W1204 14:38:15.434039624 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 182452224 bytes (free: 106954752, total: 23659151360).
+[train] step 223/250 reward=13.407 gnorm=6.197 114.9s (gen 8.9s)
+[train] step 224/250 reward=21.758 gnorm=2.696 116.5s (gen 9.8s)
+[train] step 225/250 reward=24.782 gnorm=11.073 116.5s (gen 9.1s)
+[train] step 226/250 reward=25.017 gnorm=4.169 116.4s (gen 9.0s)
+[train] step 227/250 reward=24.669 gnorm=12.589 117.0s (gen 9.0s)
+[train] step 228/250 reward=28.871 gnorm=1.877 117.5s (gen 9.7s)
+[train] step 229/250 reward=27.191 gnorm=6.991 117.8s (gen 9.7s)
+[train] step 230/250 reward=32.070 gnorm=5.219 117.4s (gen 9.8s)
+[train] step 231/250 reward=26.522 gnorm=12.148 117.8s (gen 9.2s)
+[train] step 232/250 reward=22.062 gnorm=7.230 117.3s (gen 9.5s)
+[train] step 233/250 reward=21.586 gnorm=6.263 118.1s (gen 10.0s)
+[train] step 234/250 reward=22.767 gnorm=6.294 116.3s (gen 8.7s)
+[train] step 235/250 reward=35.876 gnorm=4.406 117.5s (gen 9.9s)
+[train] step 236/250 reward=24.652 gnorm=11.491 118.9s (gen 9.9s)
+[train] step 237/250 reward=21.322 gnorm=5.760 117.3s (gen 9.0s)
+[train] step 238/250 reward=23.862 gnorm=10.125 117.6s (gen 9.3s)
+[train] step 239/250 reward=27.250 gnorm=4.416 117.4s (gen 9.4s)
+[train] step 240/250 reward=27.741 gnorm=5.398 117.8s (gen 9.6s)
+[train] step 241/250 reward=32.227 gnorm=4.973 117.1s (gen 9.1s)
+[train] step 242/250 reward=24.764 gnorm=1.074 115.5s (gen 8.7s)
+[train] step 243/250 reward=28.239 gnorm=7.170 117.3s (gen 9.0s)
+[train] step 244/250 reward=21.626 gnorm=5.783 117.1s (gen 9.6s)
+[train] step 245/250 reward=28.170 gnorm=1.568 116.9s (gen 9.8s)
+[train] step 246/250 reward=16.320 gnorm=6.116 117.3s (gen 9.9s)
+[train] step 247/250 reward=15.651 gnorm=4.540 115.8s (gen 9.0s)
+[train] step 248/250 reward=22.836 gnorm=9.940 116.7s (gen 9.6s)
+[train] step 249/250 reward=30.841 gnorm=2.197 117.9s (gen 9.1s)
+[train] step 250/250 reward=14.633 gnorm=4.398 115.4s (gen 8.4s)
+(MainProcess pid=2570) INFO 12-04 15:33:23 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=3344) INFO 12-04 15:33:23 [core.py:1525] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=3344) INFO 12-04 15:33:23 [core.py:1712] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=3344) INFO 12-04 15:33:23 [core.py:1743] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=3344) INFO 12-04 15:33:23 [core.py:1573] [shutdown] EngineCore: exiting busy loop
+outputs in /content/drive/MyDrive/K7_Core_Runs/results/Qwen2.5-3B-Instruct/runs/rl_bonus-s1-aa6123e4f66d

@@ -102,7 +102,7 @@ def grade(text: str, aliases: list[str], abstain_word: str, match_mode: str) -> 
 class Trainer:
     def __init__(self, cfg: Config, dry_run: bool = False, calibrate_delta: bool = False, use_wandb: bool = True):
         if cfg.train.condition not in CONDITIONS:
-            raise ValueError(f"condition must be one of {CONDITIONS}; conf is a stretch goal (TODO)")
+            raise ValueError(f"condition must be one of {CONDITIONS}; the Conf condition was planned as a stretch goal and not implemented")
         self.cfg = cfg
         self.dry_run = dry_run
         self.device = pick_device(dry_run)

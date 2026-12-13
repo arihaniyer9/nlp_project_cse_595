@@ -1,9 +1,0 @@
-run dir /content/J3/runs/taps-s0-542b583ee00c
-=== eval_train 21:28:37
-=== eval_dev 21:44:03
-=== eval_eval 21:56:53
-=== judge 22:21:43
-=== cache_states 22:43:54
-=== fit_probes 22:51:04
-=== taps_select 23:01:16
-ALL DONE 23:01:17

@@ -6,14 +6,14 @@ Step 1 (done 2026-11-21 on the R2 Base dev outputs):
       --eval-dir Qwen/Qwen2.5-3B-Instruct <R2>/base-Qwen2.5-3B-Instruct/eval_dev \
       --eval-dir Qwen/Qwen3-4B <R2>/base-Qwen3-4B/eval_dev
 
-    Writes docs/grading_audit/a4_labels.csv (the labelling sheet: question, gold answers,
-    response, empty label column) and docs/grading_audit/a4_system_grades.csv (alias grade,
+    Writes 02_Data_and_Grading/grading_audit/a4_labels.csv (the labelling sheet: question, gold answers,
+    response, empty label column) and 02_Data_and_Grading/grading_audit/a4_system_grades.csv (alias grade,
     grading stage, final grade per item; do not open while labelling).
 
 Step 2: fill the `label` column in a4_labels.csv with 1 (correct) or 0 (wrong); leave it blank
 or write "?" if unsure, and use `notes` for anything worth recording. Then:
     python scripts/grading_audit.py report
-which writes docs/grading_audit.md.
+which writes 02_Data_and_Grading/grading_audit.md.
 """
 
 import argparse
@@ -33,7 +33,7 @@ from tf.grading.audit import (
 
 from _common import ROOT
 
-AUDIT_DIR = ROOT / "docs" / "grading_audit"
+AUDIT_DIR = ROOT / "02_Data_and_Grading" / "grading_audit"
 EXTRA = ("Rohit's separate set of 100 hand labels (`src/tf/data/judge_real_labels.json`) covers only answers that an earlier "
          "judge flipped to correct, so it measures judge precision on flips; this random sample measures overall grading accuracy.")
 
@@ -68,8 +68,8 @@ def cmd_report(args) -> None:
     meta["extra"] = EXTRA
     res = agreement(sheet, grades)
     if res["n_labelled"] == 0:
-        raise SystemExit("no labels yet: fill the `label` column in docs/grading_audit/a4_labels.csv")
-    out = ROOT / "docs" / "grading_audit.md"
+        raise SystemExit("no labels yet: fill the `label` column in 02_Data_and_Grading/grading_audit/a4_labels.csv")
+    out = ROOT / "02_Data_and_Grading" / "grading_audit.md"
     out.write_text(report_markdown(res, meta))
     print(out.read_text())
 

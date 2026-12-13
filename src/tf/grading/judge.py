@@ -11,7 +11,7 @@ Typical use is a separate job after evaluation (``scripts/judge.py``): it reads
 verdict to ``judge_verdicts.jsonl`` and a summary to ``judge_meta.json``. Regrading always
 starts from the saved alias grades, so rerunning gives the same result.
 
-The judge model and prompt are recorded in judge_meta.json and docs/grading_audit.md (A4/R1).
+The judge model and prompt are recorded in judge_meta.json and 02_Data_and_Grading/grading_audit.md (A4/R1).
 """
 
 from __future__ import annotations

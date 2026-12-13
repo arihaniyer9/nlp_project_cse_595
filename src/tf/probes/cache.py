@@ -19,7 +19,6 @@ from tf.train.losses import left_pad
 def last_token_states(model, tok, prompts: list[str], batch_size: int = 16) -> np.ndarray:
     """Hidden states at the last prompt token for every layer, (Q, L+1, d) float16.
 
-    TODO(gpu): batch size 16 is a guess for 1.5B on a V100; raise it if memory allows.
     """
     model.eval()
     device = next(model.parameters()).device
